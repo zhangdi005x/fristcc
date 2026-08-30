@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+html { background: #f5f8fb; }
+body {
+  width: 720pt; height: 405pt; margin: 0; padding: 0;
+  font-family: Arial, sans-serif;
+  display: flex;
+  background: #f5f8fb;
+}
+.sidebar {
+  width: 180pt;
+  background: #1a3a5c;
+  padding: 30pt 20pt;
+}
+.section-label p {
+  color: #d4a84b;
+  font-size: 11pt;
+  font-weight: bold;
+  margin: 0 0 8pt 0;
+}
+.section-title p {
+  color: #ffffff;
+  font-size: 20pt;
+  font-weight: bold;
+  margin: 0;
+}
+.main {
+  flex: 1;
+  padding: 20pt 25pt;
+}
+.hw-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12pt;
+}
+.hw-card {
+  background: #ffffff;
+  border-radius: 8pt;
+  padding: 14pt;
+  border-top: 3pt solid #2d5f8a;
+}
+.hw-title p {
+  color: #1a3a5c;
+  font-size: 12pt;
+  font-weight: bold;
+  margin: 0 0 8pt 0;
+}
+.hw-specs p {
+  color: #5a6b7d;
+  font-size: 9pt;
+  margin: 3pt 0;
+}
+.highlight {
+  background: #e8f4fd;
+  padding: 12pt;
+  border-radius: 6pt;
+  margin-top: 12pt;
+  text-align: center;
+}
+.highlight-title p {
+  color: #d4a84b;
+  font-size: 10pt;
+  font-weight: bold;
+  margin: 0 0 4pt 0;
+}
+.highlight-value p {
+  color: #1a3a5c;
+  font-size: 20pt;
+  font-weight: bold;
+  margin: 0;
+}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="section-label"><p>CHAPTER 03</p></div>
+  <div class="section-title"><p>硬件电路设计</p></div>
+</div>
+<div class="main">
+  <div class="hw-grid">
+    <div class="hw-card">
+      <div class="hw-title"><p>主控模块</p></div>
+      <div class="hw-specs">
+        <p>GD32F303CBT6 ARM Cortex-M4</p>
+        <p>主频120MHz，内置FPU</p>
+        <p>外部中断微秒级同步</p>
+        <p>硬件I2C + SPI双总线</p>
+      </div>
+    </div>
+    <div class="hw-card">
+      <div class="hw-title"><p>ECG采集模块</p></div>
+      <div class="hw-specs">
+        <p>ADS1292 24位医疗级前端</p>
+        <p>500Hz SPI高速采样</p>
+        <p>DRDY中断全局时基</p>
+        <p>Ag/AgCl医疗级电极</p>
+      </div>
+    </div>
+    <div class="hw-card">
+      <div class="hw-title"><p>PPG采集模块</p></div>
+      <div class="hw-specs">
+        <p>MAX30102光学传感器</p>
+        <p>100Hz I2C双通道采集</p>
+        <p>1.8V低噪声模拟供电</p>
+        <p>FIFO阈值中断通知</p>
+      </div>
+    </div>
+    <div class="hw-card">
+      <div class="hw-title"><p>电源与通信</p></div>
+      <div class="hw-specs">
+        <p>Type-C USB-5V供电</p>
+        <p>多级LDO稳压设计</p>
+        <p>独立模拟电源PPG3.3V</p>
+        <p>CH340X USB转串口</p>
+      </div>
+    </div>
+  </div>
+  <div class="highlight">
+    <div class="highlight-title"><p>跨接口同步精度</p></div>
+    <div class="highlight-value"><p>±1μs</p></div>
+  </div>
+</div>
+</body>
+</html>

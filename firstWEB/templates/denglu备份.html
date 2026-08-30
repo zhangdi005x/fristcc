@@ -1,0 +1,761 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>温泉生理信号采集系统 - 登录</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
+                        url('https://images.unsplash.com/photo-1566073771259-6a8506099945?ixlib=rb-4.0.3&auto=format&fit=crop&w=1920&q=80') no-repeat center center fixed;
+            background-size: cover;
+            padding: 20px;
+        }
+
+        .login-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px 30px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+        }
+
+        .logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: #ff9966;
+        }
+
+        h1 {
+            color: #fff;
+            font-size: 28px;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+
+        .subtitle {
+            color: #d1e0ff;
+            font-size: 14px;
+            margin-bottom: 25px;
+            line-height: 1.5;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+
+        label {
+            display: block;
+            color: #fff;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+
+        input, select {
+            width: 100%;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            color: #333;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+
+        input:focus, select:focus {
+            background: rgba(255, 255, 255, 1);
+            box-shadow: 0 0 10px rgba(255, 153, 102, 0.7);
+        }
+
+        .user-type-selector {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .user-type-btn {
+            flex: 1;
+            padding: 12px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.1);
+            color: rgba(255, 255, 255, 0.7);
+            cursor: pointer;
+            transition: all 0.3s ease;
+            text-align: center;
+            font-weight: bold;
+        }
+
+        .user-type-btn:hover {
+            background: rgba(255, 255, 255, 0.2);
+            transform: translateY(-2px);
+        }
+
+        .user-type-btn.active {
+            background: rgba(255, 153, 102, 0.8);
+            border-color: #ff9966;
+            color: white;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 5px;
+        }
+
+        .btn-login {
+            background: linear-gradient(135deg, #ff9966, #ff5e62);
+        }
+
+        .btn-register {
+            background: linear-gradient(135deg, #4a90e2, #2c5aa0);
+        }
+
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(255, 255, 255, 0.2);
+        }
+
+        .btn-login:hover {
+            background: linear-gradient(135deg, #ff5e62, #ff9966);
+        }
+
+        .btn-register:hover {
+            background: linear-gradient(135deg, #2c5aa0, #4a90e2);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .button-group .btn {
+            flex: 1;
+        }
+
+        .forgot-link {
+            display: block;
+            margin-top: 20px;
+            color: #a3d9ff;
+            text-decoration: none;
+            font-size: 14px;
+        }
+
+        .forgot-link:hover {
+            text-decoration: underline;
+        }
+
+        .footer {
+            margin-top: 30px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+
+        .hot-spring-icon {
+            font-size: 20px;
+            margin-right: 5px;
+            vertical-align: middle;
+        }
+
+        .permission-info {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 13px;
+            text-align: left;
+        }
+
+        .permission-info h3 {
+            color: #fff;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+
+        .permission-info p {
+            color: #d1e0ff;
+            margin-bottom: 5px;
+        }
+
+        .permission-info ul {
+            color: #d1e0ff;
+            padding-left: 20px;
+            margin-top: 8px;
+        }
+
+        .permission-info li {
+            margin-bottom: 3px;
+        }
+
+        .loading-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin: 0 auto 10px;
+        }
+
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+
+        .status-message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 14px;
+            display: none;
+        }
+
+        .status-success {
+            background: rgba(46, 204, 113, 0.2);
+            color: #2ecc71;
+        }
+
+        .status-error {
+            background: rgba(231, 76, 60, 0.2);
+            color: #e74c3c;
+        }
+
+        .connection-status {
+            margin-top: 10px;
+            font-size: 12px;
+            color: #a3d9ff;
+        }
+
+        .connection-status.success {
+            color: #2ecc71;
+        }
+
+        .connection-status.error {
+            color: #e74c3c;
+        }
+
+        @media (max-width: 480px) {
+            .login-container {
+                padding: 30px 20px;
+            }
+
+            h1 {
+                font-size: 24px;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+        }
+
+        /* 表单验证样式 */
+        .error-message {
+            color: #e74c3c;
+            font-size: 12px;
+            margin-top: 5px;
+            display: none;
+        }
+
+        .input-error {
+            border: 2px solid #e74c3c;
+        }
+    </style>
+</head>
+<body>
+    <div class="login-container">
+        <div class="logo">♨</div>
+        <h1>生理信号采集</h1>
+        <p class="subtitle">系统将根据您的账户权限自动跳转到对应界面</p>
+
+        <form id="loginForm">
+            <div class="form-group">
+                <label for="username">用户名</label>
+                <input type="text" id="username" placeholder="输入用户名" value="test_user" required>
+                <div class="error-message" id="usernameError">请输入用户名</div>
+            </div>
+
+            <div class="form-group">
+                <label for="password">密码</label>
+                <input type="password" id="password" placeholder="输入密码" value="demo123" required>
+                <div class="error-message" id="passwordError">请输入密码</div>
+            </div>
+
+            <div class="loading-spinner" id="loadingSpinner"></div>
+            <div class="status-message" id="statusMessage"></div>
+
+            <button type="submit" class="btn btn-login" id="loginBtn">登录</button>
+
+            <div class="button-group">
+                <button type="button" class="btn btn-register" id="registerBtn">注册新账号</button>
+            </div>
+        </form>
+
+        <a href="#" id="forgotLink" class="forgot-link">忘记密码？</a>
+
+        <div class="permission-info">
+            <h3>权限说明：</h3>
+            <p><strong>普通用户 (power=0)：</strong></p>
+            <ul>
+                <li>查看个人生理信号数据</li>
+                <li>查看历史记录与报告</li>
+                <li>接收健康建议与预警</li>
+                <li>管理个人设置与设备</li>
+            </ul>
+            <p><strong>管理员 (power=1)：</strong></p>
+            <ul>
+                <li>查看所有用户数据</li>
+                <li>管理系统用户与权限</li>
+                <li>配置系统参数与设备</li>
+                <li>生成系统统计报告</li>
+                <li>数据导出与备份</li>
+            </ul>
+        </div>
+
+        <div class="footer">
+            <p><span class="hot-spring-icon">🌊</span> 本系统专为温泉环境下的生理信号（如心率、体温）采集优化，确保数据准确性与用户舒适度。</p>
+            <p>默认测试账号：用户名 <strong>test_user</strong>，密码 <strong>demo123</strong> (普通用户，跳转到 /yh2)</p>
+            <p>管理员测试账号：用户名 <strong>admin</strong>，密码 <strong>admin123</strong> (管理员，跳转到 /souye)</p>
+        </div>
+
+        <div class="connection-status" id="connectionStatus"></div>
+    </div>
+
+    <script>
+        // ==================== 全局配置 ====================
+        // 基础URL配置 - 只需修改此处即可适配不同环境
+        const CONFIG = {
+            // 开发环境配置
+            DEVELOPMENT: {
+                BASE_URL: 'http://127.0.0.1:8000',
+                DEBUG: true
+            },
+            // 生产环境配置
+            PRODUCTION: {
+                BASE_URL: 'https://your-production-domain.com',
+                DEBUG: false
+            },
+            // 测试环境配置
+            TESTING: {
+                BASE_URL: 'https://test.your-domain.com',
+                DEBUG: true
+            }
+        };
+
+        // 选择当前环境 (默认使用开发环境)
+        const CURRENT_ENV = 'DEVELOPMENT'; // 可更改为 'PRODUCTION' 或 'TESTING'
+        const BASE_URL = CONFIG[CURRENT_ENV].BASE_URL;
+        const IS_DEBUG = CONFIG[CURRENT_ENV].DEBUG;
+
+        // API端点配置
+        const API_ENDPOINTS = {
+            login: `${BASE_URL}/denglu_cha`,
+            register: `${BASE_URL}/register`,
+            forgotPassword: `${BASE_URL}/forgot_password`,
+            sendVerificationCode: `${BASE_URL}/send_verification_code`
+        };
+
+        // 页面跳转URL配置
+        const PAGE_URLS = {
+            login: `${BASE_URL}/denglu`,
+            register: `${BASE_URL}/denglu2`, // 注册页面
+            adminHome: `${BASE_URL}/souye`, // 管理员首页
+            userHome: `${BASE_URL}/yh2`, // 用户首页
+            forgotPassword: `${BASE_URL}/forgot-password.html` // 忘记密码页面
+        };
+
+        // 应用配置
+        const APP_CONFIG = {
+            appName: '生理信号采集系统',
+            version: '1.0.0',
+            apiTimeout: 30000, // API超时时间(毫秒)
+            defaultTestUser: {
+                username: 'test_user',
+                password: 'demo123',
+                power: 0
+            },
+            defaultAdminUser: {
+                username: 'admin',
+                password: 'admin123',
+                power: 1
+            }
+        };
+
+        // ==================== DOM元素 ====================
+        const loginForm = document.getElementById('loginForm');
+        const usernameInput = document.getElementById('username');
+        const passwordInput = document.getElementById('password');
+        const loginBtn = document.getElementById('loginBtn');
+        const loadingSpinner = document.getElementById('loadingSpinner');
+        const statusMessage = document.getElementById('statusMessage');
+        const usernameError = document.getElementById('usernameError');
+        const passwordError = document.getElementById('passwordError');
+        const connectionStatus = document.getElementById('connectionStatus');
+        const registerBtn = document.getElementById('registerBtn');
+        const forgotLink = document.getElementById('forgotLink');
+
+        // ==================== 初始化函数 ====================
+        function initializeApp() {
+            console.log(`${APP_CONFIG.appName} v${APP_CONFIG.version} 已加载`);
+            console.log(`当前环境: ${CURRENT_ENV}`);
+            console.log(`基础URL: ${BASE_URL}`);
+            console.log(`调试模式: ${IS_DEBUG}`);
+
+            // 设置忘记密码链接
+            forgotLink.href = PAGE_URLS.forgotPassword;
+
+            // 检查本地存储中是否有登录状态
+            checkLoginStatus();
+
+            // 如果是调试模式，显示更多信息
+            if (IS_DEBUG) {
+                console.log('API配置:', API_ENDPOINTS);
+                console.log('页面URL配置:', PAGE_URLS);
+                console.log('应用配置:', APP_CONFIG);
+            }
+        }
+
+        // ==================== 工具函数 ====================
+        function validateForm() {
+            let isValid = true;
+
+            // 重置错误状态
+            usernameError.style.display = 'none';
+            passwordError.style.display = 'none';
+            usernameInput.classList.remove('input-error');
+            passwordInput.classList.remove('input-error');
+
+            // 验证用户名
+            if (!usernameInput.value.trim()) {
+                usernameError.textContent = '请输入用户名';
+                usernameError.style.display = 'block';
+                usernameInput.classList.add('input-error');
+                isValid = false;
+            }
+
+            // 验证密码
+            if (!passwordInput.value.trim()) {
+                passwordError.textContent = '请输入密码';
+                passwordError.style.display = 'block';
+                passwordInput.classList.add('input-error');
+                isValid = false;
+            } else if (passwordInput.value.length < 4) {
+                passwordError.textContent = '密码长度至少为4个字符';
+                passwordError.style.display = 'block';
+                passwordInput.classList.add('input-error');
+                isValid = false;
+            }
+
+            return isValid;
+        }
+
+        function showStatus(message, type) {
+            statusMessage.textContent = message;
+            statusMessage.className = 'status-message';
+            statusMessage.classList.add(type === 'success' ? 'status-success' : 'status-error');
+            statusMessage.style.display = 'block';
+
+            // 5秒后自动隐藏
+            setTimeout(() => {
+                statusMessage.style.display = 'none';
+            }, 5000);
+        }
+
+        function updateConnectionStatus(message, isSuccess = false) {
+            if (connectionStatus) {
+                connectionStatus.textContent = message;
+                connectionStatus.className = 'connection-status';
+                if (isSuccess) {
+                    connectionStatus.classList.add('success');
+                } else {
+                    connectionStatus.classList.add('error');
+                }
+            }
+        }
+
+        // 根据power值获取跳转URL
+        function getRedirectUrlByPower(power) {
+            const powerNum = parseInt(power, 10);
+
+            if (IS_DEBUG) {
+                console.log(`当前用户权限: ${powerNum} (${powerNum === 1 ? '管理员' : '普通用户'})`);
+            }
+
+            if (powerNum === 1) {
+                // 管理员跳转到管理员首页
+                if (IS_DEBUG) {
+                    console.log(`管理员权限(power=${powerNum})，跳转到: ${PAGE_URLS.adminHome}`);
+                }
+                return PAGE_URLS.adminHome;
+            } else {
+                // 普通用户跳转到用户首页
+                if (IS_DEBUG) {
+                    console.log(`普通用户权限(power=${powerNum})，跳转到: ${PAGE_URLS.userHome}`);
+                }
+                return PAGE_URLS.userHome;
+            }
+        }
+
+        // ==================== API函数 ====================
+        async function sendLoginRequest(username, password) {
+            try {
+                if (IS_DEBUG) {
+                    console.log('正在发送登录请求到:', API_ENDPOINTS.login);
+                    console.log('请求数据:', { username, password: '***' });
+                }
+
+                // 创建AbortController用于超时控制
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), APP_CONFIG.apiTimeout);
+
+                const response = await fetch(API_ENDPOINTS.login, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        password: password
+                        // 不再发送power字段，由后端根据数据库判断
+                    }),
+                    mode: 'cors',
+                    signal: controller.signal
+                });
+
+                clearTimeout(timeoutId);
+
+                if (IS_DEBUG) {
+                    console.log('响应状态:', response.status, response.statusText);
+                }
+
+                if (!response.ok) {
+                    const errorText = await response.text();
+                    throw new Error(`HTTP错误! 状态码: ${response.status}, 详情: ${errorText}`);
+                }
+
+                const data = await response.json();
+
+                if (IS_DEBUG) {
+                    console.log('API响应数据:', data);
+                }
+
+                return {
+                    success: true,
+                    data: data
+                };
+
+            } catch (error) {
+                console.error('登录请求失败:', error);
+
+                if (error.name === 'AbortError') {
+                    return {
+                        success: false,
+                        message: '请求超时，请检查网络连接'
+                    };
+                }
+
+                if (error.name === 'TypeError' && error.message.includes('Failed to fetch')) {
+                    return {
+                        success: false,
+                        message: '无法连接到服务器，请检查网络连接或服务器状态'
+                    };
+                }
+
+                return {
+                    success: false,
+                    message: error.message || '登录请求失败，请稍后重试'
+                };
+            }
+        }
+
+        // ==================== 业务逻辑函数 ====================
+        function checkLoginStatus() {
+            const isLoggedIn = localStorage.getItem('userLoggedIn');
+            if (isLoggedIn === 'true') {
+                const storedUsername = localStorage.getItem('username');
+                const storedPower = localStorage.getItem('userPower');
+                console.log('检测到用户已登录，用户名:', storedUsername, '权限:', storedPower);
+
+                // 自动跳转到对应页面
+                const redirectUrl = getRedirectUrlByPower(storedPower);
+                if (redirectUrl && confirm('检测到您已登录，是否跳转到相应页面？')) {
+                    window.location.href = redirectUrl;
+                }
+            }
+        }
+
+        function saveUserInfo(userData) {
+            if (userData) {
+                localStorage.setItem('userLoggedIn', 'true');
+                localStorage.setItem('username', userData.username || '');
+                localStorage.setItem('userId', userData.id || '');
+                localStorage.setItem('userEmail', userData.email || '');
+                localStorage.setItem('userPower', userData.power || 0);
+                localStorage.setItem('lastLogin', new Date().toISOString());
+
+                if (IS_DEBUG) {
+                    console.log('用户信息已保存:', {
+                        username: userData.username,
+                        power: userData.power || 0
+                    });
+                }
+            }
+        }
+
+        function clearUserInfo() {
+            localStorage.removeItem('userLoggedIn');
+            localStorage.removeItem('username');
+            localStorage.removeItem('userId');
+            localStorage.removeItem('userEmail');
+            localStorage.removeItem('userPower');
+        }
+
+        // ==================== 事件处理函数 ====================
+        async function handleLoginSubmit(event) {
+            event.preventDefault();
+
+            if (!validateForm()) {
+                return;
+            }
+
+            const username = usernameInput.value.trim();
+            const password = passwordInput.value;
+
+            // 禁用登录按钮，显示加载动画
+            loginBtn.disabled = true;
+            loginBtn.textContent = '登录中...';
+            loadingSpinner.style.display = 'block';
+            statusMessage.style.display = 'none';
+
+            try {
+                const loginResult = await sendLoginRequest(username, password);
+
+                if (loginResult.success) {
+                    const responseData = loginResult.data;
+
+                    if (responseData && responseData.success === true) {
+                        const userPower = responseData.user?.power || responseData.power || 0;
+                        const redirectUrl = getRedirectUrlByPower(userPower);
+
+                        showStatus(`登录成功！正在跳转到${userPower === 1 ? '管理员' : '用户'}界面...`, 'success');
+                        updateConnectionStatus('登录验证成功，正在跳转...', true);
+
+                        if (IS_DEBUG) {
+                            console.log('登录成功，用户信息:', responseData);
+                            console.log('用户权限:', userPower, '跳转地址:', redirectUrl);
+                        }
+
+                        // 保存用户信息
+                        if (responseData.user) {
+                            saveUserInfo(responseData.user);
+                        } else {
+                            // 如果后端没有返回完整的用户信息，至少保存基本的
+                            saveUserInfo({
+                                username: username,
+                                power: userPower
+                            });
+                        }
+
+                        // 延迟跳转到对应页面
+                        setTimeout(() => {
+                            if (IS_DEBUG) {
+                                console.log('跳转到:', redirectUrl);
+                            }
+                            window.location.href = redirectUrl;
+                        }, 1500);
+
+                    } else {
+                        const errorMessage = responseData.message || '用户名或密码错误';
+                        showStatus('登录失败: ' + errorMessage, 'error');
+                        updateConnectionStatus('登录验证失败: ' + errorMessage, false);
+
+                        if (IS_DEBUG) {
+                            console.warn('登录失败，用户名:', username, '错误信息:', errorMessage);
+                        }
+                    }
+                } else {
+                    showStatus('登录失败: ' + loginResult.message, 'error');
+                    updateConnectionStatus('API请求失败: ' + loginResult.message, false);
+                }
+            } catch (error) {
+                showStatus('登录过程中发生错误: ' + error.message, 'error');
+                updateConnectionStatus('系统错误: ' + error.message, false);
+                console.error('登录错误:', error);
+            } finally {
+                // 恢复登录按钮状态
+                loginBtn.disabled = false;
+                loginBtn.textContent = '登录';
+                loadingSpinner.style.display = 'none';
+            }
+        }
+
+        function handleRegisterClick() {
+            window.location.href = PAGE_URLS.register;
+        }
+
+        // ==================== 事件监听器 ====================
+        loginForm.addEventListener('submit', handleLoginSubmit);
+
+        registerBtn.addEventListener('click', handleRegisterClick);
+
+        usernameInput.addEventListener('input', function() {
+            if (this.value.trim()) {
+                usernameError.style.display = 'none';
+                this.classList.remove('input-error');
+            }
+        });
+
+        passwordInput.addEventListener('input', function() {
+            if (this.value.trim() && this.value.length >= 4) {
+                passwordError.style.display = 'none';
+                this.classList.remove('input-error');
+            }
+        });
+
+        passwordInput.addEventListener('keypress', function(event) {
+            if (event.key === 'Enter') {
+                event.preventDefault();
+                loginForm.dispatchEvent(new Event('submit'));
+            }
+        });
+
+        // ==================== 页面加载初始化 ====================
+        window.addEventListener('DOMContentLoaded', initializeApp);
+    </script>
+</body>
+</html>
+
+

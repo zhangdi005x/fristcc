@@ -1,0 +1,2378 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>生理信号采集系统 - 睡眠质量预测(EDF分析)</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22        viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>😴</text></svg>">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css " rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css ">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js "></script>
+    <style>
+        :root {
+            --primary-color: #1890ff;
+            --secondary-color: #096dd9;
+            --success-color: #52c41a;
+            --warning-color: #faad14;
+            --error-color: #ff4d4f;
+            --sidebar-width: 200px;
+            --shadow-sm: 0 4px 6px rgba(0, 0, 0, 0.07);
+            --shadow-md: 0 8px 24px rgba(0, 0, 0, 0.12);
+            --shadow-lg: 0 12px 48px rgba(0, 0, 0, 0.15);
+            --transition: all 0.3s ease;
+            --gradient-primary: linear-gradient(135deg, #1890ff 0%, #096dd9 100%);
+            --gradient-success: linear-gradient(135deg, #52c41a 0%, #389e0d 100%);
+            --gradient-card: linear-gradient(145deg, #ffffff 0%, #f8fafc 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+            background: linear-gradient(135deg, #f0f5ff 0%, #e6f7ff 50%, #f6ffed 100%);
+            color: #333;
+            line-height: 1.6;
+            overflow-x: hidden;
+            min-height: 100vh;
+        }
+
+        /* 侧边栏样式 - 保持不变 */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(to bottom, #1890ff, #096dd9);
+            padding: 20px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+            left: 0;
+            top: 0;
+        }
+
+        .logo {
+            text-align: center;
+            padding: 15px 0;
+            font-size: 22px;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 30px;
+            background-color: rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            display: block;
+            text-decoration: none;
+        }
+
+        .logo:hover {
+            color: white;
+            text-decoration: none;
+        }
+
+        .nav-menu {
+            padding: 0;
+        }
+
+        .nav-item {
+            margin-bottom: 0;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            transition: all 0.3s;
+            font-weight: 500;
+            border-radius: 0;
+            gap: 10px;
+        }
+
+        .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            border-right: 3px solid #fff;
+        }
+
+        .nav-link i {
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+            font-style: normal;
+        }
+
+        /* 主内容区域 */
+        .content {
+            margin-left: var(--sidebar-width);
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+            overflow-y: auto;
+            min-height: 100vh;
+        }
+
+        /* 美化后的头部 */
+        .header {
+            margin-bottom: 25px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 20px 25px;
+            background: var(--gradient-card);
+            border-radius: 16px;
+            box-shadow: var(--shadow-sm);
+            border: 1px solid rgba(24, 144, 255, 0.1);
+        }
+
+        .header h1 {
+            color: #1890ff;
+            font-size: 26px;
+            font-weight: 700;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+        }
+
+        .header h1::before {
+            content: '🔮';
+            font-size: 28px;
+        }
+
+        .current-time {
+            font-size: 14px;
+            color: #595959;
+            background: linear-gradient(135deg, #f0f0f0 0%, #e8e8e8 100%);
+            padding: 10px 18px;
+            border-radius: 25px;
+            font-weight: 500;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        /* 美化后的上传区域 */
+        .upload-section {
+            background: var(--gradient-card);
+            border-radius: 20px;
+            padding: 35px;
+            box-shadow: var(--shadow-md);
+            margin-bottom: 25px;
+            border: 1px solid rgba(24, 144, 255, 0.08);
+            position: relative;
+            overflow: hidden;
+        }
+
+        .upload-section::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            height: 4px;
+            background: var(--gradient-primary);
+        }
+
+        .section-title {
+            font-size: 20px;
+            color: #262626;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .section-title::before {
+            content: '📁';
+            font-size: 22px;
+        }
+
+        /* 美化后的文件上传区域 */
+        .file-upload-area {
+            border: 3px dashed #1890ff;
+            border-radius: 20px;
+            padding: 50px 30px;
+            text-align: center;
+            background: linear-gradient(145deg, #fafafa 0%, #f0f5ff 100%);
+            transition: all 0.4s cubic-bezier(0.4, 0, 0.2, 1);
+            cursor: pointer;
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .file-upload-area:hover {
+            background: linear-gradient(145deg, #e6f7ff 0%, #f0f5ff 100%);
+            border-color: #096dd9;
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .file-upload-area.dragover {
+            background: linear-gradient(145deg, #e6f7ff 0%, #bae7ff 100%);
+            border-color: #096dd9;
+            transform: scale(1.02);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .upload-icon {
+            font-size: 64px;
+            margin-bottom: 20px;
+            animation: float 3s ease-in-out infinite;
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-10px); }
+        }
+
+        .upload-text {
+            font-size: 20px;
+            color: #262626;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .upload-hint {
+            font-size: 15px;
+            color: #595959;
+            margin-top: 10px;
+            line-height: 1.8;
+        }
+
+        .upload-limits {
+            font-size: 13px;
+            color: #1890ff;
+            background: linear-gradient(135deg, #e6f7ff 0%, #f0f5ff 100%);
+            padding: 12px 24px;
+            border-radius: 25px;
+            display: inline-block;
+            margin-top: 15px;
+            font-weight: 500;
+            box-shadow: 0 2px 8px rgba(24, 144, 255, 0.15);
+        }
+
+        .file-input {
+            display: none;
+        }
+
+        /* 美化后的文件信息 */
+        .file-info {
+            background: linear-gradient(135deg, #f6ffed 0%, #e6f7ff 100%);
+            border: 2px solid #b7eb8f;
+            border-radius: 12px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .file-info.show {
+            display: block;
+            animation: slideIn 0.4s ease;
+        }
+
+        .file-info.error {
+            background: linear-gradient(135deg, #fff2f0 0%, #fff1f0 100%);
+            border-color: #ffccc7;
+        }
+
+        @keyframes slideIn {
+            from { opacity: 0; transform: translateY(-10px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .file-name {
+            font-weight: 600;
+            color: #262626;
+            margin-bottom: 8px;
+            word-break: break-all;
+            font-size: 16px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .file-name::before {
+            content: '📄';
+        }
+
+        .file-details {
+            font-size: 14px;
+            color: #595959;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 12px;
+        }
+
+        .file-detail-item {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            background: rgba(255,255,255,0.7);
+            padding: 6px 12px;
+            border-radius: 8px;
+        }
+
+        .file-detail-item strong {
+            color: #262626;
+        }
+
+        /* 美化后的控制按钮 */
+        .analysis-controls {
+            display: flex;
+            justify-content: flex-end;
+            gap: 15px;
+            margin-top: 25px;
+            align-items: center;
+        }
+
+        .btn {
+            padding: 12px 28px;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .btn-primary {
+            background: var(--gradient-primary);
+            color: white;
+            box-shadow: 0 4px 15px rgba(24, 144, 255, 0.35);
+        }
+
+        .btn-primary:hover:not(:disabled) {
+            background: linear-gradient(135deg, #096dd9 0%, #0050b3 100%);
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(24, 144, 255, 0.45);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #f0f0f0 0%, #d9d9d9 100%);
+            color: #595959;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+
+        .btn-secondary:hover:not(:disabled) {
+            background: linear-gradient(135deg, #d9d9d9 0%, #bfbfbf 100%);
+            transform: translateY(-2px);
+        }
+
+        .btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none !important;
+        }
+
+        /* 美化后的结果卡片 */
+        .results-container {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 25px;
+            margin-bottom: 25px;
+        }
+
+        .result-card {
+            background: var(--gradient-card);
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(24, 144, 255, 0.08);
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+        }
+
+        .result-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .result-title {
+            font-size: 20px;
+            color: #262626;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-weight: 600;
+        }
+
+        .hypnogram-container {
+            position: relative;
+            height: 400px;
+            margin-bottom: 25px;
+            background: #fafafa;
+            border-radius: 12px;
+            padding: 15px;
+        }
+
+        .pie-chart-container {
+            position: relative;
+            height: 320px;
+            margin-bottom: 25px;
+        }
+
+        /* 美化后的评分区域 */
+        .prediction-score {
+            text-align: center;
+            padding: 30px;
+            background: linear-gradient(145deg, #e6f7ff 0%, #f0f5ff 50%, #f6ffed 100%);
+            border-radius: 20px;
+            margin-bottom: 25px;
+            border: 3px solid #91d5ff;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .prediction-score::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.3) 0%, transparent 70%);
+            animation: shimmer 3s ease-in-out infinite;
+        }
+
+        @keyframes shimmer {
+            0%, 100% { transform: rotate(0deg); }
+            50% { transform: rotate(180deg); }
+        }
+
+        .score-value {
+            font-size: 72px;
+            font-weight: 800;
+            background: var(--gradient-primary);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+            margin-bottom: 10px;
+            line-height: 1;
+            position: relative;
+            z-index: 1;
+        }
+
+        .score-rating {
+            font-size: 32px;
+            font-weight: 700;
+            color: #52c41a;
+            margin-bottom: 15px;
+            position: relative;
+            z-index: 1;
+        }
+
+        .score-label {
+            font-size: 16px;
+            color: #8c8c8c;
+            margin-bottom: 20px;
+            font-weight: 500;
+            position: relative;
+            z-index: 1;
+        }
+
+        .score-description {
+            font-size: 15px;
+            color: #595959;
+            line-height: 1.8;
+            padding: 15px;
+            background: rgba(255, 255, 255, 0.9);
+            border-radius: 12px;
+            position: relative;
+            z-index: 1;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .stage-details {
+            margin-top: 25px;
+        }
+
+        .stage-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 15px 0;
+            border-bottom: 1px solid #f0f0f0;
+            transition: background 0.2s ease;
+        }
+
+        .stage-item:hover {
+            background: rgba(24, 144, 255, 0.03);
+            margin: 0 -10px;
+            padding-left: 10px;
+            padding-right: 10px;
+            border-radius: 8px;
+        }
+
+        .stage-item:last-child {
+            border-bottom: none;
+        }
+
+        .stage-name {
+            display: flex;
+            align-items: center;
+            font-size: 15px;
+            flex: 1;
+        }
+
+        .stage-color {
+            width: 16px;
+            height: 16px;
+            border-radius: 4px;
+            margin-right: 12px;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.15);
+        }
+
+        .stage-time {
+            font-size: 13px;
+            color: #8c8c8c;
+            margin-right: 15px;
+        }
+
+        .stage-value {
+            font-weight: 700;
+            font-size: 18px;
+            min-width: 60px;
+            text-align: right;
+        }
+
+        /* ==================== 实时进度显示区域（新增）==================== */
+        .progress-display {
+            background: linear-gradient(145deg, #1a1a2e 0%, #16213e 100%);
+            border-radius: 16px;
+            padding: 25px;
+            margin-top: 25px;
+            display: none;
+            box-shadow: var(--shadow-md);
+            border: 1px solid #0f3460;
+        }
+
+        .progress-display.show {
+            display: block;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .progress-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .progress-title {
+            font-size: 16px;
+            font-weight: 600;
+            color: #fff;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .progress-status-badge {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            background: rgba(82, 196, 26, 0.2);
+            color: #95de64;
+            animation: pulse 1.5s ease infinite;
+        }
+
+        .progress-status-badge.completed {
+            background: rgba(82, 196, 26, 0.3);
+            color: #52c41a;
+            animation: none;
+        }
+
+        .progress-status-badge.error {
+            background: rgba(255, 77, 79, 0.3);
+            color: #ff7875;
+            animation: none;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .progress-stats-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .progress-stat {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255,255,255,0.05);
+            border-radius: 12px;
+            border: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .progress-stat-value {
+            font-size: 36px;
+            font-weight: 700;
+            color: #fff;
+            margin-bottom: 8px;
+            font-family: 'Courier New', monospace;
+        }
+
+        .progress-stat-value .current {
+            color: #69c0ff;
+        }
+
+        .progress-stat-value .separator {
+            color: #8c8c8c;
+            margin: 0 4px;
+        }
+
+        .progress-stat-value .total {
+            color: #bfbfbf;
+        }
+
+        .progress-stat-label {
+            font-size: 13px;
+            color: #8c8c8c;
+        }
+
+        .progress-bar-container {
+            margin-bottom: 15px;
+        }
+
+        .progress-bar-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 10px;
+        }
+
+        .progress-bar-label {
+            font-size: 14px;
+            color: #bfbfbf;
+        }
+
+        .progress-bar-percentage {
+            font-size: 18px;
+            font-weight: 700;
+            color: #69c0ff;
+            font-family: 'Courier New', monospace;
+        }
+
+        .progress-bar-track {
+            width: 100%;
+            height: 12px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 6px;
+            overflow: hidden;
+            position: relative;
+        }
+
+        .progress-bar-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #1890ff, #36cfc9, #52c41a);
+            background-size: 200% 100%;
+            border-radius: 6px;
+            transition: width 0.3s ease;
+            animation: gradientMove 2s ease infinite;
+            position: relative;
+        }
+
+        .progress-bar-fill::after {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: linear-gradient(90deg, transparent, rgba(255,255,255,0.3), transparent);
+            animation: shimmer 1.5s ease infinite;
+        }
+
+        @keyframes gradientMove {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .progress-info-row {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-top: 15px;
+            padding-top: 15px;
+            border-top: 1px solid rgba(255,255,255,0.1);
+        }
+
+        .progress-info-item {
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 13px;
+            color: #8c8c8c;
+        }
+
+        .progress-info-item i {
+            color: #69c0ff;
+        }
+
+        .progress-info-item .value {
+            color: #fff;
+            font-weight: 600;
+        }
+
+        /* 阶段指示器 */
+        .stage-indicator {
+            display: flex;
+            justify-content: center;
+            gap: 8px;
+            margin-top: 20px;
+        }
+
+        .stage-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255,255,255,0.2);
+            transition: all 0.3s ease;
+        }
+
+        .stage-dot.active {
+            background: #52c41a;
+            box-shadow: 0 0 10px #52c41a;
+            animation: dotPulse 1s ease infinite;
+        }
+
+        .stage-dot.completed {
+            background: #1890ff;
+        }
+
+        @keyframes dotPulse {
+            0%, 100% { transform: scale(1); }
+            50% { transform: scale(1.3); }
+        }
+
+        /* 美化后的加载指示器 */
+        .loading {
+            display: none;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 60px 30px;
+            font-size: 16px;
+            color: #8c8c8c;
+            background: var(--gradient-card);
+            border-radius: 20px;
+            margin-bottom: 25px;
+            box-shadow: var(--shadow-md);
+            border: 1px solid rgba(24, 144, 255, 0.1);
+        }
+
+        .loading.show {
+            display: flex;
+            animation: fadeIn 0.5s ease;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        .spinner {
+            width: 80px;
+            height: 80px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #1890ff;
+            border-right: 5px solid #52c41a;
+            border-bottom: 5px solid #1890ff;
+            border-left: 5px solid #52c41a;
+            border-radius: 50%;
+            animation: spin 1.5s linear infinite;
+            margin-bottom: 25px;
+            position: relative;
+        }
+
+        .spinner::after {
+            content: '🧠';
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            font-size: 28px;
+            animation: none;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 22px;
+            color: #262626;
+            margin-bottom: 12px;
+            font-weight: 600;
+        }
+
+        .loading-subtext {
+            font-size: 15px;
+            color: #8c8c8c;
+            margin-bottom: 20px;
+            text-align: center;
+            max-width: 500px;
+            line-height: 1.8;
+        }
+
+        .loading-timer {
+            font-size: 16px;
+            color: #1890ff;
+            font-family: 'Courier New', monospace;
+            background: linear-gradient(135deg, #e6f7ff 0%, #f0f5ff 100%);
+            padding: 12px 24px;
+            border-radius: 25px;
+            font-weight: 600;
+            box-shadow: 0 2px 8px rgba(24, 144, 255, 0.2);
+        }
+
+        .progress-container {
+            width: 100%;
+            max-width: 500px;
+            margin-top: 30px;
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            font-size: 13px;
+            color: #8c8c8c;
+            margin-bottom: 10px;
+            font-weight: 500;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 10px;
+            background: #f0f0f0;
+            border-radius: 5px;
+            overflow: hidden;
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .progress-bar-fill-old {
+            height: 100%;
+            background: linear-gradient(90deg, #1890ff, #36cfc9, #52c41a);
+            background-size: 200% 100%;
+            width: 0%;
+            transition: width 0.5s ease;
+            border-radius: 5px;
+            animation: gradientMove 2s ease infinite;
+        }
+
+        .stats-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 20px;
+            margin-bottom: 25px;
+        }
+
+        .stat-card {
+            background: linear-gradient(145deg, #fafafa 0%, #f0f5ff 100%);
+            padding: 20px;
+            border-radius: 14px;
+            text-align: center;
+            border-left: 5px solid #1890ff;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .stat-card:hover {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .stat-value {
+            font-size: 26px;
+            font-weight: 700;
+            color: #262626;
+            margin-bottom: 8px;
+        }
+
+        .stat-label {
+            font-size: 13px;
+            color: #8c8c8c;
+            font-weight: 500;
+        }
+
+        .recommendation-item {
+            display: flex;
+            align-items: flex-start;
+            padding: 20px;
+            margin-bottom: 15px;
+            border-radius: 14px;
+            background: linear-gradient(145deg, #fafafa 0%, #f6ffed 100%);
+            border-left: 5px solid #1890ff;
+            transition: transform 0.3s ease, box-shadow 0.3s ease;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .recommendation-item:hover {
+            transform: translateX(5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .recommendation-item.warning {
+            background: linear-gradient(145deg, #fff7e6 0%, #fffbe6 100%);
+            border-left-color: #faad14;
+        }
+
+        .recommendation-item.success {
+            background: linear-gradient(145deg, #f6ffed 0%, #e6ffed 100%);
+            border-left-color: #52c41a;
+        }
+
+        .recommendation-item.info {
+            background: linear-gradient(145deg, #e6f7ff 0%, #f0f5ff 100%);
+            border-left-color: #1890ff;
+        }
+
+        .recommendation-icon {
+            font-size: 28px;
+            margin-right: 18px;
+            flex-shrink: 0;
+        }
+
+        .recommendation-text {
+            flex: 1;
+            font-size: 15px;
+            line-height: 1.8;
+            color: #262626;
+        }
+
+        .chart-description {
+            background: linear-gradient(135deg, #f6ffed 0%, #e6f7ff 100%);
+            padding: 18px;
+            border-radius: 12px;
+            border-left: 4px solid #52c41a;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.05);
+        }
+
+        .chart-description p {
+            font-size: 15px;
+            color: #262626;
+            margin: 0;
+            line-height: 1.8;
+        }
+
+        .large-file-notice {
+            background: linear-gradient(135deg, #fff7e6 0%, #fffbe6 100%);
+            border: 2px solid #ffd591;
+            border-radius: 12px;
+            padding: 18px;
+            margin-top: 20px;
+            display: none;
+            align-items: center;
+            gap: 15px;
+            box-shadow: var(--shadow-sm);
+        }
+
+        .large-file-notice.show {
+            display: flex;
+            animation: slideIn 0.4s ease;
+        }
+
+        /* 美化后的调试面板 */
+        .debug-panel {
+            background: linear-gradient(145deg, #1a1a2e 0%, #16213e 100%);
+            border: 1px solid #0f3460;
+            border-radius: 14px;
+            padding: 20px;
+            margin-top: 20px;
+            display: none;
+            font-family: 'Fira Code', 'Consolas', monospace;
+            font-size: 13px;
+            max-height: 350px;
+            overflow-y: auto;
+            color: #eaeaea;
+            box-shadow: var(--shadow-md);
+        }
+
+        .debug-panel.show {
+            display: block;
+            animation: fadeIn 0.4s ease;
+        }
+
+        .debug-panel.error {
+            background: linear-gradient(145deg, #2d1f1f 0%, #1a0f0f 100%);
+            border-color: #ff4d4f;
+        }
+
+        .debug-title {
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: #52c41a;
+            font-size: 14px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .debug-panel.error .debug-title {
+            color: #ff4d4f;
+        }
+
+        .debug-content {
+            white-space: pre-wrap;
+            word-break: break-all;
+            line-height: 1.8;
+        }
+
+        .debug-line {
+            padding: 4px 0;
+            border-bottom: 1px solid rgba(255,255,255,0.05);
+        }
+
+        .debug-line:last-child {
+            border-bottom: none;
+        }
+
+        .debug-line.error {
+            color: #ff7875;
+        }
+
+        .debug-line.info {
+            color: #69c0ff;
+        }
+
+        .debug-line.success {
+            color: #95de64;
+        }
+
+        .debug-timestamp {
+            color: #8c8c8c;
+            font-size: 11px;
+        }
+
+        .cancel-btn {
+            margin-top: 25px;
+            color: #ff4d4f;
+            cursor: pointer;
+            font-size: 15px;
+            text-decoration: underline;
+            font-weight: 500;
+            transition: color 0.3s ease;
+        }
+
+        .cancel-btn:hover {
+            color: #cf1322;
+        }
+
+        /* 日志状态指示器 */
+        .log-status {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 15px;
+            padding: 10px 18px;
+            background: rgba(24, 144, 255, 0.1);
+            border-radius: 20px;
+            font-size: 13px;
+            color: #1890ff;
+        }
+
+        .log-status-dot {
+            width: 8px;
+            height: 8px;
+            background: #52c41a;
+            border-radius: 50%;
+            animation: pulse 1.5s ease infinite;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 1200px) {
+            .results-container {
+                grid-template-columns: 1fr;
+            }
+
+            .progress-stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .sidebar {
+                width: 70px;
+                padding: 20px 0;
+            }
+
+            .logo {
+                font-size: 16px;
+                padding: 10px 5px;
+            }
+
+            .nav-link {
+                padding: 15px;
+                justify-content: center;
+            }
+
+            .nav-link span {
+                display: none;
+            }
+
+            .nav-link i {
+                margin-right: 0;
+                font-size: 20px;
+            }
+
+            .content {
+                margin-left: 70px;
+                padding: 15px;
+            }
+
+            .header {
+                flex-direction: column;
+                gap: 15px;
+                text-align: center;
+            }
+
+            .header h1 {
+                font-size: 20px;
+            }
+
+            .stats-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .analysis-controls {
+                flex-direction: column;
+                align-items: stretch;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .upload-section {
+                padding: 25px 20px;
+            }
+
+            .file-upload-area {
+                padding: 35px 20px;
+            }
+
+            .upload-icon {
+                font-size: 48px;
+            }
+
+            .upload-text {
+                font-size: 18px;
+            }
+
+            .score-value {
+                font-size: 56px;
+            }
+
+            .progress-stats-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    </style>
+<base target="_blank">
+</head>
+<body>
+    <!-- 左侧功能栏 - 保持不变 -->
+    <div class="sidebar">
+        <a href="souye" class="logo">生理信号采集系统</a>
+
+        <div class="nav-menu">
+            <div class="nav-item">
+                <a href="souye" class="nav-link">
+                    <i>📊</i>
+                    <span>首页</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="ppg" class="nav-link">
+                    <i>💓</i>
+                    <span>PPG信号采集</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="yh" class="nav-link">
+                    <i>👥</i>
+                    <span>用户管理</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="model" class="nav-link active">
+                    <i>🔮</i>
+                    <span>睡眠质量预测</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="rppg" class="nav-link">
+                    <i>📷</i>
+                    <span>RPPG采集</span>
+                </a>
+            </div>
+        </div>
+    </div>
+
+    <!-- 右侧内容区域 -->
+    <div class="content">
+        <div class="header">
+            <h1>睡眠质量预测 (EDF文件分析)</h1>
+            <div class="current-time" id="current-time">2025年9月15日 星期一 11:11:01</div>
+        </div>
+
+        <!-- EDF文件上传区域 -->
+        <div class="upload-section">
+            <div class="section-title">上传心率信号EDF文件</div>
+
+            <div class="file-upload-area" id="upload-area">
+                <div class="upload-icon">📁</div>
+                <div class="upload-text">点击或拖放EDF文件到此处</div>
+                <div class="upload-hint">
+                    支持欧洲数据格式(EDF/EDF+)文件<br>
+                    建议睡眠记录时长：6-10小时
+                </div>
+                <div class="upload-limits">
+                    📦 支持大文件：最高 500MB | ⏱️ 分析时长：根据文件大小，可能需要几分钟到十几分钟
+                </div>
+            </div>
+
+            <input type="file" id="edf-file" class="file-input" accept=".edf,.edf+">
+
+            <div class="file-info" id="file-info">
+                <div class="file-name" id="file-name">文件名</div>
+                <div class="file-details" id="file-details">
+                    文件大小: <span id="file-size">0 MB</span> |
+                    等待分析...
+                </div>
+            </div>
+
+            <div class="large-file-notice" id="large-file-notice">
+                <span style="font-size: 28px;">⏳</span>
+                <div>
+                    <strong style="font-size: 16px; color: #262626;">大文件处理提示</strong><br>
+                    <span style="font-size: 14px; color: #8c8c8c; line-height: 1.6;">
+                        检测到较大的睡眠记录文件，分析可能需要较长时间，请耐心等待。
+                    </span>
+                </div>
+            </div>
+
+            <!-- 实时进度显示区域（新增） -->
+            <div class="progress-display" id="progress-display">
+                <div class="progress-header">
+                    <div class="progress-title">
+                        <i class="fas fa-brain" style="color: #69c0ff;"></i>
+                        <span id="progress-stage-name">初始化中</span>
+                    </div>
+                    <div class="progress-status-badge" id="progress-status-badge">处理中</div>
+                </div>
+
+                <div class="progress-stats-grid">
+                    <div class="progress-stat">
+                        <div class="progress-stat-value" id="progress-segments">
+                            <span class="current" id="current-segment">0</span>
+                            <span class="separator">/</span>
+                            <span class="total" id="total-segments">0</span>
+                        </div>
+                        <div class="progress-stat-label">已处理片段</div>
+                    </div>
+                    <div class="progress-stat">
+                        <div class="progress-stat-value" id="progress-percentage-value">0%</div>
+                        <div class="progress-stat-label">完成进度</div>
+                    </div>
+                    <div class="progress-stat">
+                        <div class="progress-stat-value" id="progress-remaining">计算中...</div>
+                        <div class="progress-stat-label">预计剩余时间</div>
+                    </div>
+                </div>
+
+                <div class="progress-bar-container">
+                    <div class="progress-bar-header">
+                        <span class="progress-bar-label">分析进度</span>
+                        <span class="progress-bar-percentage" id="progress-bar-percent">0%</span>
+                    </div>
+                    <div class="progress-bar-track">
+                        <div class="progress-bar-fill" id="progress-bar-fill" style="width: 0%;"></div>
+                    </div>
+                </div>
+
+                <div class="progress-info-row">
+                    <div class="progress-info-item">
+                        <i class="fas fa-clock"></i>
+                        <span>已用时: <span class="value" id="elapsed-time">00:00</span></span>
+                    </div>
+                    <div class="progress-info-item">
+                        <i class="fas fa-tachometer-alt"></i>
+                        <span>处理速度: <span class="value" id="processing-speed">--</span> 片段/秒</span>
+                    </div>
+                </div>
+
+                <!-- 阶段指示器 -->
+                <div class="stage-indicator" id="stage-indicator">
+                    <div class="stage-dot active" title="初始化"></div>
+                    <div class="stage-dot" title="滤波"></div>
+                    <div class="stage-dot" title="分段"></div>
+                    <div class="stage-dot" title="预测"></div>
+                    <div class="stage-dot" title="分析"></div>
+                </div>
+            </div>
+
+            <!-- 调试信息面板 -->
+            <div class="debug-panel" id="debug-panel">
+                <div class="debug-title">📝 实时处理日志</div>
+                <div class="debug-content" id="debug-content"></div>
+                <div class="log-status" id="log-status" style="display: none;">
+                    <div class="log-status-dot"></div>
+                    <span>正在接收后端日志...</span>
+                </div>
+            </div>
+
+            <div class="analysis-controls">
+                <button type="button" class="btn btn-secondary" id="clear-btn" disabled>
+                    <i class="fas fa-trash-alt"></i> 清除文件
+                </button>
+                <button type="button" class="btn btn-primary" id="analyze-btn" disabled>
+                    <i class="fas fa-play"></i> 开始分析
+                </button>
+            </div>
+        </div>
+
+        <!-- 加载指示器 -->
+        <div class="loading" id="loading-indicator">
+            <div class="spinner"></div>
+            <div class="loading-text" id="loading-text">正在上传并分析EDF文件...</div>
+            <div class="loading-subtext" id="loading-subtext">
+                AI模型正在处理生理信号数据，请耐心等待<br>
+                大文件可能需要几分钟到十几分钟时间
+            </div>
+            <div class="loading-timer" id="loading-timer">已用时: 00:00</div>
+
+            <div class="progress-container">
+                <div class="progress-info">
+                    <span id="progress-status">正在连接...</span>
+                    <span id="progress-percent">0%</span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-bar-fill-old" id="progress-fill"></div>
+                </div>
+            </div>
+
+            <div class="cancel-btn" id="cancel-btn" style="display: none;" onclick="cancelAnalysis()">
+                取消分析
+            </div>
+        </div>
+
+        <!-- 信号可视化区域 -->
+        <div class="result-card" id="signal-visualization" style="display: none;">
+            <div class="result-title">
+                <span>📈 睡眠结构分析 (Hypnogram)</span>
+                <span style="font-size: 13px; color: #8c8c8c; background: #f0f0f0; padding: 6px 14px; border-radius: 15px;">30秒/段</span>
+            </div>
+            <div class="hypnogram-container">
+                <canvas id="hypnogram-chart"></canvas>
+            </div>
+            <div class="chart-description">
+                <p>
+                    <strong>💡 睡眠阶段说明：</strong>0-清醒, 1-NREM1(入睡期), 2-NREM2(浅睡眠), 3-NREM3(深睡眠), 4-REM(快速眼动期)
+                </p>
+            </div>
+        </div>
+
+        <!-- 预测结果区域 -->
+        <div class="results-container" id="results-section" style="display: none;">
+            <!-- 左侧：饼图和统计 -->
+            <div class="result-card">
+                <div class="result-title">🥧 睡眠阶段分布</div>
+                <div class="pie-chart-container">
+                    <canvas id="pie-chart"></canvas>
+                </div>
+
+                <div class="stats-grid" id="stats-grid">
+                    <!-- 动态生成统计卡片 -->
+                </div>
+            </div>
+
+            <!-- 右侧：预测评分和详情 -->
+            <div class="result-card">
+                <div class="result-title">⭐ 睡眠质量评估</div>
+
+                <div class="prediction-score">
+                    <div class="score-value" id="prediction-score">--</div>
+                    <div class="score-rating" id="score-rating">--</div>
+                    <div class="score-label">睡眠质量评分</div>
+                    <div class="score-description" id="score-description">
+                        等待分析结果...
+                    </div>
+                </div>
+
+                <div class="stage-details" id="stage-details">
+                    <!-- 动态生成阶段详情 -->
+                </div>
+            </div>
+        </div>
+
+        <!-- 改善建议 -->
+        <div class="result-card" id="recommendations-section" style="display: none;">
+            <div class="result-title">💡 睡眠改善建议</div>
+            <div id="recommendations-list">
+                <!-- 动态生成建议 -->
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js "></script>
+    <script>
+        // ============================================
+        // 全局变量
+        // ============================================
+        let hypnogramChart = null;
+        let pieChart = null;
+        let currentFile = null;
+        let analysisData = null;
+        let abortController = null;
+        let loadingTimer = null;
+        let loadingSeconds = 0;
+        let logPollingInterval = null;
+        let progressPollingInterval = null;
+        let currentTaskId = null;
+        let lastProgressUpdate = 0;
+        let progressStartTime = 0;
+        let isAnalysisRunning = false;
+
+        // API配置（内置，用户不可见）- 删除超时限制
+        const API_CONFIG = {
+            baseURL: 'http://127.0.0.1:8000',
+            analyzeEndpoint: '/model_sleeping',
+            logsEndpoint: '/analysis_logs',
+            progressEndpoint: '/analysis_progress',
+            // timeout: 600000, // 删除10分钟超时，改为无限制
+            fieldName: 'edf_file'
+        };
+
+        // 睡眠阶段配置
+        const STAGE_CONFIG = {
+            0: { name: '清醒', fullName: 'Wake', color: '#ff4d4f', description: '清醒状态' },
+            1: { name: 'NREM1', fullName: '入睡期', color: '#ffd666', description: '浅睡过渡期' },
+            2: { name: 'NREM2', fullName: '浅睡眠', color: '#36cfc9', description: '浅睡眠期' },
+            3: { name: 'NREM3', fullName: '深睡眠', color: '#1890ff', description: '深睡眠期' },
+            4: { name: 'REM', fullName: 'REM睡眠', color: '#722ed1', description: '快速眼动期' }
+        };
+
+        // 阶段映射
+        const STAGE_MAP = {
+            'initializing': 0,
+            'filtering': 1,
+            'segmenting': 2,
+            'predicting': 3,
+            'analyzing': 4
+        };
+
+        // ============================================
+        // 工具函数
+        // ============================================
+
+        function updateCurrentTime() {
+            const now = new Date();
+            const options = {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                weekday: 'long',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            };
+            document.getElementById('current-time').textContent = now.toLocaleDateString('zh-CN', options);
+        }
+
+        updateCurrentTime();
+        setInterval(updateCurrentTime, 1000);
+
+        function formatFileSize(bytes) {
+            if (bytes === 0) return '0 Bytes';
+            const k = 1024;
+            const sizes = ['Bytes', 'KB', 'MB', 'GB'];
+            const i = Math.floor(Math.log(bytes) / Math.log(k));
+            return parseFloat((bytes / Math.pow(k, i)).toFixed(2)) + ' ' + sizes[i];
+        }
+
+        function generateTaskId() {
+            return 'task_' + Date.now() + '_' + Math.random().toString(36).substr(2, 9);
+        }
+
+        function formatTime(seconds) {
+            const hours = Math.floor(seconds / 3600);
+            const mins = Math.floor((seconds % 3600) / 60);
+            const secs = seconds % 60;
+            if (hours > 0) {
+                return `${hours}:${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+            }
+            return `${mins.toString().padStart(2, '0')}:${secs.toString().padStart(2, '0')}`;
+        }
+
+        // 美化日志输出
+        function debugLog(message, type = 'info') {
+            const panel = document.getElementById('debug-panel');
+            const content = document.getElementById('debug-content');
+            const timestamp = new Date().toLocaleTimeString();
+
+            const logEntry = document.createElement('div');
+            logEntry.className = `debug-line ${type}`;
+            logEntry.innerHTML = `<span class="debug-timestamp">[${timestamp}]</span> ${message}`;
+
+            content.appendChild(logEntry);
+            panel.classList.add('show');
+
+            // 自动滚动到底部
+            panel.scrollTop = panel.scrollHeight;
+
+            console.log(`[${type}] ${message}`);
+        }
+
+        function clearDebugLog() {
+            const panel = document.getElementById('debug-panel');
+            const content = document.getElementById('debug-content');
+            const logStatus = document.getElementById('log-status');
+            content.innerHTML = '';
+            panel.classList.remove('show');
+            panel.classList.remove('error');
+            logStatus.style.display = 'none';
+        }
+
+        // 更新进度显示 - 优化实时性
+        function updateProgressDisplay(progress) {
+            const progressDisplay = document.getElementById('progress-display');
+
+            // 显示进度区域
+            progressDisplay.classList.add('show');
+
+            // 更新片段数
+            document.getElementById('current-segment').textContent = progress.current_segment;
+            document.getElementById('total-segments').textContent = progress.total_segments;
+
+            // 更新百分比
+            document.getElementById('progress-percentage-value').textContent = progress.percentage + '%';
+            document.getElementById('progress-bar-percent').textContent = progress.percentage + '%';
+
+            // 更新进度条
+            document.getElementById('progress-bar-fill').style.width = progress.percentage + '%';
+
+            // 更新预计剩余时间
+            document.getElementById('progress-remaining').textContent = progress.estimated_remaining_text;
+
+            // 更新已用时间
+            document.getElementById('elapsed-time').textContent = formatTime(progress.elapsed_seconds);
+
+            // 计算处理速度
+            if (progress.elapsed_seconds > 0) {
+                const speed = (progress.current_segment / progress.elapsed_seconds).toFixed(1);
+                document.getElementById('processing-speed').textContent = speed;
+            }
+
+            // 更新阶段名称
+            document.getElementById('progress-stage-name').textContent = progress.stage_name;
+
+            // 更新状态徽章
+            const statusBadge = document.getElementById('progress-status-badge');
+            if (progress.status === 'completed') {
+                statusBadge.textContent = '已完成';
+                statusBadge.className = 'progress-status-badge completed';
+            } else if (progress.status === 'error') {
+                statusBadge.textContent = '出错';
+                statusBadge.className = 'progress-status-badge error';
+            } else {
+                statusBadge.textContent = '处理中';
+                statusBadge.className = 'progress-status-badge';
+            }
+
+            // 更新阶段指示器
+            updateStageIndicator(progress.stage);
+
+            // 同步更新旧版进度条（如果还在显示）
+            updateOldProgress(progress.percentage, progress.stage_name);
+        }
+
+        // 更新旧版进度显示
+        function updateOldProgress(percent, status) {
+            const fill = document.getElementById('progress-fill');
+            const percentText = document.getElementById('progress-percent');
+            const statusText = document.getElementById('progress-status');
+
+            if (fill) fill.style.width = percent + '%';
+            if (percentText) percentText.textContent = percent + '%';
+            if (statusText) statusText.textContent = status;
+        }
+
+        // 更新阶段指示器
+        function updateStageIndicator(currentStage) {
+            const dots = document.querySelectorAll('#stage-indicator .stage-dot');
+            const stageIndex = STAGE_MAP[currentStage] || 0;
+
+            dots.forEach((dot, index) => {
+                dot.classList.remove('completed', 'active');
+                if (index < stageIndex) {
+                    dot.classList.add('completed');
+                } else if (index === stageIndex) {
+                    dot.classList.add('active');
+                }
+            });
+        }
+
+        // 轮询获取进度 - 提高频率到200ms，更实时
+        async function startProgressPolling(taskId) {
+            progressStartTime = Date.now();
+
+            // 立即执行一次
+            await fetchProgress(taskId);
+
+            progressPollingInterval = setInterval(async () => {
+                if (!isAnalysisRunning) return;
+                await fetchProgress(taskId);
+            }, 200); // 每200ms轮询一次，更实时
+        }
+
+        // 获取进度的独立函数
+        async function fetchProgress(taskId) {
+            try {
+                const response = await fetch(`${API_CONFIG.baseURL}${API_CONFIG.progressEndpoint}?task_id=${taskId}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.success) {
+                        updateProgressDisplay(data);
+
+                        // 如果任务完成或出错，停止轮询
+                        if (data.status === 'completed' || data.status === 'error') {
+                            stopProgressPolling();
+                        }
+                    }
+                } else if (response.status === 404) {
+                    // 任务不存在，可能是还没创建，继续轮询
+                    debugLog('等待任务创建...', 'info');
+                }
+            } catch (e) {
+                // 静默处理轮询错误，避免控制台刷屏
+                // console.debug('进度轮询错误:', e);
+            }
+        }
+
+        function stopProgressPolling() {
+            if (progressPollingInterval) {
+                clearInterval(progressPollingInterval);
+                progressPollingInterval = null;
+            }
+        }
+
+        // 轮询获取后端日志 - 提高频率到1秒
+        async function startLogPolling(taskId) {
+            const logStatus = document.getElementById('log-status');
+            logStatus.style.display = 'flex';
+
+            // 立即执行一次
+            await fetchLogs(taskId);
+
+            logPollingInterval = setInterval(async () => {
+                if (!isAnalysisRunning) return;
+                await fetchLogs(taskId);
+            }, 1000); // 每1秒轮询一次
+        }
+
+        // 获取日志的独立函数
+        async function fetchLogs(taskId) {
+            try {
+                const response = await fetch(`${API_CONFIG.baseURL}${API_CONFIG.logsEndpoint}?task_id=${taskId}`);
+                if (response.ok) {
+                    const data = await response.json();
+                    if (data.logs && data.logs.length > 0) {
+                        data.logs.forEach(log => {
+                            const logType = log.level === 'ERROR' ? 'error' :
+                                           log.level === 'SUCCESS' ? 'success' : 'info';
+                            debugLog(log.message, logType);
+                        });
+                    }
+                    if (data.status === 'completed' || data.status === 'error') {
+                        stopLogPolling();
+                    }
+                }
+            } catch (e) {
+                // 静默处理轮询错误
+            }
+        }
+
+        function stopLogPolling() {
+            if (logPollingInterval) {
+                clearInterval(logPollingInterval);
+                logPollingInterval = null;
+            }
+            document.getElementById('log-status').style.display = 'none';
+        }
+
+        // ============================================
+        // 文件处理
+        // ============================================
+
+        function handleFileUpload(file) {
+            clearDebugLog();
+            debugLog(`选择文件: ${file.name}, 大小: ${formatFileSize(file.size)}`);
+
+            if (!file) return;
+
+            const fileName = file.name.toLowerCase();
+            if (!fileName.endsWith('.edf') && !fileName.endsWith('.edf+')) {
+                alert('请上传EDF或EDF+格式的文件');
+                return;
+            }
+
+            const MAX_FILE_SIZE = 500 * 1024 * 1024;
+            if (file.size > MAX_FILE_SIZE) {
+                alert(`文件大小超过500MB限制`);
+                return;
+            }
+
+            currentFile = file;
+            currentTaskId = generateTaskId();
+
+            document.getElementById('file-name').textContent = file.name;
+            document.getElementById('file-size').textContent = formatFileSize(file.size);
+
+            if (file.size > 50 * 1024 * 1024) {
+                document.getElementById('large-file-notice').classList.add('show');
+            } else {
+                document.getElementById('large-file-notice').classList.remove('show');
+            }
+
+            document.getElementById('file-info').classList.add('show');
+            document.getElementById('analyze-btn').disabled = false;
+            document.getElementById('clear-btn').disabled = false;
+        }
+
+        // ============================================
+        // 分析流程 - 删除超时限制
+        // ============================================
+
+        async function analyzeFile() {
+            if (!currentFile) {
+                alert('请先选择EDF文件');
+                return;
+            }
+
+            isAnalysisRunning = true;
+            clearDebugLog();
+            debugLog('========== 开始睡眠分析 ==========', 'success');
+            debugLog(`任务ID: ${currentTaskId}`);
+
+            // 显示加载指示器和进度区域
+            document.getElementById('loading-indicator').classList.add('show');
+            document.getElementById('progress-display').classList.add('show');
+            document.getElementById('analyze-btn').disabled = true;
+            document.getElementById('cancel-btn').style.display = 'block';
+
+            startLoadingTimer();
+            updateProgress(0, '准备上传文件...');
+
+            try {
+                const formData = new FormData();
+                formData.append(API_CONFIG.fieldName, currentFile, currentFile.name);
+                formData.append('task_id', currentTaskId);
+
+                debugLog('正在上传文件到服务器...');
+                updateProgress(5, '上传文件中...');
+
+                abortController = new AbortController();
+
+                // 删除超时限制，让分析一直运行直到完成
+                // const timeoutId = setTimeout(() => {
+                //     abortController.abort();
+                //     debugLog('分析超时（超过10分钟）', 'error');
+                // }, API_CONFIG.timeout);
+
+                // 先启动轮询，再发送请求，确保能捕获到早期的进度
+                startProgressPolling(currentTaskId);
+                startLogPolling(currentTaskId);
+
+                // 等待一小段时间确保轮询已经开始
+                await new Promise(resolve => setTimeout(resolve, 100));
+
+                const response = await fetch(`${API_CONFIG.baseURL}${API_CONFIG.analyzeEndpoint}`, {
+                    method: 'POST',
+                    body: formData,
+                    signal: abortController.signal
+                });
+
+                // clearTimeout(timeoutId); // 不需要了
+
+                if (response.status === 504) {
+                    throw new Error('服务器响应超时，请稍后重试或联系管理员');
+                }
+
+                const responseText = await response.text();
+
+                if (!response.ok) {
+                    throw new Error(`HTTP ${response.status}: ${responseText}`);
+                }
+
+                let result;
+                try {
+                    result = JSON.parse(responseText);
+                } catch (e) {
+                    throw new Error('响应解析失败');
+                }
+
+                if (!result.success) {
+                    throw new Error(result.message || '分析失败');
+                }
+
+                updateProgress(100, '分析完成');
+                debugLog('分析完成！', 'success');
+                analysisData = result.data;
+
+                // 隐藏进度显示
+                document.getElementById('progress-display').classList.remove('show');
+
+                renderResults(analysisData);
+
+            } catch (error) {
+                if (error.name === 'AbortError') {
+                    debugLog('分析已取消', 'error');
+                    alert('分析已取消');
+                } else {
+                    console.error('分析失败:', error);
+                    debugLog(`异常: ${error.message}`, 'error');
+                    alert('分析失败: ' + error.message);
+                }
+                document.getElementById('analyze-btn').disabled = false;
+            } finally {
+                isAnalysisRunning = false;
+                document.getElementById('loading-indicator').classList.remove('show');
+                document.getElementById('cancel-btn').style.display = 'none';
+                stopLoadingTimer();
+                stopLogPolling();
+                stopProgressPolling();
+                abortController = null;
+            }
+        }
+
+        function cancelAnalysis() {
+            isAnalysisRunning = false;
+            if (abortController) {
+                abortController.abort();
+                debugLog('用户取消分析', 'error');
+            }
+            stopLogPolling();
+            stopProgressPolling();
+            document.getElementById('progress-display').classList.remove('show');
+            document.getElementById('analyze-btn').disabled = false;
+        }
+
+        // ============================================
+        // 渲染结果
+        // ============================================
+
+        function renderResults(data) {
+            debugLog('开始渲染结果...');
+
+            try {
+                // 1. 文件信息
+                if (data.file_info) {
+                    const info = data.file_info;
+                    document.getElementById('file-details').innerHTML = `
+                        <div class="file-detail-item">
+                            <span>📄</span> <strong>${info.file_name}</strong>
+                        </div>
+                        <div class="file-detail-item">
+                            <span>📊</span> 通道: ${info.channel_used}
+                        </div>
+                        <div class="file-detail-item">
+                            <span>⚡</span> 采样率: ${info.sampling_rate} Hz
+                        </div>
+                        <div class="file-detail-item">
+                            <span>⏱️</span> 时长: ${info.total_hours?.toFixed(1) || '?'} 小时
+                        </div>
+                    `;
+                }
+
+                // 2. Hypnogram
+                if (data.stage_analysis && data.stage_analysis.predictions && Array.isArray(data.stage_analysis.predictions)) {
+                    drawHypnogram(data.stage_analysis.predictions);
+                    debugLog(`Hypnogram: ${data.stage_analysis.predictions.length} 个数据点`);
+                } else {
+                    debugLog('警告: 没有predictions数据', 'error');
+                }
+
+                // 3. 睡眠评分
+                if (data.sleep_quality) {
+                    const sq = data.sleep_quality;
+                    document.getElementById('prediction-score').textContent = sq.score ?? '--';
+                    document.getElementById('score-rating').textContent = sq.rating || sq.level || '--';
+                    document.getElementById('score-description').textContent = sq.advice || 'AI睡眠质量评估';
+                }
+
+                // 4. 饼图
+                if (data.visualization_data && data.visualization_data.labels) {
+                    drawPieChart(data.visualization_data);
+                } else if (data.stage_analysis && data.stage_analysis.stage_percentages) {
+                    createPieFromPercentages(data.stage_analysis.stage_percentages);
+                }
+
+                // 5. 统计信息
+                if (data.statistics) {
+                    updateStatistics(data.statistics);
+                }
+
+                // 6. 阶段详情
+                if (data.stage_analysis) {
+                    updateStageDetails(data.stage_analysis);
+                }
+
+                // 7. 建议
+                if (data.sleep_quality) {
+                    updateRecommendations(data.sleep_quality);
+                }
+
+                // 显示结果区域
+                document.getElementById('signal-visualization').style.display = 'block';
+                document.getElementById('results-section').style.display = 'grid';
+                document.getElementById('recommendations-section').style.display = 'block';
+
+                setTimeout(() => {
+                    document.getElementById('signal-visualization').scrollIntoView({ behavior: 'smooth' });
+                }, 100);
+
+                debugLog('结果渲染完成！', 'success');
+
+            } catch (e) {
+                debugLog(`渲染错误: ${e.message}`, 'error');
+                alert('渲染结果时出错: ' + e.message);
+                throw e;
+            }
+        }
+
+        // ============================================
+        // 图表渲染函数
+        // ============================================
+
+        function drawHypnogram(predictions) {
+            const canvas = document.getElementById('hypnogram-chart');
+            const ctx = canvas.getContext('2d');
+
+            if (hypnogramChart) hypnogramChart.destroy();
+
+            let displayPredictions = predictions;
+            const totalPoints = predictions.length;
+            const maxDisplayPoints = 2000;
+
+            let step = 1;
+            if (totalPoints > maxDisplayPoints) {
+                step = Math.ceil(totalPoints / maxDisplayPoints);
+                displayPredictions = [];
+                for (let i = 0; i < totalPoints; i += step) {
+                    displayPredictions.push(predictions[i]);
+                }
+            }
+
+            const labels = displayPredictions.map((_, i) => {
+                const actualIndex = i * step;
+                const minutes = actualIndex * 0.5;
+                const hours = Math.floor(minutes / 60);
+                const mins = Math.floor(minutes % 60);
+                return `${hours}:${mins.toString().padStart(2, '0')}`;
+            });
+
+            hypnogramChart = new Chart(ctx, {
+                type: 'line',
+                data: {
+                    labels: labels,
+                    datasets: [{
+                        label: '睡眠阶段',
+                        data: displayPredictions,
+                        borderColor: '#1890ff',
+                        backgroundColor: 'transparent',
+                        borderWidth: 2,
+                        stepped: 'after',
+                        pointRadius: 0,
+                        pointHoverRadius: 4,
+                        tension: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    interaction: { mode: 'index', intersect: false },
+                    plugins: {
+                        legend: { display: false },
+                        tooltip: {
+                            callbacks: {
+                                title: (ctx) => '时间: ' + ctx[0].label,
+                                label: (ctx) => {
+                                    const stage = ctx.parsed.y;
+                                    const config = STAGE_CONFIG[stage] || { fullName: '未知' };
+                                    return `阶段: ${config.fullName}`;
+                                }
+                            }
+                        }
+                    },
+                    scales: {
+                        x: {
+                            title: { display: true, text: '时间 (时:分)' },
+                            ticks: { maxTicksLimit: 12 }
+                        },
+                        y: {
+                            min: -0.5,
+                            max: 4.5,
+                            ticks: {
+                                stepSize: 1,
+                                callback: (value) => {
+                                    if (value >= 0 && value <= 4) {
+                                        return (STAGE_CONFIG[value] || {}).name || '';
+                                    }
+                                    return '';
+                                }
+                            },
+                            title: { display: true, text: '睡眠阶段' }
+                        }
+                    }
+                }
+            });
+        }
+
+        function drawPieChart(vizData) {
+            const canvas = document.getElementById('pie-chart');
+            const ctx = canvas.getContext('2d');
+
+            if (pieChart) pieChart.destroy();
+
+            pieChart = new Chart(ctx, {
+                type: 'doughnut',
+                data: {
+                    labels: vizData.labels || [],
+                    datasets: [{
+                        data: vizData.percentages || [],
+                        backgroundColor: vizData.colors || [],
+                        borderWidth: 2,
+                        borderColor: '#fff',
+                        hoverOffset: 10
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom',
+                            labels: {
+                                padding: 20,
+                                usePointStyle: true
+                            }
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: (ctx) => {
+                                    const label = ctx.label || '';
+                                    const value = ctx.parsed;
+                                    const minutes = vizData.durations_minutes ? vizData.durations_minutes[ctx.dataIndex] : 0;
+                                    return `${label}: ${value?.toFixed(1)}% (${Math.round(minutes || 0)}分钟)`;
+                                }
+                            }
+                        }
+                    },
+                    cutout: '60%'
+                }
+            });
+        }
+
+        function createPieFromPercentages(percentages) {
+            const labels = [];
+            const data = [];
+            const colors = [];
+            const durations = [];
+
+            Object.keys(percentages).forEach(key => {
+                const stage = STAGE_CONFIG[key];
+                if (stage && percentages[key] > 0) {
+                    labels.push(stage.fullName);
+                    data.push(percentages[key]);
+                    colors.push(stage.color);
+                    durations.push(0);
+                }
+            });
+
+            drawPieChart({
+                labels: labels,
+                percentages: data,
+                colors: colors,
+                durations_minutes: durations
+            });
+        }
+
+        function updateStatistics(stats) {
+            const grid = document.getElementById('stats-grid');
+            grid.innerHTML = `
+                <div class="stat-card">
+                    <div class="stat-value">${(stats.deep_sleep_percentage || 0).toFixed(1)}%</div>
+                    <div class="stat-label">深睡眠占比</div>
+                </div>
+                <div class="stat-card" style="border-left-color: #722ed1;">
+                    <div class="stat-value">${(stats.rem_percentage || 0).toFixed(1)}%</div>
+                    <div class="stat-label">REM睡眠占比</div>
+                </div>
+                <div class="stat-card" style="border-left-color: #52c41a;">
+                    <div class="stat-value">${(stats.sleep_efficiency || 0).toFixed(1)}%</div>
+                    <div class="stat-label">睡眠效率</div>
+                </div>
+                <div class="stat-card" style="border-left-color: #faad14;">
+                    <div class="stat-value">${stats.awakenings || 0}</div>
+                    <div class="stat-label">觉醒次数</div>
+                </div>
+            `;
+        }
+
+        function updateStageDetails(stageAnalysis) {
+            const container = document.getElementById('stage-details');
+            container.innerHTML = '';
+
+            debugLog('更新阶段详情...');
+
+            let stageData = stageAnalysis.stage_details;
+
+            if (!stageData && stageAnalysis.stage_percentages) {
+                debugLog('从stage_percentages构建阶段详情');
+                stageData = {};
+                Object.keys(stageAnalysis.stage_percentages).forEach(key => {
+                    const config = STAGE_CONFIG[key];
+                    if (config) {
+                        stageData[key] = {
+                            name: config.name,
+                            full_name: config.fullName,
+                            code: parseInt(key),
+                            percentage: stageAnalysis.stage_percentages[key],
+                            minutes: 0,
+                            hours: 0,
+                            color: config.color,
+                            description: config.description
+                        };
+                    }
+                });
+            }
+
+            if (!stageData) {
+                debugLog('警告: 没有阶段详情数据', 'error');
+                return;
+            }
+
+            Object.keys(stageData).forEach(key => {
+                try {
+                    const stage = stageData[key];
+                    if (!stage) return;
+
+                    const config = STAGE_CONFIG[key] || {};
+                    const fullName = stage.full_name || stage.name || config.fullName || `阶段${key}`;
+                    const color = stage.color || config.color || '#999';
+                    const percentage = stage.percentage !== undefined ? stage.percentage : 0;
+                    const hours = stage.hours !== undefined ? stage.hours : (stage.minutes || 0) / 60;
+                    const minutes = stage.minutes !== undefined ? stage.minutes : (stage.hours || 0) * 60;
+
+                    const div = document.createElement('div');
+                    div.className = 'stage-item';
+                    div.innerHTML = `
+                        <div class="stage-name">
+                            <div class="stage-color" style="background-color: ${color};"></div>
+                            <div>
+                                <div style="font-weight: 600;">${fullName}</div>
+                                <div class="stage-time">${hours.toFixed(1)} 小时 / ${Math.round(minutes)} 分钟</div>
+                            </div>
+                        </div>
+                        <div class="stage-value" style="color: ${color};">${percentage.toFixed(1)}%</div>
+                    `;
+                    container.appendChild(div);
+
+                } catch (e) {
+                    debugLog(`渲染阶段 ${key} 时出错: ${e.message}`, 'error');
+                }
+            });
+        }
+
+        function updateRecommendations(sleepQuality) {
+            const container = document.getElementById('recommendations-list');
+            container.innerHTML = '';
+
+            const score = sleepQuality.score || 0;
+            let recommendations = [];
+
+            if (score >= 85) {
+                recommendations.push({
+                    icon: "🌟",
+                    text: "您的睡眠质量非常优秀！保持当前的作息规律和生活习惯。",
+                    type: "success"
+                });
+            } else if (score >= 70) {
+                recommendations.push({
+                    icon: "👍",
+                    text: "睡眠质量良好，但仍有提升空间。建议保持规律的就寝时间。",
+                    type: "success"
+                });
+            } else if (score >= 60) {
+                recommendations.push({
+                    icon: "💡",
+                    text: "睡眠质量一般。建议睡前避免使用电子设备，创造安静黑暗的睡眠环境。",
+                    type: "info"
+                });
+            } else {
+                recommendations.push({
+                    icon: "⚠️",
+                    text: sleepQuality.advice || "睡眠质量较差。建议咨询专业医生，并尝试改善睡眠卫生习惯。",
+                    type: "warning"
+                });
+            }
+
+            if (sleepQuality.advice && score >= 60) {
+                recommendations.push({
+                    icon: "📝",
+                    text: sleepQuality.advice,
+                    type: "info"
+                });
+            }
+
+            recommendations.forEach(rec => {
+                const div = document.createElement('div');
+                div.className = `recommendation-item ${rec.type}`;
+                div.innerHTML = `
+                    <div class="recommendation-icon">${rec.icon}</div>
+                    <div class="recommendation-text">${rec.text}</div>
+                `;
+                container.appendChild(div);
+            });
+        }
+
+        // ============================================
+        // UI辅助函数
+        // ============================================
+
+        function startLoadingTimer() {
+            loadingSeconds = 0;
+            const timerEl = document.getElementById('loading-timer');
+
+            loadingTimer = setInterval(() => {
+                loadingSeconds++;
+                timerEl.textContent = `已用时: ${formatTime(loadingSeconds)}`;
+            }, 1000);
+        }
+
+        function stopLoadingTimer() {
+            if (loadingTimer) {
+                clearInterval(loadingTimer);
+                loadingTimer = null;
+            }
+        }
+
+        function updateProgress(percent, status) {
+            const fill = document.getElementById('progress-fill');
+            const percentText = document.getElementById('progress-percent');
+            const statusText = document.getElementById('progress-status');
+
+            fill.style.width = percent + '%';
+            percentText.textContent = percent + '%';
+            statusText.textContent = status;
+        }
+
+        function clearFile() {
+            if (abortController) {
+                abortController.abort();
+                stopLoadingTimer();
+                stopLogPolling();
+                stopProgressPolling();
+            }
+
+            isAnalysisRunning = false;
+            currentFile = null;
+            analysisData = null;
+            currentTaskId = null;
+
+            document.getElementById('edf-file').value = '';
+            document.getElementById('file-info').classList.remove('show');
+            document.getElementById('large-file-notice').classList.remove('show');
+            document.getElementById('progress-display').classList.remove('show');
+            document.getElementById('analyze-btn').disabled = true;
+            document.getElementById('clear-btn').disabled = true;
+
+            document.getElementById('signal-visualization').style.display = 'none';
+            document.getElementById('results-section').style.display = 'none';
+            document.getElementById('recommendations-section').style.display = 'none';
+            document.getElementById('loading-indicator').classList.remove('show');
+
+            if (hypnogramChart) {
+                hypnogramChart.destroy();
+                hypnogramChart = null;
+            }
+            if (pieChart) {
+                pieChart.destroy();
+                pieChart = null;
+            }
+
+            document.getElementById('prediction-score').textContent = '--';
+            document.getElementById('score-rating').textContent = '--';
+            document.getElementById('score-description').textContent = '等待分析结果...';
+
+            clearDebugLog();
+        }
+
+        // ============================================
+        // 事件绑定
+        // ============================================
+
+        document.addEventListener('DOMContentLoaded', function() {
+            const uploadArea = document.getElementById('upload-area');
+            const fileInput = document.getElementById('edf-file');
+
+            uploadArea.addEventListener('click', () => fileInput.click());
+
+            fileInput.addEventListener('change', (e) => {
+                if (e.target.files.length > 0) {
+                    handleFileUpload(e.target.files[0]);
+                }
+            });
+
+            uploadArea.addEventListener('dragover', (e) => {
+                e.preventDefault();
+                uploadArea.classList.add('dragover');
+            });
+
+            uploadArea.addEventListener('dragleave', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+            });
+
+            uploadArea.addEventListener('drop', (e) => {
+                e.preventDefault();
+                uploadArea.classList.remove('dragover');
+                const files = e.dataTransfer.files;
+                if (files.length > 0) {
+                    handleFileUpload(files[0]);
+                }
+            });
+
+            document.getElementById('analyze-btn').addEventListener('click', analyzeFile);
+            document.getElementById('clear-btn').addEventListener('click', clearFile);
+        });
+    </script>
+</body>
+</html>

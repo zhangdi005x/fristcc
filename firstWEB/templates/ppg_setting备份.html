@@ -1,0 +1,1209 @@
+<!-- ========== ppg_setting.html ========== -->
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPG信号监测系统 - 设备连接设置</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --medical-blue: #1a6bc4;
+            --medical-light-blue: #e8f4fc;
+            --medical-green: #28a745;
+            --medical-red: #dc3545;
+            --medical-gray: #6c757d;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+
+        .medical-header {
+            background: linear-gradient(135deg, var(--medical-blue) 0%, #0d47a1 100%);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .nav-bar-custom {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            padding: 0 15px;
+        }
+        .nav-bar-custom .nav-link {
+            color: var(--medical-gray);
+            padding: 12px 20px;
+            font-weight: 500;
+            border-radius: 4px;
+            margin: 5px 2px;
+            transition: all 0.3s ease;
+        }
+        .nav-bar-custom .nav-link:hover {
+            color: var(--medical-blue);
+            background-color: var(--medical-light-blue);
+        }
+        .nav-bar-custom .nav-link.active {
+            color: var(--medical-blue);
+            background-color: var(--medical-light-blue);
+            border-left: 3px solid var(--medical-blue);
+        }
+        .nav-bar-custom .nav-link i {
+            margin-right: 8px;
+            width: 20px;
+            text-align: center;
+        }
+
+        .patient-form-card {
+            border-left: 4px solid var(--medical-blue);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .form-section-title {
+            color: var(--medical-blue);
+            border-bottom: 2px solid var(--medical-light-blue);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .device-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .status-connected {
+            background-color: rgba(40, 167, 69, 0.1);
+            color: var(--medical-green);
+            border: 1px solid rgba(40, 167, 69, 0.3);
+        }
+
+        .status-disconnected {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: var(--medical-red);
+            border: 1px solid rgba(220, 53, 69, 0.3);
+        }
+
+        .sampling-info {
+            background-color: #f8f9fa;
+            border-left: 4px solid var(--medical-blue);
+            padding: 10px 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+
+        .device-group-card {
+            border: 1px solid var(--medical-light-blue);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 15px;
+            position: relative;
+            transition: all 0.3s ease;
+        }
+
+        .device-group-card:hover {
+            box-shadow: 0 4px 12px rgba(0,0,0,0.1);
+        }
+
+        .device-index-badge {
+            position: absolute;
+            top: -10px;
+            left: -10px;
+            background-color: var(--medical-blue);
+            color: white;
+            width: 24px;
+            height: 24px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .remove-device-btn {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            color: var(--medical-red);
+            background: transparent;
+            border: none;
+            cursor: pointer;
+            font-size: 16px;
+            width: 30px;
+            height: 30px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 50%;
+            transition: all 0.2s;
+        }
+
+        .remove-device-btn:hover {
+            background-color: rgba(220, 53, 69, 0.1);
+        }
+
+        .real-time-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background-color: var(--medical-green);
+            border-radius: 50%;
+            margin-right: 5px;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .btn-medical {
+            background-color: var(--medical-blue);
+            color: white;
+            border: none;
+        }
+
+        .btn-medical:hover {
+            background-color: #155a9d;
+            color: white;
+        }
+
+        .test-duration-selector {
+            background-color: var(--medical-light-blue);
+            border-radius: 8px;
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+
+        .duration-option {
+            display: inline-flex;
+            align-items: center;
+            margin-right: 15px;
+            cursor: pointer;
+            padding: 6px 12px;
+            border-radius: 20px;
+            transition: all 0.2s;
+            border: 2px solid transparent;
+            font-size: 0.9rem;
+        }
+
+        .duration-option:hover {
+            background-color: white;
+        }
+
+        .duration-option.selected {
+            background-color: var(--medical-blue);
+            color: white;
+            border-color: var(--medical-blue);
+        }
+
+        .duration-option input {
+            margin-right: 6px;
+        }
+
+        .device-duration-input {
+            border: 2px solid var(--medical-light-blue);
+            border-radius: 6px;
+            padding: 8px 12px;
+            width: 100%;
+            transition: all 0.3s;
+        }
+
+        .device-duration-input:focus {
+            border-color: var(--medical-blue);
+            outline: none;
+            box-shadow: 0 0 0 3px rgba(26, 107, 196, 0.1);
+        }
+
+        .device-duration-input::placeholder {
+            color: #aaa;
+        }
+
+        .duration-hint {
+            font-size: 0.8rem;
+            color: var(--medical-gray);
+            margin-top: 4px;
+        }
+
+        .using-default {
+            color: var(--medical-green);
+            font-weight: 500;
+        }
+
+        .using-custom {
+            color: var(--medical-blue);
+            font-weight: 500;
+        }
+
+        .debug-panel {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            max-height: 200px;
+            overflow-y: auto;
+        }
+        .debug-panel .log-entry {
+            margin-bottom: 5px;
+            padding: 2px 0;
+            border-bottom: 1px solid #eee;
+        }
+        .debug-panel .log-time {
+            color: #6c757d;
+            margin-right: 8px;
+        }
+        .debug-panel .log-info { color: #0d6efd; }
+        .debug-panel .log-success { color: #198754; }
+        .debug-panel .log-error { color: #dc3545; }
+
+        /* WiFi配置区域样式 */
+        .wifi-config-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border: 2px dashed var(--medical-blue);
+            border-radius: 12px;
+            padding: 25px 20px 20px 20px;
+            margin-bottom: 25px;
+            position: relative;
+        }
+        .wifi-config-section::before {
+            content: 'WiFi TCP服务端配置';
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background: var(--medical-blue);
+            color: white;
+            padding: 2px 15px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+        .wifi-status-indicator {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            padding: 6px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+            margin-left: 10px;
+        }
+        .wifi-status-pending {
+            background-color: rgba(255, 193, 7, 0.1);
+            color: #856404;
+            border: 1px solid rgba(255, 193, 7, 0.3);
+        }
+        .wifi-status-sent {
+            background-color: rgba(40, 167, 69, 0.1);
+            color: var(--medical-green);
+            border: 1px solid rgba(40, 167, 69, 0.3);
+        }
+        .wifi-status-error {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: var(--medical-red);
+            border: 1px solid rgba(220, 53, 69, 0.3);
+        }
+        .host-id-display {
+            background-color: var(--medical-light-blue);
+            border-radius: 6px;
+            padding: 8px 12px;
+            font-family: monospace;
+            font-weight: 600;
+            color: var(--medical-blue);
+            border: 1px solid rgba(26, 107, 196, 0.2);
+        }
+    </style>
+</head>
+<body>
+    <header class="medical-header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0">PPG信号监测系统 - 设备连接配置</h1>
+                    <p class="mb-0">医疗级光电容积脉搏波分析平台 (多设备管理版)</p>
+                </div>
+                <div class="text-end">
+                    <div class="text-light opacity-75">当前时间: <span id="current-time">2025-12-12 10:30:45</span></div>
+                    <div class="text-light opacity-75">版本: 3.0.0</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container my-4">
+        <div class="nav-bar-custom d-flex flex-wrap" id="ppgNav">
+            <div class="nav-item">
+                <a href="ppg_setting" class="nav-link active">
+                    <i class="fas fa-microchip"></i>
+                    <span>设备连接设置</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="ppg_datareading" class="nav-link">
+                    <i class="fas fa-database"></i>
+                    <span>数据接收</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="souye" class="nav-link">
+                    <i class="fas fa-tachometer-alt"></i>
+                    <span>首页</span>
+                </a>
+            </div>
+        </div>
+
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div>
+                        <h5 class="card-title mb-1">全局设备连接状态</h5>
+                        <p class="card-text text-muted mb-0">服务端口：<span id="server-port">未配置</span> | 在线设备数：<span id="online-device-count">0</span></p>
+                    </div>
+                    <div class="d-flex gap-2">
+                        <span class="device-status status-disconnected" id="global-device-status">未连接</span>
+                        <button class="btn btn-sm btn-outline-primary" id="toggle-global-connection">启动服务</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="card patient-form-card mb-4">
+            <div class="card-body">
+                <h3 class="form-section-title">全局服务配置</h3>
+
+                <!-- WiFi配置区域 - 修改后 -->
+                <div class="wifi-config-section mb-4">
+                    <div class="row g-3">
+                        <!-- 主机编号 -->
+                        <div class="col-md-4">
+                            <label for="host-id-input" class="form-label">
+                                <i class="fas fa-server text-primary me-2"></i>采集主机编号 <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control" id="host-id-input"
+                                   placeholder="如：PPG-SERVER-01" value="PPG-SERVER-01" required
+                                   pattern="[A-Za-z0-9\-_]+" title="只允许字母、数字、横线和下划线">
+                            <div class="form-text">用于标识TCP服务端，支持多主机部署</div>
+                            <div class="mt-2 host-id-display" id="host-id-display">
+                                <i class="fas fa-fingerprint me-2"></i>主机标识: <span id="display-host-id">PPG-SERVER-01</span>
+                            </div>
+                        </div>
+
+                        <!-- WiFi端口号 -->
+                        <div class="col-md-4">
+                            <label for="wifi-port-input" class="form-label">
+                                <i class="fas fa-wifi text-primary me-2"></i>TCP数据接收端口号 <span class="text-danger">*</span>
+                            </label>
+                            <div class="input-group">
+                                <input type="number" class="form-control" id="wifi-port-input"
+                                       placeholder="如：8090" min="1024" max="65535" value="8090" required>
+                                <button class="btn btn-outline-primary" type="button" id="test-wifi-btn">
+                                    <i class="fas fa-signal me-1"></i>测试
+                                </button>
+                            </div>
+                            <div class="form-text">ESP8266将连接到此TCP端口传输数据</div>
+                        </div>
+
+                        <!-- 状态显示 -->
+                        <div class="col-md-4 d-flex align-items-end">
+                            <div class="mb-2 w-100">
+                                <label class="form-label d-block">配置状态</label>
+                                <div class="d-flex align-items-center">
+                                    <span class="wifi-status-indicator wifi-status-pending" id="wifi-status">
+                                        <i class="fas fa-clock"></i>等待配置
+                                    </span>
+                                    <button class="btn btn-sm btn-outline-success ms-2" id="save-wifi-config" disabled>
+                                        <i class="fas fa-save me-1"></i>保存TCP配置
+                                    </button>
+                                </div>
+                                <div class="form-text mt-1">保存后后端将启动对应TCP服务端</div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- TCP配置信息摘要 -->
+                    <div class="row mt-3">
+                        <div class="col-12">
+                            <div class="alert alert-info mb-0 py-2">
+                                <i class="fas fa-info-circle me-2"></i>
+                                <strong>TCP服务端配置摘要：</strong>
+                                主机 <span id="summary-host-id" class="fw-bold text-primary">PPG-SERVER-01</span>
+                                将在端口 <span id="summary-port" class="fw-bold text-primary">8090</span>
+                                监听ESP8266连接，最多支持 <span id="summary-max-devices" class="fw-bold text-primary">5</span> 台设备并发
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row g-3 mb-3">
+                    <div class="col-md-4">
+                        <label for="server-port-input" class="form-label">有线数据接收端口号 <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="server-port-input" placeholder="请输入端口号（如：8080）" min="1024" max="65535" value="8080" required>
+                        <div class="form-text">建议使用1024-65535之间的未占用端口</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label for="max-device-count" class="form-label">最大支持设备连接数 <span class="text-danger">*</span></label>
+                        <input type="number" class="form-control" id="max-device-count" placeholder="请输入最大设备数" min="1" max="20" value="5" required>
+                        <div class="form-text">支持同时接入1-20台PPG采集设备</div>
+                    </div>
+                    <div class="col-md-4">
+                        <label class="form-label">默认测试时长 <span class="text-danger">*</span></label>
+                        <div class="test-duration-selector">
+                            <label class="duration-option selected" data-duration="1">
+                                <input type="radio" name="test-duration" value="1" checked> 1分钟
+                            </label>
+                            <label class="duration-option" data-duration="5">
+                                <input type="radio" name="test-duration" value="5"> 5分钟
+                            </label>
+                            <label class="duration-option" data-duration="15">
+                                <input type="radio" name="test-duration" value="15"> 15分钟
+                            </label>
+                            <label class="duration-option" data-duration="30">
+                                <input type="radio" name="test-duration" value="30"> 30分钟
+                            </label>
+                        </div>
+                        <div class="form-text">各设备可独立设置时长，未设置则使用此默认值</div>
+                    </div>
+                </div>
+                <button type="button" class="btn btn-sm btn-medical" id="save-server-config">保存全局配置</button>
+            </div>
+        </div>
+
+        <div class="card patient-form-card">
+            <div class="card-body">
+                <h3 class="form-section-title">多设备-人员绑定配置</h3>
+                <div class="sampling-info mb-3">
+                    <p><strong>配置说明：</strong>为每台接入设备绑定独立的测试人员信息，支持动态增删设备，所有设备共用全局服务端口</p>
+                    <p><strong>必填信息：</strong>设备编号、测试人员姓名/年龄/性别/身高/体重、测试时间</p>
+                    <p><strong>测试时长：</strong>每个设备可独立设置测试时长（分钟），留空则使用全局默认时长</p>
+                </div>
+
+                <div id="devices-container" class="mb-4">
+                    <div class="device-group-card" data-device-index="0">
+                        <span class="device-index-badge">1</span>
+                        <button type="button" class="remove-device-btn" onclick="removeDevice(this)">×</button>
+                        <h6 class="mb-3 text-primary">设备 #1 配置</h6>
+                        <div class="row g-3">
+                            <div class="col-md-3">
+                                <label class="form-label">设备编号 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control device-id" placeholder="如：SL2025001" value="SL2025001" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">测试日期 <span class="text-danger">*</span></label>
+                                <input type="date" class="form-control test-date" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">测试时间</label>
+                                <input type="time" class="form-control test-time">
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">
+                                    测试时长(分钟)
+                                    <span class="badge bg-secondary ms-1" id="duration-badge-0">默认</span>
+                                </label>
+                                <input type="number" class="form-control device-duration-input"
+                                       placeholder="使用全局默认" min="1" max="120"
+                                       onchange="updateDurationHint(0)" oninput="updateDurationHint(0)">
+                                <div class="duration-hint" id="duration-hint-0">将使用全局默认时长</div>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">人员姓名 <span class="text-danger">*</span></label>
+                                <input type="text" class="form-control user-name" placeholder="请输入姓名" value="张三" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">年龄 <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control user-age" min="1" max="120" value="30" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">性别 <span class="text-danger">*</span></label>
+                                <select class="form-select user-gender" required>
+                                    <option value="male" selected>男</option>
+                                    <option value="female">女</option>
+                                </select>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">身高(cm) <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control user-height" min="50" max="250" value="175" required>
+                            </div>
+                            <div class="col-md-3">
+                                <label class="form-label">体重(kg) <span class="text-danger">*</span></label>
+                                <input type="number" class="form-control user-weight" min="10" max="300" value="70" required>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="d-flex gap-2 mb-4">
+                    <button type="button" class="btn btn-outline-primary" id="add-device-btn">+ 添加设备</button>
+                    <button type="button" class="btn btn-outline-secondary" id="reset-all-config">重置所有配置</button>
+                </div>
+
+                <div class="control-panel">
+                    <button type="button" class="btn btn-medical btn-lg" id="submit-all-config">
+                        <i class="fas fa-play me-2"></i>提交所有设备配置并跳转
+                    </button>
+                </div>
+
+                <div class="debug-panel" id="debug-panel">
+                    <strong>调试日志：</strong>
+                    <div id="debug-logs"></div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        let isServerConnected = false;
+        let isWifiConfigured = false;
+        let serverConfig = {
+            port: 8080,
+            wifiPort: 8090,
+            hostId: 'PPG-SERVER-01',  // 新增主机编号
+            maxDeviceCount: 5,
+            testDuration: 1
+        };
+
+        // ==================== API地址配置 ====================
+        const API_BASE_URL = 'http://127.0.0.1:8000';
+        const API_ENDPOINT = API_BASE_URL + '/datappg_setting';
+        const API_WIFI_ENDPOINT = API_BASE_URL + '/datappg_settingwifi';  // WiFi配置接口
+        const DATA_RECEIVE_URL = 'ppg_datareading';
+
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCurrentTime();
+            setInterval(updateCurrentTime, 1000);
+
+            const now = new Date();
+            document.querySelectorAll('.test-date').forEach(input => {
+                input.valueAsDate = now;
+            });
+            document.querySelectorAll('.test-time').forEach(input => {
+                input.value = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+            });
+
+            bindEvents();
+            setActiveNavItem();
+            updateWifiSummary(); // 初始化摘要显示
+
+            document.getElementById('debug-panel').style.display = 'block';
+            addDebugLog('页面加载完成', 'info');
+            addDebugLog('API端点配置: ' + API_ENDPOINT, 'info');
+            addDebugLog('WiFi API端点配置: ' + API_WIFI_ENDPOINT, 'info');
+        });
+
+        function setActiveNavItem() {
+            const currentPage = window.location.pathname.split('/').pop() || 'ppg_setting.html';
+            const navLinks = document.querySelectorAll('.nav-bar-custom .nav-link');
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+                if (link.getAttribute('href') === currentPage) {
+                    link.classList.add('active');
+                }
+            });
+        }
+
+        function bindEvents() {
+            document.getElementById('save-server-config').addEventListener('click', saveServerConfig);
+            document.getElementById('add-device-btn').addEventListener('click', addNewDevice);
+            document.getElementById('reset-all-config').addEventListener('click', resetAllConfig);
+            document.getElementById('toggle-global-connection').addEventListener('click', toggleGlobalConnection);
+            document.getElementById('submit-all-config').addEventListener('click', submitAllConfig);
+
+            // WiFi配置相关事件
+            document.getElementById('test-wifi-btn').addEventListener('click', testWifiConnection);
+            document.getElementById('save-wifi-config').addEventListener('click', saveWifiConfig);
+            document.getElementById('wifi-port-input').addEventListener('input', function() {
+                document.getElementById('save-wifi-config').disabled = false;
+                updateWifiStatus('pending', '等待保存');
+                updateWifiSummary();
+            });
+
+            // 主机编号输入监听
+            document.getElementById('host-id-input').addEventListener('input', function() {
+                document.getElementById('save-wifi-config').disabled = false;
+                updateWifiStatus('pending', '等待保存');
+                updateWifiSummary();
+                // 实时更新显示
+                document.getElementById('display-host-id').textContent = this.value || '未设置';
+            });
+
+            document.querySelectorAll('.duration-option').forEach(option => {
+                option.addEventListener('click', function() {
+                    document.querySelectorAll('.duration-option').forEach(o => o.classList.remove('selected'));
+                    this.classList.add('selected');
+                    this.querySelector('input').checked = true;
+                    serverConfig.testDuration = parseInt(this.dataset.duration);
+                    addDebugLog('默认测试时长变更为: ' + serverConfig.testDuration + '分钟', 'info');
+                    updateAllDurationHints();
+                });
+            });
+
+            // 最大设备数变化时更新摘要
+            document.getElementById('max-device-count').addEventListener('input', updateWifiSummary);
+        }
+
+        function addDebugLog(message, type = 'info') {
+            const logsContainer = document.getElementById('debug-logs');
+            const time = new Date().toLocaleTimeString();
+            const logEntry = document.createElement('div');
+            logEntry.className = 'log-entry';
+            logEntry.innerHTML = `<span class="log-time">[${time}]</span><span class="log-${type}">${message}</span>`;
+            logsContainer.appendChild(logEntry);
+            logsContainer.scrollTop = logsContainer.scrollHeight;
+        }
+
+        function updateWifiStatus(status, text) {
+            const statusEl = document.getElementById('wifi-status');
+            const iconMap = {
+                'pending': 'fa-clock',
+                'sent': 'fa-check-circle',
+                'error': 'fa-exclamation-triangle'
+            };
+            const classMap = {
+                'pending': 'wifi-status-pending',
+                'sent': 'wifi-status-sent',
+                'error': 'wifi-status-error'
+            };
+
+            statusEl.className = `wifi-status-indicator ${classMap[status]}`;
+            statusEl.innerHTML = `<i class="fas ${iconMap[status]}"></i>${text}`;
+        }
+
+        // 更新WiFi配置摘要显示
+        function updateWifiSummary() {
+            const hostId = document.getElementById('host-id-input').value || '未设置';
+            const port = document.getElementById('wifi-port-input').value || '8090';
+            const maxDevices = document.getElementById('max-device-count').value || '5';
+
+            document.getElementById('summary-host-id').textContent = hostId;
+            document.getElementById('summary-port').textContent = port;
+            document.getElementById('summary-max-devices').textContent = maxDevices;
+        }
+
+        function updateDurationHint(index) {
+            const input = document.querySelector(`.device-group-card[data-device-index="${index}"] .device-duration-input`);
+            const hint = document.getElementById(`duration-hint-${index}`);
+            const badge = document.getElementById(`duration-badge-${index}`);
+
+            if (input && hint && badge) {
+                const value = parseInt(input.value);
+                if (value && value >= 1 && value <= 120) {
+                    hint.textContent = `自定义时长：${value}分钟`;
+                    hint.className = 'duration-hint using-custom';
+                    badge.textContent = '自定义';
+                    badge.className = 'badge bg-primary ms-1';
+                } else {
+                    hint.textContent = `将使用全局默认时长（${serverConfig.testDuration}分钟）`;
+                    hint.className = 'duration-hint using-default';
+                    badge.textContent = '默认';
+                    badge.className = 'badge bg-secondary ms-1';
+                }
+            }
+        }
+
+        function updateAllDurationHints() {
+            document.querySelectorAll('.device-group-card').forEach(card => {
+                const index = card.dataset.deviceIndex;
+                updateDurationHint(index);
+            });
+        }
+
+        function saveServerConfig() {
+            const portInput = document.getElementById('server-port-input');
+            const maxCountInput = document.getElementById('max-device-count');
+            const wifiPortInput = document.getElementById('wifi-port-input');
+            const hostIdInput = document.getElementById('host-id-input');
+
+            if (!portInput.checkValidity() || !maxCountInput.checkValidity() ||
+                !wifiPortInput.checkValidity() || !hostIdInput.checkValidity()) {
+                portInput.reportValidity();
+                maxCountInput.reportValidity();
+                wifiPortInput.reportValidity();
+                hostIdInput.reportValidity();
+                return;
+            }
+
+            serverConfig.port = parseInt(portInput.value);
+            serverConfig.wifiPort = parseInt(wifiPortInput.value);
+            serverConfig.hostId = hostIdInput.value.trim();
+            serverConfig.maxDeviceCount = parseInt(maxCountInput.value);
+
+            const selectedDuration = document.querySelector('input[name="test-duration"]:checked');
+            if (selectedDuration) {
+                serverConfig.testDuration = parseInt(selectedDuration.value);
+            }
+
+            document.getElementById('server-port').textContent = serverConfig.port;
+            addDebugLog(`全局配置已保存: 有线端口=${serverConfig.port}, WiFi端口=${serverConfig.wifiPort}, 主机编号=${serverConfig.hostId}, 最大设备数=${serverConfig.maxDeviceCount}, 默认时长=${serverConfig.testDuration}分钟`, 'success');
+            showNotification('全局服务配置保存成功', 'success');
+            validateDeviceCount();
+            updateAllDurationHints();
+            updateWifiSummary();
+        }
+
+        // ==================== WiFi配置相关函数 ====================
+
+        async function testWifiConnection() {
+            const wifiPort = document.getElementById('wifi-port-input').value;
+            const hostId = document.getElementById('host-id-input').value;
+
+            if (!wifiPort || wifiPort < 1024 || wifiPort > 65535) {
+                showNotification('请输入有效的WiFi端口号（1024-65535）', 'warning');
+                return;
+            }
+
+            if (!hostId || hostId.trim() === '') {
+                showNotification('请输入主机编号', 'warning');
+                return;
+            }
+
+            addDebugLog(`正在测试主机 ${hostId} 的端口 ${wifiPort} 连接...`, 'info');
+            updateWifiStatus('pending', '测试中...');
+
+            // 模拟测试延迟
+            await new Promise(resolve => setTimeout(resolve, 800));
+
+            // 这里可以添加实际的端口检测逻辑
+            updateWifiStatus('sent', '配置有效');
+            addDebugLog(`主机 ${hostId}:${wifiPort} 测试通过`, 'success');
+            document.getElementById('save-wifi-config').disabled = false;
+        }
+
+        async function saveWifiConfig() {
+            const wifiPortInput = document.getElementById('wifi-port-input');
+            const hostIdInput = document.getElementById('host-id-input');
+
+            if (!wifiPortInput.checkValidity() || !hostIdInput.checkValidity()) {
+                wifiPortInput.reportValidity();
+                hostIdInput.reportValidity();
+                return;
+            }
+
+            const wifiPort = parseInt(wifiPortInput.value);
+            const hostId = hostIdInput.value.trim();
+
+            // 检查是否与有线端口冲突
+            const wiredPort = parseInt(document.getElementById('server-port-input').value);
+            if (wifiPort === wiredPort) {
+                showNotification('WiFi端口不能与有线端口相同', 'warning');
+                updateWifiStatus('error', '端口冲突');
+                return;
+            }
+
+            serverConfig.wifiPort = wifiPort;
+            serverConfig.hostId = hostId;
+
+            const wifiData = {
+                hostId: hostId,           // 主机编号
+                wifiPort: wifiPort,       // TCP端口号
+                configTime: new Date().toISOString(),
+                status: 'active',
+                maxConnections: parseInt(document.getElementById('max-device-count').value) || 5
+            };
+
+            addDebugLog(`正在保存WiFi配置: 主机=${hostId}, 端口=${wifiPort}...`, 'info');
+            updateWifiStatus('pending', '保存中...');
+
+            try {
+                const response = await fetch(API_WIFI_ENDPOINT, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(wifiData)
+                });
+
+                if (!response.ok) {
+                    throw new Error(`HTTP错误! 状态码: ${response.status}`);
+                }
+
+                const result = await response.json();
+                isWifiConfigured = true;
+                updateWifiStatus('sent', '已保存');
+                addDebugLog(`WiFi配置已保存: 主机=${hostId}, 端口=${wifiPort}`, 'success');
+                showNotification(`TCP服务端配置已保存: ${hostId}:${wifiPort}`, 'success');
+                document.getElementById('save-wifi-config').disabled = true;
+
+            } catch (error) {
+                console.error('WiFi配置保存失败：', error);
+                updateWifiStatus('error', '保存失败');
+                addDebugLog(`WiFi配置保存失败: ${error.message}`, 'error');
+                showNotification(`TCP配置保存失败：${error.message}`, 'danger');
+            }
+        }
+
+        function addNewDevice() {
+            const container = document.getElementById('devices-container');
+            const currentDevices = container.querySelectorAll('.device-group-card');
+            const newIndex = currentDevices.length;
+
+            if (newIndex >= serverConfig.maxDeviceCount) {
+                showNotification(`已达到最大设备连接数限制（${serverConfig.maxDeviceCount}台）`, 'warning');
+                return;
+            }
+
+            const firstDevice = currentDevices[0];
+            const newDevice = firstDevice.cloneNode(true);
+            newDevice.dataset.deviceIndex = newIndex;
+            newDevice.querySelector('.device-index-badge').textContent = newIndex + 1;
+            newDevice.querySelector('h6').textContent = `设备 #${newIndex + 1} 配置`;
+
+            newDevice.querySelector('.device-duration-input').setAttribute('onchange', `updateDurationHint(${newIndex})`);
+            newDevice.querySelector('.device-duration-input').setAttribute('oninput', `updateDurationHint(${newIndex})`);
+            newDevice.querySelector('.duration-hint').id = `duration-hint-${newIndex}`;
+            newDevice.querySelector('.badge').id = `duration-badge-${newIndex}`;
+
+            newDevice.querySelectorAll('input').forEach(input => {
+                if (input.type !== 'date' && input.type !== 'time') {
+                    input.value = '';
+                }
+            });
+
+            container.appendChild(newDevice);
+
+            const now = new Date();
+            newDevice.querySelector('.test-date').valueAsDate = now;
+            newDevice.querySelector('.test-time').value = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+
+            updateDurationHint(newIndex);
+            addDebugLog(`成功添加设备 #${newIndex + 1}`, 'success');
+            showNotification(`成功添加设备 #${newIndex + 1}`, 'info');
+            validateDeviceCount();
+        }
+
+        function removeDevice(btn) {
+            const deviceCard = btn.closest('.device-group-card');
+            const container = document.getElementById('devices-container');
+            const allDevices = container.querySelectorAll('.device-group-card');
+
+            if (allDevices.length <= 1) {
+                showNotification('至少保留1台设备配置', 'warning');
+                return;
+            }
+
+            deviceCard.remove();
+            refreshDeviceIndex();
+            addDebugLog('设备配置已删除', 'info');
+            showNotification('设备配置已删除', 'info');
+            validateDeviceCount();
+        }
+
+        function refreshDeviceIndex() {
+            const devices = document.querySelectorAll('.device-group-card');
+            devices.forEach((device, index) => {
+                device.dataset.deviceIndex = index;
+                device.querySelector('.device-index-badge').textContent = index + 1;
+                device.querySelector('h6').textContent = `设备 #${index + 1} 配置`;
+
+                const durationInput = device.querySelector('.device-duration-input');
+                if (durationInput) {
+                    durationInput.setAttribute('onchange', `updateDurationHint(${index})`);
+                    durationInput.setAttribute('oninput', `updateDurationHint(${index})`);
+                }
+                const hint = device.querySelector('.duration-hint');
+                if (hint) hint.id = `duration-hint-${index}`;
+                const badge = device.querySelector('.badge');
+                if (badge) badge.id = `duration-badge-${index}`;
+            });
+        }
+
+        function validateDeviceCount() {
+            const currentCount = document.querySelectorAll('.device-group-card').length;
+            document.getElementById('online-device-count').textContent = currentCount;
+        }
+
+        function resetAllConfig() {
+            document.getElementById('server-port-input').value = '8080';
+            document.getElementById('wifi-port-input').value = '8090';
+            document.getElementById('host-id-input').value = 'PPG-SERVER-01';
+            document.getElementById('max-device-count').value = '5';
+
+            // 重置WiFi状态
+            isWifiConfigured = false;
+            updateWifiStatus('pending', '等待配置');
+            document.getElementById('save-wifi-config').disabled = false;
+            updateWifiSummary();
+
+            document.querySelectorAll('.duration-option').forEach(o => o.classList.remove('selected'));
+            document.querySelector('.duration-option[data-duration="1"]').classList.add('selected');
+            document.querySelector('input[value="1"]').checked = true;
+            serverConfig.testDuration = 1;
+
+            saveServerConfig();
+
+            const container = document.getElementById('devices-container');
+            const devices = container.querySelectorAll('.device-group-card');
+            for (let i = 1; i < devices.length; i++) {
+                devices[i].remove();
+            }
+
+            const firstDevice = devices[0];
+            firstDevice.querySelector('.device-id').value = 'SL2025001';
+            firstDevice.querySelector('.user-name').value = '张三';
+            firstDevice.querySelector('.user-age').value = '30';
+            firstDevice.querySelector('.user-gender').value = 'male';
+            firstDevice.querySelector('.user-height').value = '175';
+            firstDevice.querySelector('.user-weight').value = '70';
+            firstDevice.querySelector('.device-duration-input').value = '';
+
+            const now = new Date();
+            firstDevice.querySelector('.test-date').valueAsDate = now;
+            firstDevice.querySelector('.test-time').value = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+
+            refreshDeviceIndex();
+            updateDurationHint(0);
+            addDebugLog('所有配置已重置', 'success');
+            showNotification('所有配置已重置', 'success');
+        }
+
+        function toggleGlobalConnection() {
+            if (!serverConfig.port) {
+                showNotification('请先配置服务端口号', 'warning');
+                return;
+            }
+
+            isServerConnected = !isServerConnected;
+            const statusEl = document.getElementById('global-device-status');
+            const btnEl = document.getElementById('toggle-global-connection');
+
+            if (isServerConnected) {
+                statusEl.textContent = '已启动';
+                statusEl.className = 'device-status status-connected';
+                btnEl.textContent = '停止服务';
+                btnEl.className = 'btn btn-sm btn-outline-danger';
+                addDebugLog(`服务已启动，监听端口：${serverConfig.port}`, 'success');
+                showNotification(`服务已启动，监听端口：${serverConfig.port}`, 'success');
+            } else {
+                statusEl.textContent = '未连接';
+                statusEl.className = 'device-status status-disconnected';
+                btnEl.textContent = '启动服务';
+                btnEl.className = 'btn btn-sm btn-outline-primary';
+                addDebugLog('服务已停止', 'warning');
+                showNotification('服务已停止', 'warning');
+            }
+        }
+
+        // ==================== 修改后的提交配置函数 ====================
+        async function submitAllConfig() {
+            addDebugLog('开始提交配置...', 'info');
+
+            if (!isServerConnected) {
+                addDebugLog('错误：服务未启动', 'error');
+                showNotification('请先启动数据接收服务', 'warning');
+                return;
+            }
+
+            // 收集设备配置数据
+            const deviceCards = document.querySelectorAll('.device-group-card');
+            const deviceList = [];
+            let isValid = true;
+
+            deviceCards.forEach((card, index) => {
+                const inputs = card.querySelectorAll('input[required], select[required]');
+                inputs.forEach(input => {
+                    if (!input.checkValidity()) {
+                        input.reportValidity();
+                        isValid = false;
+                    }
+                });
+
+                const durationInput = card.querySelector('.device-duration-input');
+                const deviceDuration = durationInput && durationInput.value ?
+                    parseInt(durationInput.value) : serverConfig.testDuration;
+
+                const deviceData = {
+                    deviceIndex: index,
+                    deviceId: card.querySelector('.device-id').value,
+                    testDate: card.querySelector('.test-date').value,
+                    testTime: card.querySelector('.test-time').value,
+                    testDuration: deviceDuration,
+                    userInfo: {
+                        name: card.querySelector('.user-name').value,
+                        age: parseInt(card.querySelector('.user-age').value),
+                        gender: card.querySelector('.user-gender').value,
+                        height: parseFloat(card.querySelector('.user-height').value),
+                        weight: parseFloat(card.querySelector('.user-weight').value)
+                    },
+                    remark: `${deviceDuration}min resting state measurement`
+                };
+                deviceList.push(deviceData);
+            });
+
+            if (!isValid) {
+                addDebugLog('验证失败：存在未填写的必填项', 'error');
+                showNotification('存在未填写的必填项', 'warning');
+                return;
+            }
+
+            // 准备WiFi配置数据（包含主机编号）
+            const wifiPort = parseInt(document.getElementById('wifi-port-input').value) || serverConfig.wifiPort;
+            const hostId = document.getElementById('host-id-input').value.trim() || serverConfig.hostId;
+            const wifiData = {
+                hostId: hostId,           // 主机编号 - 用于标识TCP服务端
+                wifiPort: wifiPort,       // TCP端口号
+                configTime: new Date().toISOString(),
+                status: 'active',
+                deviceCount: deviceList.length,
+                maxConnections: parseInt(document.getElementById('max-device-count').value) || 5
+            };
+
+            // 准备主配置数据
+            const submitData = {
+                serverConfig: {
+                    ...serverConfig,
+                    hostId: hostId  // 确保主机编号在serverConfig中
+                },
+                deviceList: deviceList,
+                submitTime: new Date().toISOString(),
+                totalDevices: deviceList.length
+            };
+
+            addDebugLog('数据验证通过，准备发送请求...', 'info');
+            addDebugLog(`主机标识: ${hostId}, TCP端口: ${wifiPort}`, 'info');
+            addDebugLog('请求URL: ' + API_ENDPOINT, 'info');
+            addDebugLog('WiFi请求URL: ' + API_WIFI_ENDPOINT, 'info');
+            addDebugLog('请求数据: ' + JSON.stringify(submitData).substring(0, 200) + '...', 'info');
+
+            showNotification('正在提交配置到服务器...', 'info');
+
+            try {
+                // 同时发送两个请求：主配置和WiFi配置
+                const controller = new AbortController();
+                const timeoutId = setTimeout(() => controller.abort(), 15000);
+
+                addDebugLog('正在并行发送主配置和WiFi配置...', 'info');
+
+                // 发送主配置请求
+                const mainPromise = fetch(API_ENDPOINT, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(submitData),
+                    signal: controller.signal
+                });
+
+                // 发送WiFi配置请求（包含主机编号）
+                const wifiPromise = fetch(API_WIFI_ENDPOINT, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                        'Accept': 'application/json'
+                    },
+                    body: JSON.stringify(wifiData),
+                    signal: controller.signal
+                });
+
+                // 等待两个请求都完成
+                const [mainResponse, wifiResponse] = await Promise.allSettled([mainPromise, wifiPromise]);
+
+                clearTimeout(timeoutId);
+
+                // 处理主配置响应
+                let mainSuccess = false;
+                let wifiSuccess = false;
+
+                if (mainResponse.status === 'fulfilled' && mainResponse.value.ok) {
+                    const mainResult = await mainResponse.value.json();
+                    addDebugLog('主配置提交成功: ' + JSON.stringify(mainResult).substring(0, 100), 'success');
+                    mainSuccess = true;
+                } else {
+                    const errorMsg = mainResponse.status === 'rejected' ? mainResponse.reason.message : `HTTP ${mainResponse.value.status}`;
+                    addDebugLog(`主配置提交失败: ${errorMsg}`, 'error');
+                }
+
+                // 处理WiFi配置响应
+                if (wifiResponse.status === 'fulfilled' && wifiResponse.value.ok) {
+                    const wifiResult = await wifiResponse.value.json();
+                    addDebugLog('WiFi配置提交成功: ' + JSON.stringify(wifiResult).substring(0, 100), 'success');
+                    wifiSuccess = true;
+                    updateWifiStatus('sent', '已同步');
+                } else {
+                    const errorMsg = wifiResponse.status === 'rejected' ? wifiResponse.reason.message : `HTTP ${wifiResponse.value.status}`;
+                    addDebugLog(`WiFi配置提交失败: ${errorMsg}`, 'error');
+                    updateWifiStatus('error', '同步失败');
+                }
+
+                // 根据结果决定后续操作
+                if (mainSuccess && wifiSuccess) {
+                    showNotification(`所有配置提交成功，TCP服务端 ${hostId}:${wifiPort} 已就绪`, 'success');
+                } else if (mainSuccess) {
+                    showNotification('主配置成功，但TCP配置失败', 'warning');
+                } else {
+                    throw new Error('主配置提交失败');
+                }
+
+                // 保存到本地存储
+                localStorage.setItem('ppgDeviceConfig', JSON.stringify({
+                    ...submitData,
+                    wifiConfig: wifiData,
+                    activeDeviceIndex: 0
+                }));
+
+                // 延迟跳转
+                setTimeout(() => {
+                    addDebugLog('正在跳转到数据接收页面...', 'info');
+                    window.location.href = DATA_RECEIVE_URL;
+                }, 1500);
+
+            } catch (error) {
+                console.error('提交失败：', error);
+                addDebugLog(`请求失败: ${error.message}`, 'error');
+
+                let errorMsg = error.message;
+                if (error.name === 'AbortError') {
+                    errorMsg = '请求超时（15秒），请检查后端服务是否正常运行';
+                } else if (error.message.includes('Failed to fetch')) {
+                    errorMsg = '无法连接到后端服务，请确保Django服务已启动 (python manage.py runserver)';
+                }
+
+                showNotification(`提交失败：${errorMsg}`, 'danger');
+
+                // 即使失败也保存本地配置，并提供跳转选项
+                localStorage.setItem('ppgDeviceConfig', JSON.stringify({
+                    ...submitData,
+                    wifiConfig: wifiData,
+                    activeDeviceIndex: 0
+                }));
+
+                if (confirm('API调用失败，是否仍要跳转到数据接收页面？（仅使用本地配置）')) {
+                    window.location.href = DATA_RECEIVE_URL;
+                }
+            }
+        }
+
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type === 'success' ? 'success' : (type === 'info' ? 'info' : (type === 'danger' ? 'danger' : 'warning'))} alert-dismissible fade show position-fixed`;
+            notification.style.cssText = 'top: 20px; right: 20px; z-index: 1050; min-width: 300px;';
+            notification.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 5000);
+        }
+
+        function updateCurrentTime() {
+            const now = new Date();
+            document.getElementById('current-time').textContent =
+                `${now.getFullYear()}-${(now.getMonth()+1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')} ` +
+                `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
+        }
+    </script>
+</body>
+</html>

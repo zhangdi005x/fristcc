@@ -1,0 +1,2068 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPG信号监测系统</title>
+    <!-- Bootstrap CSS -->
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <!-- Chart.js 和缩放插件 -->
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
+    <style>
+        :root {
+            --medical-blue: #1a6bc4;
+            --medical-light-blue: #e8f4fc;
+            --medical-green: #28a745;
+            --medical-red: #dc3545;
+            --medical-gray: #6c757d;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+
+        .medical-header {
+            background: linear-gradient(135deg, var(--medical-blue) 0%, #0d47a1 100%);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+
+        .patient-form-card {
+            border-left: 4px solid var(--medical-blue);
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+        }
+
+        .form-section-title {
+            color: var(--medical-blue);
+            border-bottom: 2px solid var(--medical-light-blue);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+
+        .patient-dashboard {
+            background-color: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.05);
+            overflow: hidden;
+        }
+
+        .case-header {
+            background: linear-gradient(to right, var(--medical-light-blue), white);
+            padding: 20px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .patient-avatar {
+            width: 80px;
+            height: 80px;
+            border-radius: 50%;
+            background-color: var(--medical-blue);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: white;
+            margin-right: 20px;
+        }
+
+        .patient-meta {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 20px;
+            margin-top: 15px;
+        }
+
+        .meta-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .meta-label {
+            font-size: 0.85rem;
+            color: var(--medical-gray);
+        }
+
+        .meta-value {
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        .basic-info-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            padding: 20px;
+        }
+
+        .info-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+            border-top: 4px solid var(--medical-blue);
+        }
+
+        .info-value {
+            font-size: 2rem;
+            font-weight: 700;
+            margin-bottom: 5px;
+        }
+
+        /* 图表容器布局 */
+        .charts-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+            padding: 20px;
+        }
+
+        @media (max-width: 992px) {
+            .charts-container {
+                grid-template-columns: 1fr;
+            }
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            height: 400px;
+        }
+
+        /* 新增：PPG图表+实时数值 组合容器 */
+        .ppg-chart-value-wrapper {
+            display: flex;
+            align-items: stretch;
+            gap: 20px;
+            height: 100%;
+        }
+
+        /* 新增：通用图表容器（占用大部分宽度） */
+        .chart-container {
+            flex: 1;
+            height: 100%;
+        }
+
+        /* 新增：PPG图表容器（继承通用图表容器） */
+        .ppg-chart-container {
+            flex: 1;
+            height: 100%;
+        }
+
+        /* 新增：实时数值卡片容器（固定宽度，垂直排列） */
+        .ppg-real-time-values {
+            min-width: 140px;
+            display: flex;
+            flex-direction: column;
+            gap: 15px;
+        }
+
+        /* 新增：实时数值卡片样式（与系统风格统一） */
+        .real-time-value-card {
+            background: white;
+            border-radius: 8px;
+            padding: 15px 10px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.04);
+            border-top: 4px solid var(--medical-blue);
+            flex: 1;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        /* 新增：心率数值卡片配色 */
+        .real-time-value-card.hr-card {
+            border-top-color: var(--medical-red);
+        }
+
+        /* 新增：血氧数值卡片配色 */
+        .real-time-value-card.spo2-card {
+            border-top-color: var(--medical-green);
+        }
+
+        /* 新增：数值标签样式 */
+        .rtv-label {
+            font-size: 14px;
+            color: var(--medical-gray);
+            margin-bottom: 8px;
+        }
+
+        /* 新增：核心数值样式（突出显示） */
+        .rtv-number {
+            font-size: 28px;
+            font-weight: 700;
+            line-height: 1.3;
+        }
+
+        /* 新增：心率数值颜色 */
+        .hr-number {
+            color: var(--medical-red);
+        }
+
+        /* 新增：血氧数值颜色 */
+        .spo2-number {
+            color: var(--medical-green);
+        }
+
+        .chart-header {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--medical-blue);
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+        }
+
+        /* 新增：模式切换按钮样式 */
+        .mode-switch-group {
+            display: flex;
+            gap: 10px;
+        }
+
+        .mode-btn {
+            padding: 4px 12px;
+            border-radius: 4px;
+            border: 1px solid var(--medical-blue);
+            background-color: white;
+            color: var(--medical-blue);
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        .mode-btn.active {
+            background-color: var(--medical-blue);
+            color: white;
+        }
+
+        .chart-body {
+            height: calc(100% - 50px);
+            position: relative;
+            /* 新增：图表主体采用flex布局，实现图表与数值横向排列 */
+            display: flex;
+            align-items: stretch;
+            gap: 20px;
+        }
+
+        .diagnosis-section {
+            padding: 20px;
+            background-color: #f8f9fa;
+            border-top: 1px solid #dee2e6;
+        }
+
+        .diagnosis-title {
+            font-size: 1.3rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--medical-blue);
+        }
+
+        .btn-medical {
+            background-color: var(--medical-blue);
+            color: white;
+            border: none;
+        }
+
+        .btn-medical:hover {
+            background-color: #155a9d;
+            color: white;
+        }
+
+        .real-time-indicator {
+            display: inline-block;
+            width: 10px;
+            height: 10px;
+            background-color: var(--medical-green);
+            border-radius: 50%;
+            margin-right: 5px;
+            animation: pulse 1.5s infinite;
+        }
+
+        @keyframes pulse {
+            0% { opacity: 1; }
+            50% { opacity: 0.5; }
+            100% { opacity: 1; }
+        }
+
+        .signal-quality {
+            display: flex;
+            align-items: center;
+            margin-top: 10px;
+            font-size: 0.9rem;
+        }
+
+        .quality-indicator {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 5px;
+        }
+
+        .quality-excellent { background-color: var(--medical-green); }
+        .quality-good { background-color: #ffc107; }
+        .quality-poor { background-color: var(--medical-red); }
+
+        .device-status {
+            display: inline-block;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+
+        .status-connected {
+            background-color: rgba(40, 167, 69, 0.1);
+            color: var(--medical-green);
+            border: 1px solid rgba(40, 167, 69, 0.3);
+        }
+
+        .status-disconnected {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: var(--medical-red);
+            border: 1px solid rgba(220, 53, 69, 0.3);
+        }
+
+        .sampling-info {
+            background-color: #f8f9fa;
+            border-left: 4px solid var(--medical-blue);
+            padding: 10px 15px;
+            margin: 10px 0;
+            border-radius: 4px;
+        }
+
+        .sampling-info p {
+            margin: 5px 0;
+            font-size: 0.9rem;
+        }
+
+        .progress-container {
+            margin-top: 10px;
+        }
+
+        .progress-label {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 5px;
+            font-size: 0.9rem;
+        }
+
+        .progress {
+            height: 8px;
+        }
+
+        .data-stats {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-top: 10px;
+            font-size: 0.85rem;
+        }
+
+        .stat-item {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .stat-label {
+            color: var(--medical-gray);
+        }
+
+        .stat-value {
+            font-weight: 600;
+        }
+
+        .control-panel {
+            display: flex;
+            gap: 10px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .btn-control {
+            min-width: 120px;
+        }
+
+        /* 下拉菜单样式 */
+        .dropdown-container {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        .dropdown-menu {
+            min-width: 200px;
+            padding: 10px;
+        }
+
+        .dropdown-item {
+            display: flex;
+            align-items: center;
+            padding: 8px 12px;
+            cursor: pointer;
+            transition: background-color 0.2s;
+        }
+
+        .dropdown-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .checkbox-control {
+            width: 18px;
+            height: 18px;
+            margin-right: 10px;
+            border: 2px solid #dee2e6;
+            border-radius: 3px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.2s ease;
+        }
+
+        .checkbox-control.checked {
+            background-color: var(--medical-blue);
+            border-color: var(--medical-blue);
+        }
+
+        .checkbox-control.checked::after {
+            content: "✓";
+            color: white;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .wave-color {
+            width: 12px;
+            height: 12px;
+            border-radius: 50%;
+            margin-right: 8px;
+        }
+
+        .dropdown-divider {
+            height: 1px;
+            background-color: #e9ecef;
+            margin: 5px 0;
+        }
+
+        /* 实时参数图表容器 */
+        .vital-signs-container {
+            display: grid;
+            grid-template-columns: 1fr;
+            gap: 20px;
+        }
+
+        .vital-chart-card {
+            background: white;
+            border-radius: 8px;
+            padding: 20px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.05);
+            height: 400px;
+        }
+
+        .vital-chart-header {
+            font-size: 1.1rem;
+            font-weight: 600;
+            margin-bottom: 15px;
+            color: var(--medical-blue);
+            border-bottom: 1px solid #eee;
+            padding-bottom: 10px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .vital-chart-controls {
+            display: flex;
+            gap: 5px;
+        }
+
+        .zoom-info {
+            font-size: 0.8rem;
+            color: var(--medical-gray);
+            margin-top: 5px;
+        }
+
+        /* 鼠标悬停显示框 */
+        .data-tooltip {
+            position: absolute;
+            background: rgba(0, 0, 0, 0.8);
+            color: white;
+            padding: 8px 12px;
+            border-radius: 4px;
+            font-size: 0.85rem;
+            pointer-events: none;
+            z-index: 1000;
+            display: none;
+        }
+
+        /* 新增：PPG波形勾选显隐控制样式（核心新增） */
+        .ppg-wave-control-group {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-top: 10px;
+            flex-wrap: wrap;
+        }
+
+        .wave-item {
+            display: flex;
+            align-items: center;
+            cursor: pointer;
+            user-select: none;
+            font-size: 0.9rem;
+            padding: 4px 8px;
+            border-radius: 4px;
+            transition: background-color 0.2s ease;
+        }
+
+        .wave-item:hover {
+            background-color: #f8f9fa;
+        }
+
+        .wave-checkbox {
+            width: 16px;
+            height: 16px;
+            border: 2px solid var(--medical-blue);
+            border-radius: 3px;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            margin-right: 8px;
+            background-color: white;
+            transition: all 0.2s ease;
+            cursor: pointer;
+        }
+
+        .wave-checkbox.checked {
+            background-color: var(--medical-blue);
+            color: white;
+        }
+
+        .wave-checkbox.checked::after {
+            content: "✓";
+            font-size: 10px;
+            font-weight: bold;
+        }
+
+        .wave-color-dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            margin-right: 6px;
+        }
+
+        /* 红光波形颜色点 */
+        .dot-red {
+            background-color: rgba(255, 99, 132, 1);
+        }
+
+        /* 绿光波形颜色点 */
+        .dot-green {
+            background-color: rgba(75, 192, 192, 1);
+        }
+
+        /* 红外光波形颜色点 */
+        .dot-ir {
+            background-color: rgba(153, 102, 255, 1);
+        }
+    </style>
+</head>
+<body>
+    <!-- 顶部导航 -->
+    <header class="medical-header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0">PPG信号监测系统 - 三路波形合并+双模式切换+勾选显隐</h1>
+                    <p class="mb-0">医疗级光电容积脉搏波分析平台 (采样率: 500Hz)</p>
+                </div>
+                <div class="text-end">
+                    <div class="text-light opacity-75">当前时间: <span id="current-time">2025-12-12 10:30:45</span></div>
+                    <div class="text-light opacity-75">版本: 2.5.0</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container my-4">
+        <!-- 设备连接状态 -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center">
+                    <div>
+                        <h5 class="card-title mb-1">设备连接状态</h5>
+                        <p class="card-text text-muted mb-0">PPG传感器: 虚拟模拟设备 (采样率: 500Hz)</p>
+                    </div>
+                    <div>
+                        <span class="device-status status-connected" id="device-status">已连接</span>
+                        <button class="btn btn-sm btn-outline-primary ms-2" id="toggle-device">断开连接</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 患者信息录入表单 -->
+        <div class="card patient-form-card">
+            <div class="card-body">
+                <h3 class="form-section-title">患者信息录入与检测设置</h3>
+                <form id="patient-form">
+                    <div class="row">
+                        <div class="col-md-6 mb-3">
+                            <label for="patient-name" class="form-label">患者姓名 <span class="text-danger">*</span></label>
+                            <input type="text" class="form-control" id="patient-name" value="张三" required>
+                        </div>
+                        <div class="col-md-6 mb-3">
+                            <label for="patient-id" class="form-label">设备号</label>
+                            <input type="text" class="form-control" id="patient-id" value="SL2025001">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-3 mb-3">
+                            <label for="patient-age" class="form-label">年龄</label>
+                            <input type="number" class="form-control" id="patient-age" value="30" min="1" max="120">
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="patient-gender" class="form-label">性别</label>
+                            <select class="form-select" id="patient-gender">
+                                <option value="male" selected>男</option>
+                                <option value="female">女</option>
+                            </select>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="test-date" class="form-label">检测日期 <span class="text-danger">*</span></label>
+                            <input type="date" class="form-control" id="test-date" required>
+                        </div>
+                        <div class="col-md-3 mb-3">
+                            <label for="test-time" class="form-label">检测时间</label>
+                            <input type="time" class="form-control" id="test-time">
+                        </div>
+                    </div>
+
+                    <div class="row">
+                        <div class="col-md-12 mb-3">
+                            <label for="test-notes" class="form-label">检测备注</label>
+                            <textarea class="form-control" id="test-notes" rows="2">常规体检，PPG信号监测，15分钟检测</textarea>
+                        </div>
+                    </div>
+
+                    <div class="sampling-info">
+                        <p><strong>检测设置:</strong> 模拟15分钟检测，采样率500Hz (每秒500个数据点)</p>
+                        <p><strong>波形显示:</strong> 三路PPG信号合并显示，支持整体/示波器双模式切换，支持波形勾选显隐</p>
+                        <p><strong>总数据量:</strong> 15分钟 × 60秒 × 500Hz = 450,000个数据点</p>
+                    </div>
+
+                    <div class="control-panel">
+                        <button type="button" class="btn btn-outline-secondary" id="reset-form">重置表单</button>
+                        <button type="button" class="btn btn-outline-primary" id="load-sample-data">加载示例数据</button>
+                        <button type="button" class="btn btn-outline-info" id="quick-test">快速测试(1分钟)</button>
+                        <button type="submit" class="btn btn-medical">开始完整检测(15分钟)</button>
+                    </div>
+                </form>
+            </div>
+        </div>
+
+        <!-- 患者仪表盘 -->
+        <div class="patient-dashboard" id="dashboard" style="display: none;">
+            <!-- 病例头部 -->
+            <div class="case-header d-flex">
+                <div class="patient-avatar">👤</div>
+                <div class="flex-grow-1">
+                    <div class="d-flex justify-content-between align-items-start">
+                        <div>
+                            <h2 class="patient-name mb-1" id="dashboardUserName">待检测</h2>
+                            <div class="case-number">设备编号: <span id="caseNumber">待生成</span></div>
+                        </div>
+                        <div class="text-end">
+                            <div class="real-time-indicator"></div>
+                            <span class="text-success">实时监测中</span>
+                        </div>
+                    </div>
+                    <div class="patient-meta">
+                        <div class="meta-item">
+                            <span class="meta-label">设备编号</span>
+                            <span class="meta-value" id="patientId">-</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">年龄</span>
+                            <span class="meta-value" id="patientAge">-</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">性别</span>
+                            <span class="meta-value" id="patientGender">-</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">检测时间</span>
+                            <span class="meta-value" id="lastRecordDate">-</span>
+                        </div>
+                        <div class="meta-item">
+                            <span class="meta-label">检测进度</span>
+                            <span class="meta-value" id="testProgress">0%</span>
+                        </div>
+                    </div>
+
+                    <!-- 检测进度条 -->
+                    <div class="progress-container">
+                        <div class="progress-label">
+                            <span>检测进度</span>
+                            <span id="progress-time">0:00 / 15:00</span>
+                        </div>
+                        <div class="progress">
+                            <div id="progress-bar" class="progress-bar" role="progressbar" style="width: 0%" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100"></div>
+                        </div>
+                    </div>
+
+                    <!-- 数据统计 -->
+                    <div class="data-stats">
+                        <div class="stat-item">
+                            <span class="stat-label">已采集数据点</span>
+                            <span class="stat-value" id="collected-points">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">显示数据点</span>
+                            <span class="stat-value" id="display-points">0</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">显示间隔</span>
+                            <span class="stat-value" id="display-interval">1点/次</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="stat-label">采样率</span>
+                            <span class="stat-value">500Hz</span>
+                        </div>
+                        <div class="stat-item">
+                            <span class="meta-label">横坐标范围</span>
+                            <span class="meta-value" id="x-axis-range">0-0s</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 基本信息网格 -->
+            <div class="basic-info-grid">
+                <div class="info-card">
+                    <div class="info-value" id="heartRate">--</div>
+                    <div class="info-label">实时心率 (BPM)</div>
+                </div>
+                <div class="info-card" style="border-top-color: #f5576c;">
+                    <div class="info-value" id="spo2">--</div>
+                    <div class="info-label">血氧饱和度 (%)</div>
+                </div>
+                <div class="info-card" style="border-top-color: #4facfe;">
+                    <div class="info-value" id="pulseWaveVelocity">--</div>
+                    <div class="info-label">脉搏波速度 (m/s)</div>
+                </div>
+                <div class="info-card" style="border-top-color: #43e97b;">
+                    <div class="info-value" id="signalQuality">--</div>
+                    <div class="info-label">信号质量</div>
+                </div>
+            </div>
+
+            <!-- 图表区域 -->
+            <div class="charts-container">
+                <!-- 合并式PPG信号图表（三路波形+双模式切换+勾选显隐+实时数值） -->
+                <div class="chart-card">
+                    <div class="chart-header">
+                        <div>
+                            <h5 class="mb-1">三路PPG信号合并波形 (动态显示)</h5>
+                            <div class="signal-quality">
+                                <span class="quality-indicator quality-excellent" id="quality-dot-ppg"></span>
+                                <span id="quality-text-ppg">信号质量: 优</span>
+                            </div>
+                            <!-- 新增：PPG波形勾选显隐控制组（核心新增） -->
+                            <div class="ppg-wave-control-group">
+                                <div class="wave-item" id="red-wave-control">
+                                    <div class="wave-checkbox checked" id="red-checkbox"></div>
+                                    <div class="wave-color-dot dot-red"></div>
+                                    <span>红光PPG信号</span>
+                                </div>
+                                <div class="wave-item" id="green-wave-control">
+                                    <div class="wave-checkbox checked" id="green-checkbox"></div>
+                                    <div class="wave-color-dot dot-green"></div>
+                                    <span>绿光PPG信号</span>
+                                </div>
+                                <div class="wave-item" id="ir-wave-control">
+                                    <div class="wave-checkbox checked" id="ir-checkbox"></div>
+                                    <div class="wave-color-dot dot-ir"></div>
+                                    <span>红外光PPG信号</span>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- 模式切换按钮组 -->
+                        <div class="mode-switch-group">
+                            <button class="mode-btn active" id="mode-overall">整体显示模式</button>
+                            <button class="mode-btn" id="mode-oscilloscope">示波器滚动模式</button>
+                        </div>
+                    </div>
+                    <!-- 新增：PPG图表+实时数值 组合容器 -->
+                    <div class="ppg-chart-value-wrapper">
+                        <!-- PPG图表容器（原有） -->
+                        <div class="ppg-chart-container">
+                            <canvas id="combined-ppg-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 实时参数图表区域 -->
+                <div class="vital-signs-container">
+                    <!-- 心率实时图表 -->
+                    <div class="vital-chart-card">
+                        <div class="vital-chart-header">
+                            <span>心率实时监测 (BPM)</span>
+                            <div class="vital-chart-controls">
+                                <button class="btn btn-outline-secondary btn-sm" id="heart-rate-pause-btn">暂停</button>
+                                <button class="btn btn-outline-secondary btn-sm" id="heart-rate-reset-zoom-btn">重置缩放</button>
+                            </div>
+                        </div>
+                        <div class="zoom-info">提示: 使用鼠标滚轮缩放，拖拽平移，点击查看数据点</div>
+                        <div class="chart-body">
+                            <!-- 心率图表容器（通用样式） -->
+                            <div class="chart-container">
+                                <canvas id="heart-rate-chart"></canvas>
+                            </div>
+                            <!-- 心率实时数值卡片（嵌入当前图表body，横向排列） -->
+                            <div class="ppg-real-time-values">
+                                <div class="real-time-value-card hr-card">
+                                    <div class="rtv-label">实时心率 (BPM)</div>
+                                    <div id="ppg-real-time-hr" class="rtv-number hr-number">--</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- 血氧实时图表 -->
+                    <div class="vital-chart-card">
+                        <div class="vital-chart-header">
+                            <span>血氧饱和度实时监测 (%)</span>
+                            <div class="vital-chart-controls">
+                                <button class="btn btn-outline-secondary btn-sm" id="spo2-pause-btn">暂停</button>
+                                <button class="btn btn-outline-secondary btn-sm" id="spo2-reset-zoom-btn">重置缩放</button>
+                            </div>
+                        </div>
+                        <div class="zoom-info">提示: 使用鼠标滚轮缩放，拖拽平移，点击查看数据点</div>
+                        <div class="chart-body">
+                            <!-- 血氧图表容器（通用样式） -->
+                            <div class="chart-container">
+                                <canvas id="spo2-chart"></canvas>
+                            </div>
+                            <!-- 血氧实时数值卡片（嵌入当前图表body，横向排列） -->
+                            <div class="ppg-real-time-values">
+                                <div class="real-time-value-card spo2-card">
+                                    <div class="rtv-label">血氧饱和度 (%)</div>
+                                    <div id="ppg-real-time-spo2" class="rtv-number spo2-number">--</div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 诊断结论与建议 -->
+            <div class="diagnosis-section">
+                <div class="diagnosis-title">
+                    💡 检测结果与初步分析
+                </div>
+                <div class="diagnosis-content">
+                    <p><strong>检测状态：</strong><span id="detectionStatus">等待开始检测...</span></p>
+                    <p><strong>波形显示模式：</strong><span id="displayMode">整体显示模式 - 显示所有数据，时间轴压缩</span></p>
+                    <p><strong>横坐标计算：</strong><span id="xAxisCalculation">根据总数据量和采样率动态计算时间刻度</span></p>
+                    <p><strong>初步分析：</strong><span id="preliminaryAnalysis">完成患者信息录入并开始检测后，将显示PPG信号分析结果。</span></p>
+
+                    <p><strong>动态显示说明：</strong></p>
+                    <ul class="diagnosis-list" id="improvementSuggestions">
+                        <li>• 整体模式: 显示所有采集数据，自动降采样优化性能，时间轴随检测时长延伸</li>
+                        <li>• 示波器模式: 仅显示最近10秒数据，时间轴固定宽度，波形实时滚动刷新</li>
+                        <li>• 三路波形: 红光(红)、绿光(青)、红外光(紫)在同一图表中合并显示，可通过勾选框控制显隐</li>
+                        <li>• 采样率: 500Hz，每秒生成500个数据点，确保信号细节不丢失</li>
+                        <li>• 显隐控制: 点击波形前的勾选框，勾选显示对应波形，取消勾选隐藏对应波形，操作即时生效</li>
+                        <li>• 实时数值: PPG波形旁显示心率、血氧实时数值，与波形、参数图表同步更新，直观展示生命体征</li>
+                    </ul>
+
+                    <p><strong>检测说明：</strong><span id="followUpPlan">本系统通过光电容积脉搏波(PPG)技术无创监测心血管参数，模拟15分钟检测，采样率500Hz，结果仅供参考，不能替代专业医疗诊断。</span></p>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 鼠标悬停显示框 -->
+    <div class="data-tooltip" id="data-tooltip"></div>
+
+    <!-- Bootstrap JS -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+
+    <script>
+        // 全局变量
+        let combinedPpgChart, heartRateChart, spo2Chart;
+        let updateInterval;
+        let isDeviceConnected = true;
+        let testStartTime = null;
+        let testDurationInterval = null;
+
+        // 数据存储（三路PPG数据+时间戳）
+        let allRedData = [];   // 红光PPG数据
+        let allGreenData = []; // 绿光PPG数据
+        let allIrData = [];    // 红外光PPG数据
+        let allTimestamps = []; // 时间戳(秒)
+
+        // 实时参数数据存储
+        let heartRateData = []; // 心率数据
+        let spo2Data = [];      // 血氧数据
+        let vitalTimestamps = []; // 参数时间戳
+        let vitalDataCount = 0;  // 参数数据点计数
+
+        // 检测参数
+        const SAMPLING_RATE = 500; // 500Hz
+        const MAX_DISPLAY_POINTS = 1000; // 整体模式最大显示点数
+        let testDuration = 15 * 60; // 默认15分钟，单位秒
+        let totalSamples = 0; // 总采样点数
+        let elapsedSeconds = 0; // 已过去时间(秒)
+        let isTesting = false; // 检测状态
+
+        // 用于计算平均值的变量
+        let heartRateSum = 0;
+        let heartRateCount = 0;
+        let spo2Sum = 0;
+        let spo2Count = 0;
+
+        // 虚拟患者数据
+        const samplePatients = [
+            { name: "张三", id: "SL2025001", age: 30, gender: "male", notes: "常规体检，PPG信号监测，15分钟检测" },
+            { name: "李四", id: "SL2025002", age: 45, gender: "male", notes: "高血压患者，定期监测" },
+            { name: "王芳", id: "SL2025003", age: 28, gender: "female", notes: "睡眠质量评估" },
+            { name: "刘伟", id: "SL2025004", age: 52, gender: "male", notes: "心血管疾病风险评估" }
+        ];
+
+        // 显示模式配置（核心：双模式切换）
+        let displayMode = 'overall'; // 'overall' 整体模式 / 'oscilloscope' 示波器模式
+        const FIXED_WINDOW_SIZE = 10; // 示波器模式固定时间窗口（10秒）
+        const FIXED_WINDOW_POINTS = 500; // 示波器模式最大显示点数
+
+        // 新增：三路PPG波形显隐状态（默认全部勾选显示，核心新增）
+        let waveStates = {
+            red: true,   // 红光波形是否显示
+            green: true, // 绿光波形是否显示
+            ir: true     // 红外光波形是否显示
+        };
+
+        // 图表暂停状态（心率/血氧独立控制）
+        let heartRatePaused = false;
+        let spo2Paused = false;
+
+        // 工具提示元素
+        const dataTooltip = document.getElementById('data-tooltip');
+
+        // 初始化页面
+        document.addEventListener('DOMContentLoaded', function() {
+            // 设置当前日期和时间
+            const now = new Date();
+            document.getElementById('test-date').valueAsDate = now;
+            document.getElementById('test-time').value = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+
+            // 更新当前时间
+            updateCurrentTime();
+            setInterval(updateCurrentTime, 1000);
+
+            // 初始化图表
+            initCharts();
+
+            // 绑定模式切换事件
+            bindModeSwitchEvents();
+
+            // 核心修改：初始化波形控制（完全沿用参考代码逻辑，修复功能失效问题）
+            initWaveControls();
+
+            // 表单提交事件
+            document.getElementById('patient-form').addEventListener('submit', function(e) {
+                e.preventDefault();
+                startDetection(15 * 60); // 15分钟检测
+            });
+
+            // 重置表单事件
+            document.getElementById('reset-form').addEventListener('click', function() {
+                document.getElementById('patient-form').reset();
+                document.getElementById('test-date').valueAsDate = new Date();
+                const now = new Date();
+                document.getElementById('test-time').value = `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}`;
+                document.getElementById('test-notes').value = "常规体检，PPG信号监测，15分钟检测";
+            });
+
+            // 加载示例数据
+            document.getElementById('load-sample-data').addEventListener('click', function() {
+                const randomPatient = samplePatients[Math.floor(Math.random() * samplePatients.length)];
+                document.getElementById('patient-name').value = randomPatient.name;
+                document.getElementById('patient-id').value = randomPatient.id;
+                document.getElementById('patient-age').value = randomPatient.age;
+                document.getElementById('patient-gender').value = randomPatient.gender;
+                document.getElementById('test-notes').value = randomPatient.notes;
+
+                // 显示提示
+                showNotification(`已加载患者 \"${randomPatient.name}\" 的示例数据`, 'success');
+            });
+
+            // 快速测试按钮
+            document.getElementById('quick-test').addEventListener('click', function() {
+                // 获取表单中已有的用户信息
+                const patientName = document.getElementById('patient-name').value || "测试患者";
+                const patientId = document.getElementById('patient-id').value || "TEST001";
+                const patientAge = document.getElementById('patient-age').value || "35";
+                const patientGenderSelect = document.getElementById('patient-gender');
+                const patientGender = patientGenderSelect.options[patientGenderSelect.selectedIndex].text;
+
+                // 如果表单中有备注信息，则使用；否则使用默认测试备注
+                let testNotes = document.getElementById('test-notes').value;
+                if (!testNotes || testNotes.trim() === "") {
+                    testNotes = "快速测试，1分钟检测";
+                    document.getElementById('test-notes').value = testNotes;
+                }
+
+                // 开始1分钟测试
+                startDetection(60);
+
+                // 显示提示信息
+                showNotification(`开始为${patientName}进行1分钟快速测试`, 'info');
+            });
+
+            // 设备连接切换
+            document.getElementById('toggle-device').addEventListener('click', function() {
+                isDeviceConnected = !isDeviceConnected;
+                const statusElement = document.getElementById('device-status');
+                const buttonElement = document.getElementById('toggle-device');
+
+                if (isDeviceConnected) {
+                    statusElement.textContent = "已连接";
+                    statusElement.className = "device-status status-connected";
+                    buttonElement.textContent = "断开连接";
+                    buttonElement.className = "btn btn-sm btn-outline-primary ms-2";
+                    showNotification("设备已连接", 'success');
+                } else {
+                    statusElement.textContent = "已断开";
+                    statusElement.className = "device-status status-disconnected";
+                    buttonElement.textContent = "连接设备";
+                    buttonElement.className = "btn btn-sm btn-outline-danger ms-2";
+                    showNotification("设备已断开", 'warning');
+
+                    // 如果正在检测，则停止
+                    if (isTesting) {
+                        stopDetection();
+                    }
+                }
+            });
+
+            // 鼠标移动事件监听
+            document.addEventListener('mousemove', function(e) {
+                dataTooltip.style.left = (e.pageX + 10) + 'px';
+                dataTooltip.style.top = (e.pageY - 10) + 'px';
+            });
+        });
+
+        // 绑定模式切换事件
+        function bindModeSwitchEvents() {
+            const overallBtn = document.getElementById('mode-overall');
+            const oscilloscopeBtn = document.getElementById('mode-oscilloscope');
+            const displayModeText = document.getElementById('displayMode');
+
+            // 整体模式点击事件
+            overallBtn.addEventListener('click', function() {
+                if (displayMode === 'overall') return;
+                displayMode = 'overall';
+                overallBtn.classList.add('active');
+                oscilloscopeBtn.classList.remove('active');
+                displayModeText.textContent = "整体显示模式 - 显示所有数据，时间轴压缩";
+                showNotification("已切换至整体显示模式", 'info');
+
+                // 立即更新PPG图表显示
+                if (isTesting) {
+                    updatePPGChartDisplay();
+                }
+            });
+
+            // 示波器模式点击事件
+            oscilloscopeBtn.addEventListener('click', function() {
+                if (displayMode === 'oscilloscope') return;
+                displayMode = 'oscilloscope';
+                oscilloscopeBtn.classList.add('active');
+                overallBtn.classList.remove('active');
+                displayModeText.textContent = "示波器滚动模式 - 显示最近10秒数据，时间轴固定";
+                showNotification("已切换至示波器滚动模式", 'info');
+
+                // 立即更新PPG图表显示
+                if (isTesting) {
+                    updatePPGChartDisplay();
+                }
+            });
+        }
+
+        // 核心完善：完全沿用参考代码的初始化波形控制逻辑，修复功能失效（关键修改）
+        function initWaveControls() {
+            // 获取复选框元素
+            const redCheckbox = document.getElementById('red-checkbox');
+            const greenCheckbox = document.getElementById('green-checkbox');
+            const irCheckbox = document.getElementById('ir-checkbox');
+
+            const redControl = document.getElementById('red-wave-control');
+            const greenControl = document.getElementById('green-wave-control');
+            const irControl = document.getElementById('ir-wave-control');
+
+            // 红色波形控制（参考代码逻辑，保留e.stopPropagation防止事件冒泡）
+            redControl.addEventListener('click', function(e) {
+                e.stopPropagation(); // 阻止事件冒泡到父元素，避免干扰其他功能
+                waveStates.red = !waveStates.red; // 切换红光波形状态
+                redCheckbox.classList.toggle('checked', waveStates.red); // 同步勾选框样式
+                toggleWaveDisplay(0, waveStates.red); // 控制图表中对应波形显隐
+            });
+
+            // 绿色波形控制（与参考代码完全一致）
+            greenControl.addEventListener('click', function(e) {
+                e.stopPropagation();
+                waveStates.green = !waveStates.green;
+                greenCheckbox.classList.toggle('checked', waveStates.green);
+                toggleWaveDisplay(1, waveStates.green);
+            });
+
+            // 红外波形控制（与参考代码完全一致）
+            irControl.addEventListener('click', function(e) {
+                e.stopPropagation();
+                waveStates.ir = !waveStates.ir;
+                irCheckbox.classList.toggle('checked', waveStates.ir);
+                toggleWaveDisplay(2, waveStates.ir);
+            });
+        }
+
+        // 核心优化：波形显隐切换函数（修复Chart.js属性错误，确保勾选框与波形实时同步）
+        function toggleWaveDisplay(datasetIndex, isVisible) {
+            // 校验图表是否已初始化，避免报错
+            const targetChart = combinedPpgChart;
+            if (!targetChart || !targetChart.data || !targetChart.data.datasets) {
+                console.warn("图表实例未初始化，无法切换波形显隐");
+                return;
+            }
+
+            // 核心修复：使用Chart.js正确的hidden属性控制显隐（反向赋值，hidden=true表示隐藏）
+            // 逻辑：isVisible=true（波形显示）→ hidden=false；isVisible=false（波形隐藏）→ hidden=true
+            targetChart.data.datasets[datasetIndex].hidden = !isVisible;
+
+            // 无动画更新图表，确保操作即时生效，提升用户体验
+            targetChart.update({
+                duration: 0, // 禁用动画，实现即时显隐，无延迟
+                lazy: false, // 强制立即更新，不等待下一轮渲染周期
+                preserveAspectRatio: true
+            });
+
+            // 同步更新全局waveStates（确保后续数据刷新时状态一致性，防止状态错乱）
+            switch(datasetIndex) {
+                case 0:
+                    waveStates.red = isVisible;
+                    break;
+                case 1:
+                    waveStates.green = isVisible;
+                    break;
+                case 2:
+                    waveStates.ir = isVisible;
+                    break;
+                default:
+                    console.warn("无效的数据集索引，无法更新全局waveStates");
+                    break;
+            }
+
+            // 可选：更新数据统计信息（提升体验，告知用户波形状态变化）
+            if (isTesting) {
+                const waveNames = ['红光', '绿光', '红外光'];
+                if (waveNames[datasetIndex]) {
+                    showNotification(`${waveNames[datasetIndex]}PPG波形已${isVisible ? '显示' : '隐藏'}`, 'info');
+                }
+            }
+        }
+
+        // 显示通知
+        function showNotification(message, type) {
+            // 创建通知元素
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type === 'success' ? 'success' : (type === 'info' ? 'info' : 'warning')} alert-dismissible fade show position-fixed`;
+            notification.style.cssText = 'top: 20px; right: 20px; z-index: 1050; min-width: 300px;';
+            notification.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+            `;
+
+            // 添加到页面
+            document.body.appendChild(notification);
+
+            // 3秒后自动移除
+            setTimeout(() => {
+                if (notification.parentNode) {
+                    notification.remove();
+                }
+            }, 3000);
+        }
+
+        // 更新当前时间
+        function updateCurrentTime() {
+            const now = new Date();
+            document.getElementById('current-time').textContent =
+                `${now.getFullYear()}-${(now.getMonth()+1).toString().padStart(2, '0')}-${now.getDate().toString().padStart(2, '0')} ` +
+                `${now.getHours().toString().padStart(2, '0')}:${now.getMinutes().toString().padStart(2, '0')}:${now.getSeconds().toString().padStart(2, '0')}`;
+        }
+
+        // 初始化图表（核心：合并三路PPG波形）
+        function initCharts() {
+            // 根据图片中的Y轴刻度值调整范围
+            const yAxisMin = -5; // 最小值
+            const yAxisMax = 5;  // 最大值
+
+            // 注册Chart.js缩放插件
+            Chart.register(ChartZoom);
+
+            // 1. 合并式PPG信号图表（三路波形在同一个图表中）
+            const combinedPpgCtx = document.getElementById('combined-ppg-chart').getContext('2d');
+            combinedPpgChart = new Chart(combinedPpgCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [
+                        {
+                            label: '红光PPG信号',
+                            data: [],
+                            borderColor: 'rgba(255, 99, 132, 1)',
+                            backgroundColor: 'rgba(255, 99, 132, 0.05)',
+                            borderWidth: 1.5,
+                            pointRadius: 0,
+                            tension: 0.1,
+                            hidden: !waveStates.red // 初始绑定显隐状态（使用正确的hidden属性）
+                        },
+                        {
+                            label: '绿光PPG信号',
+                            data: [],
+                            borderColor: 'rgba(75, 192, 192, 1)',
+                            backgroundColor: 'rgba(75, 192, 192, 0.05)',
+                            borderWidth: 1.5,
+                            pointRadius: 0,
+                            tension: 0.1,
+                            hidden: !waveStates.green // 初始绑定显隐状态（使用正确的hidden属性）
+                        },
+                        {
+                            label: '红外光PPG信号',
+                            data: [],
+                            borderColor: 'rgba(153, 102, 255, 1)',
+                            backgroundColor: 'rgba(153, 102, 255, 0.05)',
+                            borderWidth: 1.5,
+                            pointRadius: 0,
+                            tension: 0.1,
+                            hidden: !waveStates.ir // 初始绑定显隐状态（使用正确的hidden属性）
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        duration: 0 // 禁用动画以获得更流畅的实时更新
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            title: {
+                                display: true,
+                                text: '信号强度'
+                            },
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            },
+                            min: yAxisMin,
+                            max: yAxisMax,
+                            ticks: {
+                                stepSize: 1,
+                                callback: function(value) {
+                                    return value;
+                                }
+                            }
+                        },
+                        x: {
+                            type: 'linear',
+                            position: 'bottom',
+                            title: {
+                                display: true,
+                                text: '时间 (秒)'
+                            },
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toFixed(2);
+                                }
+                            },
+                            min: 0,
+                            max: 10 // 初始显示10秒
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            position: 'top',
+                        },
+                        tooltip: {
+                            enabled: true,
+                            mode: 'index',
+                            intersect: false,
+                            callbacks: {
+                                label: function(context) {
+                                    let label = context.dataset.label || '';
+                                    if (label) {
+                                        label += ': ';
+                                    }
+                                    label += context.parsed.y.toFixed(2);
+                                    return label;
+                                }
+                            }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'index'
+                    }
+                }
+            });
+
+            // 2. 心率实时图表（独立更新，不受PPG模式影响）
+            const hrCtx = document.getElementById('heart-rate-chart').getContext('2d');
+            heartRateChart = new Chart(hrCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: '心率 (BPM)',
+                        data: [],
+                        borderColor: 'rgba(255, 99, 132, 1)',
+                        backgroundColor: 'rgba(255, 99, 132, 0.1)',
+                        borderWidth: 2,
+                        pointRadius: 2,
+                        pointHoverRadius: 6,
+                        tension: 0.3,
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        duration: 0
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            title: {
+                                display: true,
+                                text: '心率 (BPM)'
+                            },
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            },
+                            min: 50,
+                            max: 120,
+                            ticks: {
+                                stepSize: 10
+                            }
+                        },
+                        x: {
+                            type: 'linear',
+                            position: 'bottom',
+                            title: {
+                                display: true,
+                                text: '时间 (秒)'
+                            },
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toFixed(2);
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            enabled: true,
+                            mode: 'nearest',
+                            intersect: false,
+                            callbacks: {
+                                label: function(context) {
+                                    return `心率: ${context.parsed.y.toFixed(1)} BPM`;
+                                },
+                                afterLabel: function(context) {
+                                    return `时间: ${context.parsed.x.toFixed(2)} 秒`;
+                                }
+                            }
+                        },
+                        zoom: {
+                            pan: {
+                                enabled: true,
+                                mode: 'x',
+                                modifierKey: 'ctrl'
+                            },
+                            zoom: {
+                                wheel: {
+                                    enabled: true,
+                                    speed: 0.1
+                                },
+                                pinch: {
+                                    enabled: true
+                                },
+                                mode: 'x',
+                                onZoomComplete: function({chart}) {
+                                    chart.update('none');
+                                }
+                            }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'nearest',
+                        axis: 'x'
+                    },
+                    onClick: function(event, elements, chart) {
+                        if (elements.length > 0) {
+                            const element = elements[0];
+                            const datasetIndex = element.datasetIndex;
+                            const index = element.index;
+                            const value = chart.data.datasets[datasetIndex].data[index];
+                            const label = chart.data.labels[index];
+
+                            showNotification(`心率: ${value.y.toFixed(1)} BPM, 时间: ${label}秒`, 'info');
+                        }
+                    }
+                }
+            });
+
+            // 3. 血氧实时图表（独立更新，不受PPG模式影响）
+            const spo2Ctx = document.getElementById('spo2-chart').getContext('2d');
+            spo2Chart = new Chart(spo2Ctx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: '血氧饱和度 (%)',
+                        data: [],
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        backgroundColor: 'rgba(54, 162, 235, 0.1)',
+                        borderWidth: 2,
+                        pointRadius: 2,
+                        pointHoverRadius: 6,
+                        tension: 0.3,
+                        fill: false
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    animation: {
+                        duration: 0
+                    },
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            title: {
+                                display: true,
+                                text: '血氧饱和度 (%)'
+                            },
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            },
+                            min: 90,
+                            max: 100,
+                            ticks: {
+                                stepSize: 2
+                            }
+                        },
+                        x: {
+                            type: 'linear',
+                            position: 'bottom',
+                            title: {
+                                display: true,
+                                text: '时间 (秒)'
+                            },
+                            grid: {
+                                color: 'rgba(0,0,0,0.05)'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return value.toFixed(2);
+                                }
+                            }
+                        }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            enabled: true,
+                            mode: 'nearest',
+                            intersect: false,
+                            callbacks: {
+                                label: function(context) {
+                                    return `血氧: ${context.parsed.y.toFixed(1)}%`;
+                                },
+                                afterLabel: function(context) {
+                                    return `时间: ${context.parsed.x.toFixed(2)} 秒`;
+                                }
+                            }
+                        },
+                        zoom: {
+                            pan: {
+                                enabled: true,
+                                mode: 'x',
+                                modifierKey: 'ctrl'
+                            },
+                            zoom: {
+                                wheel: {
+                                    enabled: true,
+                                    speed: 0.1
+                                },
+                                pinch: {
+                                    enabled: true
+                                },
+                                mode: 'x',
+                                onZoomComplete: function({chart}) {
+                                    chart.update('none');
+                                }
+                            }
+                        }
+                    },
+                    interaction: {
+                        intersect: false,
+                        mode: 'nearest',
+                        axis: 'x'
+                    },
+                    onClick: function(event, elements, chart) {
+                        if (elements.length > 0) {
+                            const element = elements[0];
+                            const datasetIndex = element.datasetIndex;
+                            const index = element.index;
+                            const value = chart.data.datasets[datasetIndex].data[index];
+                            const label = chart.data.labels[index];
+
+                            showNotification(`血氧: ${value.y.toFixed(1)}%, 时间: ${label}秒`, 'info');
+                        }
+                    }
+                }
+            });
+
+            // 初始化图表控制按钮
+            initChartControls();
+        }
+
+        // 初始化图表控制按钮
+        function initChartControls() {
+            // 心率图表暂停按钮
+            const heartRatePauseBtn = document.getElementById('heart-rate-pause-btn');
+            const heartRateResetZoomBtn = document.getElementById('heart-rate-reset-zoom-btn');
+
+            // 血氧图表暂停按钮
+            const spo2PauseBtn = document.getElementById('spo2-pause-btn');
+            const spo2ResetZoomBtn = document.getElementById('spo2-reset-zoom-btn');
+
+            // 心率图表暂停/继续控制
+            heartRatePauseBtn.addEventListener('click', function() {
+                heartRatePaused = !heartRatePaused;
+                heartRatePauseBtn.textContent = heartRatePaused ? '继续' : '暂停';
+                showNotification(heartRatePaused ? '心率图表已暂停' : '心率图表继续更新', 'info');
+            });
+
+            // 心率图表重置缩放
+            heartRateResetZoomBtn.addEventListener('click', function() {
+                if (heartRateChart && heartRateChart.resetZoom) {
+                    heartRateChart.resetZoom();
+                    showNotification('心率图表缩放已重置', 'success');
+                }
+            });
+
+            // 血氧图表暂停/继续控制
+            spo2PauseBtn.addEventListener('click', function() {
+                spo2Paused = !spo2Paused;
+                spo2PauseBtn.textContent = spo2Paused ? '继续' : '暂停';
+                showNotification(spo2Paused ? '血氧图表已暂停' : '血氧图表继续更新', 'info');
+            });
+
+            // 血氧图表重置缩放
+            spo2ResetZoomBtn.addEventListener('click', function() {
+                if (spo2Chart && spo2Chart.resetZoom) {
+                    spo2Chart.resetZoom();
+                    showNotification('血氧图表缩放已重置', 'success');
+                }
+            });
+        }
+
+        // 计算显示间隔 - 根据总数据量动态计算（整体模式专用）
+        function calculateDisplayInterval(totalPoints) {
+            if (totalPoints <= MAX_DISPLAY_POINTS) {
+                return 1;
+            } else {
+                return Math.ceil(totalPoints / MAX_DISPLAY_POINTS);
+            }
+        }
+
+        // 获取显示数据（根据当前模式返回对应数据，核心双模式逻辑）
+        function getDisplayData(dataArray, timestamps) {
+            const resultData = [];
+            const resultLabels = [];
+
+            if (displayMode === 'oscilloscope') {
+                // 示波器模式：仅显示最近FIXED_WINDOW_SIZE（10）秒数据，固定窗口滚动
+                if (dataArray.length === 0) {
+                    return { data: [], labels: [] };
+                }
+
+                const currentTime = elapsedSeconds;
+                const startTime = Math.max(0, currentTime - FIXED_WINDOW_SIZE);
+
+                // 找到起始索引（第一个小于等于startTime的时间戳索引）
+                let startIndex = 0;
+                for (let i = timestamps.length - 1; i >= 0; i--) {
+                    if (timestamps[i] <= startTime) {
+                        startIndex = i;
+                        break;
+                    }
+                }
+
+                // 截取最近10秒的数据
+                const recentData = dataArray.slice(startIndex);
+                const recentTimestamps = timestamps.slice(startIndex);
+
+                // 优化示波器模式显示点数，避免卡顿
+                if (recentData.length > FIXED_WINDOW_POINTS) {
+                    const interval = Math.ceil(recentData.length / FIXED_WINDOW_POINTS);
+                    for (let i = 0; i < recentData.length; i += interval) {
+                        resultData.push(recentData[i]);
+                        resultLabels.push(recentTimestamps[i]);
+                    }
+                } else {
+                    resultData.push(...recentData);
+                    resultLabels.push(...recentTimestamps);
+                }
+            } else {
+                // 整体模式：显示所有采集数据，自动降采样优化性能
+                if (dataArray.length <= MAX_DISPLAY_POINTS) {
+                    resultData.push(...dataArray);
+                    resultLabels.push(...timestamps);
+                } else {
+                    const interval = Math.ceil(dataArray.length / MAX_DISPLAY_POINTS);
+                    for (let i = 0; i < dataArray.length; i += interval) {
+                        resultData.push(dataArray[i]);
+                        resultLabels.push(timestamps[i]);
+                    }
+
+                    // 补充最后一个数据点，保证数据完整性
+                    if (dataArray.length > 0 && (dataArray.length - 1) % interval !== 0) {
+                        resultData.push(dataArray[dataArray.length - 1]);
+                        resultLabels.push(timestamps[timestamps.length - 1]);
+                    }
+                }
+            }
+
+            return { data: resultData, labels: resultLabels };
+        }
+
+        // 更新实时参数图表（独立于PPG模式，始终动态更新）
+        function updateVitalCharts(heartRate, spo2) {
+            // 添加新的数据点
+            vitalTimestamps.push(elapsedSeconds);
+            heartRateData.push({x: elapsedSeconds, y: heartRate});
+            spo2Data.push({x: elapsedSeconds, y: spo2});
+            vitalDataCount++;
+
+            // 限制数据点数量，避免内存占用过大
+            const MAX_VITAL_POINTS = 1000;
+            if (vitalTimestamps.length > MAX_VITAL_POINTS) {
+                vitalTimestamps.shift();
+                heartRateData.shift();
+                spo2Data.shift();
+            }
+
+            // 更新心率图表（仅受手动暂停控制，与PPG模式无关）
+            if (!heartRatePaused && heartRateChart) {
+                heartRateChart.data.labels = vitalTimestamps;
+                heartRateChart.data.datasets[0].data = heartRateData;
+
+                // 始终调整X轴范围以显示最新60秒数据
+                heartRateChart.options.scales.x.min = Math.max(0, elapsedSeconds - 60);
+                heartRateChart.options.scales.x.max = elapsedSeconds;
+
+                heartRateChart.update('none');
+            }
+
+            // 更新血氧图表（仅受手动暂停控制，与PPG模式无关）
+            if (!spo2Paused && spo2Chart) {
+                spo2Chart.data.labels = vitalTimestamps;
+                spo2Chart.data.datasets[0].data = spo2Data;
+
+                // 始终调整X轴范围以显示最新60秒数据
+                spo2Chart.options.scales.x.min = Math.max(0, elapsedSeconds - 60);
+                spo2Chart.options.scales.x.max = elapsedSeconds;
+
+                spo2Chart.update('none');
+            }
+
+            // 新增：更新PPG波形旁的实时数值显示（核心修改，同步心率/血氧数据）
+            document.getElementById('ppg-real-time-hr').textContent = heartRate;
+            document.getElementById('ppg-real-time-spo2').textContent = spo2;
+        }
+
+        // 更新PPG图表显示（核心：双模式切换+三路波形同步更新+显隐控制）
+        function updatePPGChartDisplay() {
+            if (!combinedPpgChart || allRedData.length === 0) return;
+
+            // 分别获取三路波形的显示数据（同步当前模式）
+            const redResult = getDisplayData(allRedData, allTimestamps);
+            const greenResult = getDisplayData(allGreenData, allTimestamps);
+            const irResult = getDisplayData(allIrData, allTimestamps);
+
+            // 同步更新三路波形数据和标签
+            combinedPpgChart.data.labels = redResult.labels;
+            combinedPpgChart.data.datasets[0].data = redResult.data; // 红光
+            combinedPpgChart.data.datasets[1].data = greenResult.data; // 绿光
+            combinedPpgChart.data.datasets[2].data = irResult.data; // 红外光
+
+            // 关键：同步更新三路波形的显隐状态（使用正确的hidden属性，与waveStates保持一致）
+            combinedPpgChart.data.datasets[0].hidden = !waveStates.red;
+            combinedPpgChart.data.datasets[1].hidden = !waveStates.green;
+            combinedPpgChart.data.datasets[2].hidden = !waveStates.ir;
+
+            // 根据模式更新X轴范围
+            if (displayMode === 'oscilloscope') {
+                // 示波器模式：X轴固定为最近10秒，不延伸
+                const currentTime = elapsedSeconds;
+                const startTime = Math.max(0, currentTime - FIXED_WINDOW_SIZE);
+                combinedPpgChart.options.scales.x.min = startTime;
+                combinedPpgChart.options.scales.x.max = currentTime;
+
+                document.getElementById('display-interval').textContent = "实时滚动（固定10秒窗口）";
+                document.getElementById('xAxisCalculation').textContent = `示波器模式：显示最近${FIXED_WINDOW_SIZE}秒数据，时间轴固定宽度，波形滚动刷新`;
+            } else {
+                // 整体模式：X轴随检测时长延伸，显示所有数据
+                combinedPpgChart.options.scales.x.min = 0;
+                combinedPpgChart.options.scales.x.max = elapsedSeconds;
+
+                const displayInterval = calculateDisplayInterval(allRedData.length);
+                document.getElementById('display-interval').textContent =
+                    displayInterval === 1 ? "1点/次" : `${displayInterval}点/次`;
+                document.getElementById('xAxisCalculation').textContent = "整体显示模式：显示所有数据，自动降采样优化，时间轴随检测时长延伸";
+            }
+
+            // 更新PPG图表（无动画，保证流畅性）
+            combinedPpgChart.update('none');
+
+            // 更新数据统计
+            document.getElementById('collected-points').textContent = allRedData.length.toLocaleString();
+            document.getElementById('display-points').textContent = redResult.data.length.toLocaleString();
+
+            // 更新横坐标范围显示
+            updateXAxisRange();
+        }
+
+        // 生成模拟PPG信号采样数据
+        function generatePPGSample(t, phaseOffset, elapsedSeconds) {
+            const heartRateFrequency = 1.2;
+            const pulseWave = Math.sin(2 * Math.PI * heartRateFrequency * t + phaseOffset);
+
+            const breathFrequency = 0.2;
+            const breathWave = 0.3 * Math.sin(2 * Math.PI * breathFrequency * t);
+
+            const baselineDrift = 0.1 * Math.sin(2 * Math.PI * 0.05 * t) + 0.05 * elapsedSeconds * Math.sin(t * 0.1);
+
+            const noise = 0.05 * (Math.random() - 0.5);
+
+            const totalSignal = pulseWave + breathWave + baselineDrift + noise;
+            return Math.max(-5, Math.min(5, totalSignal));
+        }
+
+        // 开始检测
+        function startDetection(duration) {
+            if (!isDeviceConnected) {
+                showNotification("设备未连接，请先连接设备", 'warning');
+                return;
+            }
+
+            if (isTesting) {
+                showNotification("检测正在进行中，请等待当前检测完成", 'warning');
+                return;
+            }
+
+            // 设置检测时长
+            testDuration = duration;
+
+            // 获取表单数据
+            const patientName = document.getElementById('patient-name').value || "未命名患者";
+            const patientId = document.getElementById('patient-id').value || "未提供";
+            const patientAge = document.getElementById('patient-age').value;
+            const patientGenderSelect = document.getElementById('patient-gender');
+            const patientGender = patientGenderSelect.options[patientGenderSelect.selectedIndex].text;
+            const testDate = document.getElementById('test-date').value;
+            const testTime = document.getElementById('test-time').value;
+
+            if (!patientName.trim()) {
+                showNotification("请输入患者姓名", 'warning');
+                return;
+            }
+
+            // 重置数据存储
+            allRedData = [];
+            allGreenData = [];
+            allIrData = [];
+            allTimestamps = [];
+            totalSamples = 0;
+            elapsedSeconds = 0;
+            isTesting = true;
+
+            // 重置实时参数数据
+            heartRateData = [];
+            spo2Data = [];
+            vitalTimestamps = [];
+            vitalDataCount = 0;
+
+            // 重置图表暂停状态
+            heartRatePaused = false;
+            spo2Paused = false;
+            document.getElementById('heart-rate-pause-btn').textContent = '暂停';
+            document.getElementById('spo2-pause-btn').textContent = '暂停';
+
+            // 重置平均值计算变量
+            heartRateSum = 0;
+            heartRateCount = 0;
+            spo2Sum = 0;
+            spo2Count = 0;
+
+            // 新增：初始化实时数值显示为默认值
+            document.getElementById('ppg-real-time-hr').textContent = '--';
+            document.getElementById('ppg-real-time-spo2').textContent = '--';
+
+            // 更新仪表盘信息
+            document.getElementById('dashboardUserName').textContent = patientName;
+            document.getElementById('patientId').textContent = patientId || "未提供";
+            document.getElementById('patientAge').textContent = patientAge ? patientAge + "岁" : "未提供";
+            document.getElementById('patientGender').textContent = patientGender;
+            document.getElementById('lastRecordDate').textContent = testDate + (testTime ? " " + testTime : "");
+            document.getElementById('caseNumber').textContent = "CASE-" + new Date().toISOString().slice(0,10).replace(/-/g, '') + "-" +
+                Math.floor(Math.random() * 1000).toString().padStart(3, '0');
+
+            // 显示仪表盘
+            document.getElementById('dashboard').style.display = 'block';
+
+            // 滚动到仪表盘
+            document.getElementById('dashboard').scrollIntoView({ behavior: 'smooth' });
+
+            // 更新检测状态
+            const durationMinutes = Math.floor(testDuration / 60);
+            document.getElementById('detectionStatus').textContent = `检测进行中 (${durationMinutes}分钟检测)...`;
+            const modeText = displayMode === 'overall' ? '整体显示模式 - 显示所有数据，时间轴压缩' : '示波器滚动模式 - 显示最近10秒数据，时间轴固定';
+            document.getElementById('displayMode').textContent = modeText;
+            document.getElementById('preliminaryAnalysis').textContent = "正在采集PPG信号，请保持静止...";
+
+            // 开始计时
+            testStartTime = new Date();
+            document.getElementById('testProgress').textContent = "0%";
+            document.getElementById('progress-bar').style.width = "0%";
+            document.getElementById('progress-bar').setAttribute('aria-valuenow', 0);
+
+            const totalMinutes = Math.floor(testDuration / 60);
+            const totalSeconds = testDuration % 60;
+            document.getElementById('progress-time').textContent = `0:00 / ${totalMinutes}:${totalSeconds.toString().padStart(2, '0')}`;
+
+            // 清除之前的更新间隔
+            if (updateInterval) {
+                clearInterval(updateInterval);
+                updateInterval = null;
+            }
+
+            if (testDurationInterval) {
+                clearInterval(testDurationInterval);
+                testDurationInterval = null;
+            }
+
+            // 开始计时器
+            testDurationInterval = setInterval(updateTestProgress, 1000);
+
+            // 开始模拟数据更新
+            updateInterval = setInterval(function() {
+                const newRedData = [];
+                const newGreenData = [];
+                const newIrData = [];
+                const newTimestamps = [];
+
+                for (let i = 0; i < 50; i++) {
+                    const t = elapsedSeconds + (i / SAMPLING_RATE);
+                    const sampleIndex = totalSamples + i;
+
+                    const redValue = generatePPGSample(t, 0, elapsedSeconds);
+                    const greenValue = generatePPGSample(t, 0.3, elapsedSeconds);
+                    const irValue = generatePPGSample(t, 0.6, elapsedSeconds);
+
+                    newRedData.push(redValue);
+                    newGreenData.push(greenValue);
+                    newIrData.push(irValue);
+                    newTimestamps.push(t);
+                }
+
+                // 添加到总数据数组
+                allRedData = allRedData.concat(newRedData);
+                allGreenData = allGreenData.concat(newGreenData);
+                allIrData = allIrData.concat(newIrData);
+                allTimestamps = allTimestamps.concat(newTimestamps);
+
+                totalSamples += 50;
+                elapsedSeconds += 0.1;
+
+                // 生成并更新实时数据
+                const heartRate = Math.floor(60 + 20 * Math.sin(elapsedSeconds/30) + 5 * Math.random());
+                const spo2 = 96 + Math.floor(2 * Math.sin(elapsedSeconds/20));
+                const pwv = 6.5 + 0.5 * Math.sin(elapsedSeconds/40);
+                const signalQuality = elapsedSeconds > 20 ? "优" : (elapsedSeconds > 10 ? "良" : "中");
+
+                // 累加心率和血氧数据用于计算平均值
+                heartRateSum += heartRate;
+                heartRateCount++;
+                spo2Sum += spo2;
+                spo2Count++;
+
+                document.getElementById('heartRate').textContent = heartRate;
+                document.getElementById('spo2').textContent = spo2;
+                document.getElementById('pulseWaveVelocity').textContent = pwv.toFixed(1);
+                document.getElementById('signalQuality').textContent = signalQuality;
+
+                // 更新实时参数图表（独立于PPG模式，同时更新旁侧实时数值）
+                updateVitalCharts(heartRate, spo2);
+
+                // 更新PPG图表显示（跟随当前模式：整体/示波器 + 显隐状态）
+                updatePPGChartDisplay();
+
+                // 更新PPG信号质量指示器
+                const qualityDot = document.getElementById('quality-dot-ppg');
+                const qualityText = document.getElementById('quality-text-ppg');
+
+                if (signalQuality === "优") {
+                    qualityDot.className = "quality-indicator quality-excellent";
+                    qualityText.textContent = "信号质量: 优";
+                } else if (signalQuality === "良") {
+                    qualityDot.className = "quality-indicator quality-good";
+                    qualityText.textContent = "信号质量: 良";
+                } else {
+                    qualityDot.className = "quality-indicator quality-poor";
+                    qualityText.textContent = "信号质量: 中";
+                }
+
+                // 更新检测状态和分析
+                if (elapsedSeconds >= testDuration) {
+                    stopDetection();
+                    const totalPoints = allRedData.length;
+                    document.getElementById('detectionStatus').textContent = "检测完成";
+                    document.getElementById('preliminaryAnalysis').textContent =
+                        `患者${patientName}的${Math.floor(testDuration/60)}分钟PPG检测完成。共采集${totalPoints.toLocaleString()}个数据点，心率${heartRate}bpm在正常范围内，血氧饱和度${spo2}%正常，信号质量${signalQuality}。`;
+                    showNotification(`${Math.floor(testDuration/60)}分钟检测完成，报告已生成`, 'success');
+                } else if (elapsedSeconds >= 60) {
+                    document.getElementById('detectionStatus').textContent = "信号稳定，分析中...";
+                } else if (elapsedSeconds >= 10) {
+                    document.getElementById('detectionStatus').textContent = "信号稳定，分析中...";
+                }
+            }, 100);
+        }
+
+        // 停止检测
+        function stopDetection() {
+            isTesting = false;
+
+            if (updateInterval) {
+                clearInterval(updateInterval);
+                updateInterval = null;
+            }
+
+            if (testDurationInterval) {
+                clearInterval(testDurationInterval);
+                testDurationInterval = null;
+            }
+
+            // 计算并显示平均心率和血氧
+            if (heartRateCount > 0 && spo2Count > 0) {
+                const avgHeartRate = Math.round(heartRateSum / heartRateCount);
+                const avgSpo2 = Math.round(spo2Sum / spo2Count);
+
+                // 更新诊断结论部分
+                const diagnosisContent = document.querySelector('.diagnosis-content');
+                const avgStats = document.createElement('div');
+                avgStats.innerHTML = `
+                    <p><strong>平均心率:</strong> ${avgHeartRate} BPM</p>
+                    <p><strong>平均血氧饱和度:</strong> ${avgSpo2}%</p>
+                `;
+                diagnosisContent.insertBefore(avgStats, diagnosisContent.firstChild);
+
+                // 重置累加器
+                heartRateSum = 0;
+                heartRateCount = 0;
+                spo2Sum = 0;
+                spo2Count = 0;
+            }
+        }
+
+        // 更新横坐标范围显示
+        function updateXAxisRange() {
+            if (allTimestamps.length === 0) {
+                document.getElementById('x-axis-range').textContent = "0-0s";
+                return;
+            }
+
+            if (displayMode === 'oscilloscope') {
+                const endTime = allTimestamps[allTimestamps.length - 1];
+                const startTime = Math.max(0, endTime - FIXED_WINDOW_SIZE);
+                document.getElementById('x-axis-range').textContent = `${startTime.toFixed(1)}-${endTime.toFixed(1)}s`;
+            } else {
+                const startTime = allTimestamps[0];
+                const endTime = allTimestamps[allTimestamps.length - 1];
+                document.getElementById('x-axis-range').textContent = `${startTime.toFixed(1)}-${endTime.toFixed(1)}s`;
+            }
+        }
+
+        // 更新检测进度
+        function updateTestProgress() {
+            if (!testStartTime) return;
+
+            const now = new Date();
+            const elapsed = Math.floor((now - testStartTime) / 1000);
+            const progressPercent = Math.min(100, Math.floor((elapsed / testDuration) * 100));
+
+            const minutes = Math.floor(elapsed / 60);
+            const seconds = elapsed % 60;
+
+            // 更新进度相关DOM元素
+            document.getElementById('testProgress').textContent = `${progressPercent}%`;
+            document.getElementById('progress-bar').style.width = `${progressPercent}%`;
+            document.getElementById('progress-bar').setAttribute('aria-valuenow', progressPercent);
+
+            const totalMinutes = Math.floor(testDuration / 60);
+            const totalSeconds = testDuration % 60;
+            const elapsedTimeText = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            const totalTimeText = `${totalMinutes}:${totalSeconds.toString().padStart(2, '0')}`;
+
+            document.getElementById('progress-time').textContent = `${elapsedTimeText} / ${totalTimeText}`;
+
+            if (progressPercent >= 100) {
+                if (testDurationInterval) {
+                    clearInterval(testDurationInterval);
+                    testDurationInterval = null;
+                }
+            }
+        }
+    </script>
+</body>
+</html>

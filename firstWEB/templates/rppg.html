@@ -1,0 +1,1043 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>RPPG采集 - 睡眠大脑</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background-color: #f0f5ff;
+            color: #333;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* 左侧功能栏样式 */
+        .sidebar {
+            width: 200px;
+            background: linear-gradient(to bottom, #1890ff, #096dd9);
+            padding: 20px 0;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+        }
+
+        .logo {
+            text-align: center;
+            padding: 15px 0;
+            font-size: 22px;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 30px;
+            background-color: rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+        }
+
+        .menu-item {
+            padding: 15px 20px;
+            cursor: pointer;
+            transition: all 0.3s;
+            color: rgba(255, 255, 255, 0.9);
+            display: flex;
+            align-items: center;
+            text-decoration: none;
+        }
+
+        .menu-item i {
+            margin-right: 10px;
+            font-size: 18px;
+        }
+
+        .menu-item:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #fff;
+        }
+
+        .menu-item.active {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            border-right: 3px solid #fff;
+        }
+
+        /* 右侧内容区域样式 */
+        .content {
+            flex: 1;
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .container {
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        /* 顶部栏样式 */
+        .top-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .page-title {
+            font-size: 24px;
+            font-weight: bold;
+            color: #007bff;
+        }
+
+        .current-time {
+            font-size: 14px;
+            color: #6c757d;
+            background-color: #e9ecef;
+            padding: 6px 12px;
+            border-radius: 4px;
+        }
+
+        /* 标签页样式 */
+        .nav-tabs {
+            margin-bottom: 20px;
+            border-bottom: 1px solid #dee2e6;
+        }
+
+        .nav-tabs .nav-link {
+            color: #495057;
+            border: 1px solid transparent;
+            border-top-left-radius: .25rem;
+            border-top-right-radius: .25rem;
+        }
+
+        .nav-tabs .nav-link.active {
+            color: #007bff;
+            background-color: #fff;
+            border-color: #dee2e6 #dee2e6 #fff;
+        }
+
+        /* 操作区样式 */
+        .action-bar {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .action-btn {
+            padding: 6px 12px;
+            border-radius: 4px;
+            border: none;
+            color: #fff;
+            cursor: pointer;
+        }
+
+        .btn-start {
+            background-color: #28a745;
+        }
+
+        .btn-stop {
+            background-color: #dc3545;
+        }
+
+        .btn-capture {
+            background-color: #007bff;
+        }
+
+        .btn-save {
+            background-color: #17a2b8;
+        }
+
+        .search-input {
+            border: 1px solid #ced4da;
+            border-radius: 4px;
+            padding: 6px 12px;
+            margin-right: 8px;
+        }
+
+        .btn-search {
+            background-color: #6c757d;
+            color: #fff;
+            border: none;
+            border-radius: 4px;
+            padding: 6px 12px;
+        }
+
+        /* 主内容区域 */
+        .main-content {
+            display: flex;
+            gap: 20px;
+            margin-bottom: 20px;
+        }
+
+        .camera-container {
+            flex: 1;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .camera-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .video-container {
+            width: 100%;
+            background-color: #000;
+            border-radius: 8px;
+            overflow: hidden;
+            margin-bottom: 15px;
+            position: relative;
+        }
+
+        #videoElement {
+            width: 100%;
+            height: auto;
+            display: block;
+        }
+
+        .camera-controls {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        .capture-container {
+            flex: 1;
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+            display: flex;
+            flex-direction: column;
+        }
+
+        .capture-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .capture-preview {
+            flex: 1;
+            background-color: #f8f9fa;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 15px;
+            overflow: hidden;
+        }
+
+        .capture-preview img {
+            max-width: 100%;
+            max-height: 100%;
+        }
+
+        .capture-controls {
+            display: flex;
+            gap: 10px;
+        }
+
+        /* 数据展示区域 */
+        .data-container {
+            background-color: #fff;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+            padding: 20px;
+        }
+
+        .data-title {
+            font-size: 18px;
+            font-weight: bold;
+            margin-bottom: 15px;
+            color: #333;
+        }
+
+        .stats-cards {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 20px;
+        }
+
+        .stat-card {
+            flex: 1;
+            margin-right: 15px;
+            border-radius: 4px;
+            padding: 15px;
+            color: #fff;
+            text-align: center;
+        }
+
+        .stat-card:last-child {
+            margin-right: 0;
+        }
+
+        .card-blue {
+            background-color: #007bff;
+        }
+
+        .card-green {
+            background-color: #28a745;
+        }
+
+        .card-teal {
+            background-color: #17a2b8;
+        }
+
+        .card-orange {
+            background-color: #fd7e14;
+        }
+
+        .stat-value {
+            font-size: 28px;
+            font-weight: bold;
+            margin: 10px 0;
+        }
+
+        .stat-label {
+            font-size: 14px;
+        }
+
+        /* 图表样式 */
+        .charts-container {
+            display: flex;
+            flex-direction: column;
+            gap: 25px;
+        }
+
+        .chart-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+            overflow: hidden;
+            border: 1px solid #e9ecef;
+        }
+
+        .chart-header {
+            background: linear-gradient(90deg, #007bff, #0056b3);
+            padding: 15px 20px;
+            font-weight: bold;
+            font-size: 16px;
+            color: white;
+        }
+
+        .chart-body {
+            padding: 20px;
+            height: 300px;
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 992px) {
+            .main-content {
+                flex-direction: column;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .stats-cards {
+                flex-direction: column;
+            }
+            .stat-card {
+                margin-right: 0;
+                margin-bottom: 15px;
+            }
+            .action-bar {
+                flex-direction: column;
+                align-items: flex-start;
+                gap: 10px;
+            }
+            .camera-controls, .capture-controls {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 左侧功能栏 -->
+    <div class="sidebar">
+        <div class="logo">生理信号采集系统</div>
+        <a href="souye" class="menu-item">
+            <i>📊</i> 首页
+        </a>
+        <a href="ppg" class="menu-item">
+                <i>💓</i> PPG信号采集
+        </a>
+        <a href="yh" class="menu-item">
+            <i>👥</i> 用户管理
+        </a>
+        <a href="model" class="menu-item">
+                <i>🔮</i> 睡眠质量预测
+        </a>
+        <a href="rppg" class="menu-item active">
+            <i>📷</i> RPPG采集
+        </a>
+    </div>
+
+    <!-- 右侧内容区域 -->
+    <div class="content">
+        <div class="container">
+            <div class="top-bar">
+                <h2 class="page-title">RPPG采集</h2>
+                <div class="current-time" id="current-time">2025年9月30日星期二 14:26:01</div>
+            </div>
+
+            <ul class="nav nav-tabs" id="myTab" role="tablist">
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link active" id="capture-tab" data-bs-toggle="tab" data-bs-target="#capture" type="button" role="tab">采集中心</button>
+                </li>
+                <li class="nav-item" role="presentation">
+                    <button class="nav-link" id="data-tab" data-bs-toggle="tab" data-bs-target="#data" type="button" role="tab">数据分析</button>
+                </li>
+            </ul>
+
+            <div class="tab-content" id="myTabContent">
+                <!-- 采集中心标签页 -->
+                <div class="tab-pane fade show active" id="capture" role="tabpanel">
+                    <div class="action-bar">
+                        <div>
+                            <button class="action-btn btn-start" id="startBtn">启动摄像头</button>
+                            <button class="action-btn btn-stop" id="stopBtn" disabled>停止摄像头</button>
+                        </div>
+                        <div>
+                            <select class="form-select" id="cameraSelect" style="width: auto; display: inline-block;">
+                                <option value="">选择摄像头</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <div class="main-content">
+                        <div class="camera-container">
+                            <div class="camera-title">摄像头预览</div>
+                            <div class="video-container">
+                                <video id="videoElement" autoplay playsinline></video>
+                                <div id="faceDetectionOverlay" style="position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none;"></div>
+                            </div>
+                            <div class="camera-controls">
+                                <button class="action-btn btn-capture" id="captureBtn" disabled>拍摄照片</button>
+                                <button class="action-btn btn-save" id="saveBtn" disabled>保存到本地</button>
+                                <div class="form-check form-switch" style="margin-left: auto;">
+                                    <input class="form-check-input" type="checkbox" id="faceDetectionSwitch">
+                                    <label class="form-check-label" for="faceDetectionSwitch">人脸检测</label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="capture-container">
+                            <div class="capture-title">照片预览</div>
+                            <div class="capture-preview">
+                                <canvas id="canvasElement"></canvas>
+                                <img id="capturedImage" style="display: none;" alt="已拍摄的照片">
+                            </div>
+                            <div class="capture-controls">
+                                <button class="action-btn" id="clearBtn" style="background-color: #6c757d;" disabled>清除照片</button>
+                                <button class="action-btn" id="analyzeBtn" style="background-color: #6610f2;" disabled>分析RPPG</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="data-container">
+                        <div class="data-title">采集信息</div>
+                        <div class="stats-cards">
+                            <div class="stat-card card-blue">
+                                <div class="stat-label">采集时长</div>
+                                <div class="stat-value" id="captureDuration">00:00</div>
+                            </div>
+                            <div class="stat-card card-green">
+                                <div class="stat-label">心率</div>
+                                <div class="stat-value" id="heartRate">--</div>
+                            </div>
+                            <div class="stat-card card-teal">
+                                <div class="stat-label">呼吸率</div>
+                                <div class="stat-value" id="respirationRate">--</div>
+                            </div>
+                            <div class="stat-card card-orange">
+                                <div class="stat-label">血氧饱和度</div>
+                                <div class="stat-value" id="spo2">--%</div>
+                            </div>
+                        </div>
+
+                        <div class="charts-container">
+                            <div class="chart-card">
+                                <div class="chart-header">RPPG信号</div>
+                                <div class="chart-body">
+                                    <canvas id="rppg-chart"></canvas>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 数据分析标签页 -->
+                <div class="tab-pane fade" id="data" role="tabpanel">
+                    <div class="action-bar">
+                        <div>
+                            <button class="action-btn btn-add" data-bs-toggle="modal" data-bs-target="#uploadModal">上传数据</button>
+                            <button class="action-btn btn-refresh" id="refreshDataBtn">刷新数据</button>
+                        </div>
+                        <div>
+                            <input type="text" class="search-input" placeholder="搜索记录" id="dataSearchInput">
+                            <button class="btn-search" id="dataSearchBtn">搜索</button>
+                        </div>
+                    </div>
+
+                    <div class="table-responsive">
+                        <table class="table table-hover">
+                            <thead>
+                                <tr>
+                                    <th>ID</th>
+                                    <th>采集时间</th>
+                                    <th>用户ID</th>
+                                    <th>心率</th>
+                                    <th>呼吸率</th>
+                                    <th>血氧饱和度</th>
+                                    <th>信号质量</th>
+                                    <th>操作</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rppgDataTable">
+                                <!-- 数据将通过JavaScript动态填充 -->
+                            </tbody>
+                        </table>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 上传数据模态框 -->
+    <div class="modal fade" id="uploadModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">上传RPPG数据</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="uploadForm">
+                        <div class="mb-3">
+                            <label class="form-label">选择文件</label>
+                            <input type="file" class="form-control" id="rppgFile" accept=".csv,.txt,.json" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">用户ID</label>
+                            <input type="text" class="form-control" id="uploadUserId" placeholder="输入用户ID">
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">采集时间</label>
+                            <input type="datetime-local" class="form-control" id="uploadTime">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="uploadSubmit">上传</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // 全局变量
+        let mediaStream = null;
+        let captureInterval = null;
+        let captureStartTime = null;
+        let captureTimer = null;
+        let rppgChart = null;
+        let rppgData = [];
+        let faceDetectionEnabled = false;
+        let faceDetectionInterval = null;
+        let faceDetector = null;
+
+        // 在页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCurrentTime();
+            setInterval(updateCurrentTime, 1000);
+            setupEventListeners();
+            initializeCharts();
+            loadRppgData();
+            initializeCameraSelection();
+        });
+
+        // 更新当前时间
+        function updateCurrentTime() {
+            const now = new Date();
+            const options = {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                weekday: 'long',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            };
+            document.getElementById('current-time').textContent = now.toLocaleDateString('zh-CN', options);
+        }
+
+        // 初始化摄像头选择
+        function initializeCameraSelection() {
+            if (!navigator.mediaDevices || !navigator.mediaDevices.enumerateDevices) {
+                console.log("浏览器不支持获取媒体设备");
+                return;
+            }
+
+            navigator.mediaDevices.enumerateDevices()
+                .then(devices => {
+                    const cameraSelect = document.getElementById('cameraSelect');
+                    cameraSelect.innerHTML = '<option value="">选择摄像头</option>';
+
+                    devices.forEach(device => {
+                        if (device.kind === 'videoinput') {
+                            const option = document.createElement('option');
+                            option.value = device.deviceId;
+                            option.text = device.label || `摄像头 ${cameraSelect.length}`;
+                            cameraSelect.appendChild(option);
+                        }
+                    });
+                })
+                .catch(err => {
+                    console.error("获取设备列表失败: ", err);
+                });
+        }
+
+        // 启动摄像头
+        function startCamera() {
+            const cameraSelect = document.getElementById('cameraSelect');
+            const constraints = {
+                video: {
+                    width: { ideal: 640 },
+                    height: { ideal: 480 },
+                    facingMode: 'user'
+                }
+            };
+
+            // 如果选择了特定摄像头
+            if (cameraSelect.value) {
+                constraints.video.deviceId = { exact: cameraSelect.value };
+            }
+
+            navigator.mediaDevices.getUserMedia(constraints)
+                .then(stream => {
+                    mediaStream = stream;
+                    const videoElement = document.getElementById('videoElement');
+                    videoElement.srcObject = stream;
+
+                    // 启用相关按钮
+                    document.getElementById('stopBtn').disabled = false;
+                    document.getElementById('captureBtn').disabled = false;
+                    document.getElementById('startBtn').disabled = true;
+
+                    // 开始采集计时
+                    startCaptureTimer();
+
+                    // 如果启用了人脸检测，开始检测
+                    if (faceDetectionEnabled) {
+                        startFaceDetection();
+                    }
+                })
+                .catch(err => {
+                    console.error("获取摄像头失败: ", err);
+                    alert("无法访问摄像头: " + err.message);
+                });
+        }
+
+        // 停止摄像头
+        function stopCamera() {
+            if (mediaStream) {
+                mediaStream.getTracks().forEach(track => {
+                    track.stop();
+                });
+                mediaStream = null;
+
+                const videoElement = document.getElementById('videoElement');
+                videoElement.srcObject = null;
+
+                // 禁用相关按钮
+                document.getElementById('stopBtn').disabled = true;
+                document.getElementById('captureBtn').disabled = true;
+                document.getElementById('startBtn').disabled = false;
+
+                // 停止采集计时
+                stopCaptureTimer();
+
+                // 停止人脸检测
+                stopFaceDetection();
+            }
+        }
+
+        // 开始采集计时
+        function startCaptureTimer() {
+            captureStartTime = new Date();
+            captureTimer = setInterval(() => {
+                const now = new Date();
+                const diff = Math.floor((now - captureStartTime) / 1000);
+                const minutes = Math.floor(diff / 60);
+                const seconds = diff % 60;
+                document.getElementById('captureDuration').textContent =
+                    `${minutes.toString().padStart(2, '0')}:${seconds.toString().padStart(2, '0')}`;
+            }, 1000);
+        }
+
+        // 停止采集计时
+        function stopCaptureTimer() {
+            if (captureTimer) {
+                clearInterval(captureTimer);
+                captureTimer = null;
+            }
+            document.getElementById('captureDuration').textContent = "00:00";
+        }
+
+        // 拍摄照片
+        function capturePhoto() {
+            const video = document.getElementById('videoElement');
+            const canvas = document.getElementById('canvasElement');
+            const context = canvas.getContext('2d');
+
+            // 设置canvas尺寸与视频相同
+            canvas.width = video.videoWidth;
+            canvas.height = video.videoHeight;
+
+            // 绘制当前视频帧到canvas
+            context.drawImage(video, 0, 0, canvas.width, canvas.height);
+
+            // 显示canvas，隐藏默认图片
+            canvas.style.display = 'block';
+            document.getElementById('capturedImage').style.display = 'none';
+
+            // 启用保存和分析按钮
+            document.getElementById('saveBtn').disabled = false;
+            document.getElementById('clearBtn').disabled = false;
+            document.getElementById('analyzeBtn').disabled = false;
+
+            // 开始模拟RPPG数据采集
+            startRppgDataCollection();
+        }
+
+        // 开始模拟RPPG数据采集
+        function startRppgDataCollection() {
+            if (captureInterval) {
+                clearInterval(captureInterval);
+            }
+
+            rppgData = [];
+            let time = 0;
+
+            captureInterval = setInterval(() => {
+                // 模拟RPPG信号数据
+                const heartRate = 60 + Math.sin(time * 0.1) * 5 + Math.random() * 2;
+                const respirationRate = 12 + Math.sin(time * 0.05) * 2 + Math.random();
+                const spo2 = 97 + Math.sin(time * 0.02) + Math.random();
+
+                rppgData.push({
+                    time: time,
+                    heartRate: heartRate,
+                    respirationRate: respirationRate,
+                    spo2: spo2
+                });
+
+                // 更新实时数据显示
+                document.getElementById('heartRate').textContent = Math.round(heartRate);
+                document.getElementById('respirationRate').textContent = Math.round(respirationRate);
+                document.getElementById('spo2').textContent = Math.round(spo2) + '%';
+
+                // 更新图表
+                updateRppgChart();
+
+                time += 0.1;
+
+                // 模拟采集10秒后自动停止
+                if (time >= 10) {
+                    clearInterval(captureInterval);
+                    alert("RPPG数据采集完成！");
+                }
+            }, 100);
+        }
+
+        // 更新RPPG图表
+        function updateRppgChart() {
+            if (!rppgChart) return;
+
+            const labels = rppgData.map(data => data.time.toFixed(1));
+            const heartRateData = rppgData.map(data => data.heartRate);
+
+            rppgChart.data.labels = labels;
+            rppgChart.data.datasets[0].data = heartRateData;
+            rppgChart.update();
+        }
+
+        // 保存照片到本地
+        function savePhoto() {
+            const canvas = document.getElementById('canvasElement');
+            const link = document.createElement('a');
+
+            // 将canvas转换为数据URL
+            link.href = canvas.toDataURL('image/png');
+            link.download = `rppg_capture_${new Date().toISOString().replace(/[:.]/g, '-')}.png`;
+            link.click();
+
+            alert("照片已保存到本地！");
+        }
+
+        // 清除照片
+        function clearPhoto() {
+            const canvas = document.getElementById('canvasElement');
+            const context = canvas.getContext('2d');
+            context.clearRect(0, 0, canvas.width, canvas.height);
+
+            // 隐藏canvas
+            canvas.style.display = 'none';
+
+            // 禁用相关按钮
+            document.getElementById('saveBtn').disabled = true;
+            document.getElementById('clearBtn').disabled = true;
+            document.getElementById('analyzeBtn').disabled = true;
+
+            // 停止RPPG数据采集
+            if (captureInterval) {
+                clearInterval(captureInterval);
+                captureInterval = null;
+            }
+
+            // 重置数据
+            rppgData = [];
+            document.getElementById('heartRate').textContent = '--';
+            document.getElementById('respirationRate').textContent = '--';
+            document.getElementById('spo2').textContent = '--%';
+
+            // 重置图表
+            if (rppgChart) {
+                rppgChart.data.labels = [];
+                rppgChart.data.datasets[0].data = [];
+                rppgChart.update();
+            }
+        }
+
+        // 分析RPPG数据
+        function analyzeRppg() {
+            if (rppgData.length === 0) {
+                alert("没有可分析的数据，请先拍摄照片并采集RPPG信号");
+                return;
+            }
+
+            // 模拟分析过程
+            alert("RPPG数据分析完成！\n心率: " +
+                  Math.round(document.getElementById('heartRate').textContent) + " bpm\n" +
+                  "呼吸率: " + Math.round(document.getElementById('respirationRate').textContent) + " rpm\n" +
+                  "血氧饱和度: " + document.getElementById('spo2').textContent);
+        }
+
+        // 初始化图表
+        function initializeCharts() {
+            const rppgCtx = document.getElementById('rppg-chart').getContext('2d');
+            rppgChart = new Chart(rppgCtx, {
+                type: 'line',
+                data: {
+                    labels: [],
+                    datasets: [{
+                        label: 'RPPG信号',
+                        data: [],
+                        borderColor: 'rgba(54, 162, 235, 1)',
+                        backgroundColor: 'rgba(54, 162, 235, 0.1)',
+                        borderWidth: 1,
+                        pointRadius: 0,
+                        tension: 0.4
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            title: {
+                                display: true,
+                                text: '信号强度'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: '时间 (秒)'
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 开始人脸检测
+        function startFaceDetection() {
+            // 检查浏览器是否支持Face Detection API
+            if (!window.FaceDetector) {
+                console.log("浏览器不支持Face Detection API");
+                return;
+            }
+
+            faceDetector = new FaceDetector({ fastMode: true, maxDetectedFaces: 1 });
+
+            faceDetectionInterval = setInterval(async () => {
+                try {
+                    const faces = await faceDetector.detect(document.getElementById('videoElement'));
+                    drawFaceDetection(faces);
+                } catch (e) {
+                    console.error("人脸检测失败: ", e);
+                }
+            }, 100);
+        }
+
+        // 绘制人脸检测框
+        function drawFaceDetection(faces) {
+            const overlay = document.getElementById('faceDetectionOverlay');
+            const video = document.getElementById('videoElement');
+
+            // 清除之前的检测框
+            overlay.innerHTML = '';
+
+            // 绘制新的检测框
+            faces.forEach(face => {
+                const box = face.boundingBox;
+                const div = document.createElement('div');
+                div.style.position = 'absolute';
+                div.style.border = '2px solid #00ff00';
+                div.style.borderRadius = '4px';
+
+                // 计算相对于视频元素的位置
+                const videoRect = video.getBoundingClientRect();
+                const scaleX = videoRect.width / video.videoWidth;
+                const scaleY = videoRect.height / video.videoHeight;
+
+                div.style.left = (box.x * scaleX) + 'px';
+                div.style.top = (box.y * scaleY) + 'px';
+                div.style.width = (box.width * scaleX) + 'px';
+                div.style.height = (box.height * scaleY) + 'px';
+
+                overlay.appendChild(div);
+            });
+        }
+
+        // 停止人脸检测
+        function stopFaceDetection() {
+            if (faceDetectionInterval) {
+                clearInterval(faceDetectionInterval);
+                faceDetectionInterval = null;
+            }
+
+            const overlay = document.getElementById('faceDetectionOverlay');
+            overlay.innerHTML = '';
+        }
+
+        // 加载RPPG数据
+        function loadRppgData() {
+            // 模拟数据
+            const mockData = [
+                { id: 1, time: '2025-09-30 14:20', userId: '张三', heartRate: 72, respirationRate: 16, spo2: 98, quality: '优秀' },
+                { id: 2, time: '2025-09-30 13:45', userId: '李四', heartRate: 68, respirationRate: 14, spo2: 97, quality: '良好' },
+                { id: 3, time: '2025-09-30 12:30', userId: '王五', heartRate: 75, respirationRate: 18, spo2: 96, quality: '一般' },
+                { id: 4, time: '2025-09-30 11:15', userId: '赵六', heartRate: 65, respirationRate: 15, spo2: 99, quality: '优秀' }
+            ];
+
+            const tableBody = document.getElementById('rppgDataTable');
+            tableBody.innerHTML = '';
+
+            mockData.forEach(record => {
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${record.id}</td>
+                    <td>${record.time}</td>
+                    <td>${record.userId}</td>
+                    <td>${record.heartRate} bpm</td>
+                    <td>${record.respirationRate} rpm</td>
+                    <td>${record.spo2}%</td>
+                    <td>${record.quality}</td>
+                    <td>
+                        <button class="btn btn-sm btn-info view-btn" data-id="${record.id}">查看</button>
+                        <button class="btn btn-sm btn-danger delete-btn" data-id="${record.id}">删除</button>
+                    </td>
+                `;
+                tableBody.appendChild(row);
+            });
+        }
+
+        // 设置事件监听器
+        function setupEventListeners() {
+            // 启动摄像头按钮
+            document.getElementById('startBtn').addEventListener('click', startCamera);
+
+            // 停止摄像头按钮
+            document.getElementById('stopBtn').addEventListener('click', stopCamera);
+
+            // 拍摄照片按钮
+            document.getElementById('captureBtn').addEventListener('click', capturePhoto);
+
+            // 保存照片按钮
+            document.getElementById('saveBtn').addEventListener('click', savePhoto);
+
+            // 清除照片按钮
+            document.getElementById('clearBtn').addEventListener('click', clearPhoto);
+
+            // 分析RPPG按钮
+            document.getElementById('analyzeBtn').addEventListener('click', analyzeRppg);
+
+            // 人脸检测开关
+            document.getElementById('faceDetectionSwitch').addEventListener('change', function() {
+                faceDetectionEnabled = this.checked;
+
+                if (faceDetectionEnabled && mediaStream) {
+                    startFaceDetection();
+                } else {
+                    stopFaceDetection();
+                }
+            });
+
+            // 刷新数据按钮
+            document.getElementById('refreshDataBtn').addEventListener('click', loadRppgData);
+
+            // 搜索按钮
+            document.getElementById('dataSearchBtn').addEventListener('click', searchRppgData);
+
+            // 上传提交按钮
+            document.getElementById('uploadSubmit').addEventListener('click', uploadRppgData);
+        }
+
+        // 搜索RPPG数据
+        function searchRppgData() {
+            const keyword = document.getElementById('dataSearchInput').value.trim().toLowerCase();
+            alert(`搜索关键词: ${keyword}\n（实际应用中这里会执行搜索逻辑）`);
+        }
+
+        // 上传RPPG数据
+        function uploadRppgData() {
+            const fileInput = document.getElementById('rppgFile');
+            const userId = document.getElementById('uploadUserId').value;
+            const uploadTime = document.getElementById('uploadTime').value;
+
+            if (!fileInput.files.length) {
+                alert("请选择要上传的文件");
+                return;
+            }
+
+            // 模拟上传过程
+            alert(`文件 "${fileInput.files[0].name}" 上传成功！\n用户ID: ${userId || '未指定'}\n采集时间: ${uploadTime || '未指定'}`);
+
+            // 关闭模态框
+            const modal = bootstrap.Modal.getInstance(document.getElementById('uploadModal'));
+            modal.hide();
+
+            // 重置表单
+            document.getElementById('uploadForm').reset();
+        }
+    </script>
+</body>
+</html>

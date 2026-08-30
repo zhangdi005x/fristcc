@@ -1,0 +1,234 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>睡眠阶段分类模型架构 - 紧凑版</title>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body {
+            font-family: 'Segoe UI', Arial, sans-serif;
+            background: white;
+            padding: 20px;
+            display: flex;
+            justify-content: center;
+        }
+        .container {
+            width: 900px;
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+        .header {
+            text-align: center;
+            font-size: 18px;
+            font-weight: bold;
+            color: #2d3748;
+            margin-bottom: 5px;
+            padding: 8px;
+            background: #f7fafc;
+            border: 1px solid #e2e8f0;
+        }
+        .flow-row {
+            display: flex;
+            align-items: stretch;
+            gap: 6px;
+        }
+        .block {
+            border: 1px solid #cbd5e0;
+            padding: 8px 10px;
+            font-size: 11px;
+            line-height: 1.4;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+        .block-title {
+            font-weight: bold;
+            font-size: 12px;
+            margin-bottom: 3px;
+            color: #2d3748;
+        }
+        .block-detail {
+            color: #4a5568;
+            font-size: 10px;
+        }
+        .dim-tag {
+            font-family: 'Courier New', monospace;
+            background: #edf2f7;
+            padding: 1px 4px;
+            border-radius: 3px;
+            font-size: 9px;
+            margin-top: 2px;
+            display: inline-block;
+        }
+        .arrow-h {
+            display: flex;
+            align-items: center;
+            color: #a0aec0;
+            font-size: 16px;
+            padding: 0 2px;
+        }
+        .arrow-v {
+            text-align: center;
+            color: #a0aec0;
+            font-size: 14px;
+            line-height: 1;
+        }
+        .input-block { background: #ebf8ff; border-color: #4299e1; }
+        .backbone-block { background: #f0fff4; border-color: #48bb78; flex: 2; }
+        .attention-block { background: #fffaf0; border-color: #ed8936; }
+        .head-block { background: #faf5ff; border-color: #9f7aea; flex: 1.5; }
+        .output-block { background: #fff5f5; border-color: #fc8181; }
+
+        .mini-grid {
+            display: grid;
+            grid-template-columns: repeat(5, 1fr);
+            gap: 4px;
+            margin-top: 4px;
+            text-align: center;
+            font-size: 9px;
+        }
+        .mini-cell {
+            background: rgba(255,255,255,0.6);
+            padding: 2px;
+            border-radius: 2px;
+        }
+        .stack-list {
+            display: flex;
+            flex-direction: column;
+            gap: 2px;
+        }
+        .stack-item {
+            display: flex;
+            justify-content: space-between;
+            background: rgba(255,255,255,0.6);
+            padding: 2px 4px;
+            border-radius: 2px;
+            font-size: 9px;
+        }
+        .label { color: #718096; }
+        .value { font-family: monospace; color: #2d3748; }
+
+        .cbam-split {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 4px;
+            margin-top: 4px;
+            font-size: 9px;
+        }
+        .cbam-box {
+            background: rgba(255,255,255,0.6);
+            padding: 3px;
+            border-radius: 2px;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">睡眠阶段分类模型架构 (ImprovedResNet + CBAM)</div>
+
+        <!-- Input Row -->
+        <div class="flow-row">
+            <div class="block input-block" style="width: 120px;">
+                <div class="block-title">Input</div>
+                <div class="block-detail">PPG Spectrogram</div>
+                <span class="dim-tag">[3, 224, 224]</span>
+            </div>
+            <div class="arrow-h">→</div>
+            <div class="block" style="width: 100px; background: #f7fafc;">
+                <div class="block-title">Transform</div>
+                <div class="block-detail">Resize→Crop→Norm</div>
+                <span class="dim-tag">Augmentation</span>
+            </div>
+            <div class="arrow-h">→</div>
+            <div class="block backbone-block" style="flex: 1;">
+                <div class="block-title">ResNet Backbone</div>
+                <div class="block-detail">Conv1 → Layer1-4 (Pretrained)</div>
+                <div class="mini-grid">
+                    <div class="mini-cell">Conv1<br><span style="color:#666">64×112</span></div>
+                    <div class="mini-cell">Layer1<br><span style="color:#666">64×56</span></div>
+                    <div class="mini-cell">Layer2<br><span style="color:#666">128×28</span></div>
+                    <div class="mini-cell">Layer3<br><span style="color:#666">256×14</span></div>
+                    <div class="mini-cell">Layer4<br><span style="color:#666">512×7</span></div>
+                </div>
+            </div>
+            <div class="arrow-h">→</div>
+            <div class="block attention-block" style="width: 140px;">
+                <div class="block-title">CBAM Attention</div>
+                <div class="cbam-split">
+                    <div class="cbam-box">
+                        <div style="font-weight:bold;color:#c05621;">Channel</div>
+                        <div>Avg/Max→MLP</div>
+                    </div>
+                    <div class="cbam-box">
+                        <div style="font-weight:bold;color:#c05621;">Spatial</div>
+                        <div>Avg/Max→Conv7</div>
+                    </div>
+                </div>
+                <span class="dim-tag">[B, 512, 7, 7]</span>
+            </div>
+        </div>
+
+        <div class="arrow-v">↓</div>
+
+        <!-- Middle Row -->
+        <div class="flow-row">
+            <div class="block" style="width: 120px; background: #f7fafc;">
+                <div class="block-title">Global Pooling</div>
+                <div class="block-detail">AdaptiveAvgPool</div>
+                <span class="dim-tag">[B, 512, 1, 1]</span>
+            </div>
+            <div class="arrow-h">→</div>
+            <div class="block" style="flex: 1; background: #f7fafc;">
+                <div class="block-title">Flatten</div>
+                <div class="block-detail">View</div>
+                <span class="dim-tag">[B, 512]</span>
+            </div>
+            <div class="arrow-h">→</div>
+            <div class="block head-block" style="flex: 2;">
+                <div class="block-title">Deep Classifier Head</div>
+                <div class="stack-list">
+                    <div class="stack-item">
+                        <span class="label">Dropout(0.5)</span>
+                        <span class="value">512 → 512</span>
+                    </div>
+                    <div class="stack-item">
+                        <span class="label">Linear+BN+ReLU</span>
+                        <span class="value">512 → 256</span>
+                    </div>
+                    <div class="stack-item">
+                        <span class="label">Dropout(0.25)</span>
+                        <span class="value">256</span>
+                    </div>
+                    <div class="stack-item">
+                        <span class="label">Linear+BN+ReLU</span>
+                        <span class="value">256 → 256</span>
+                    </div>
+                    <div class="stack-item">
+                        <span class="label">Dropout(0.15)</span>
+                        <span class="value">256</span>
+                    </div>
+                </div>
+            </div>
+            <div class="arrow-h">→</div>
+            <div class="block output-block" style="width: 120px;">
+                <div class="block-title">Output</div>
+                <div class="block-detail">Linear + Softmax</div>
+                <span class="dim-tag">[B, num_classes]</span>
+            </div>
+        </div>
+
+        <!-- Bottom Info -->
+        <div style="display: flex; gap: 8px; margin-top: 5px; font-size: 10px; color: #718096;">
+            <div style="flex: 1; padding: 5px; background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 3px;">
+                <strong>配置:</strong> ResNet18/34/50 | Pretrained: ImageNet | Hidden: 256 | Attention: CBAM(r=16)
+            </div>
+            <div style="flex: 1; padding: 5px; background: #f7fafc; border: 1px solid #e2e8f0; border-radius: 3px;">
+                <strong>技巧:</strong> Label Smoothing(0.1) | Focal Loss(γ=2) | Mixup(α=0.2) | Skip BN(single batch)
+            </div>
+        </div>
+    </div>
+</body>
+</html>

@@ -1,0 +1,24 @@
+./objects/svmfunctionsf16.o: \
+  D:/keil5_2025/keil_5.25/ARM/PACK/ARM/CMSIS/5.8.0/CMSIS/DSP/Source/SVMFunctions/SVMFunctionsF16.c \
+  D:/keil5_2025/keil_5.25/ARM/PACK/ARM/CMSIS/5.8.0/CMSIS/DSP/Source/SVMFunctions/arm_svm_linear_init_f16.c \
+  D:/keil5_2025/keil_5.25/ARM/PACK/ARM/CMSIS/5.8.0/CMSIS/DSP/Include\dsp/svm_functions_f16.h \
+  D:/keil5_2025/keil_5.25/ARM/PACK/ARM/CMSIS/5.8.0/CMSIS/DSP/Include\arm_math_types_f16.h \
+  D:/keil5_2025/keil_5.25/ARM/PACK/ARM/CMSIS/5.8.0/CMSIS/DSP/Include/arm_math_types.h \
+  firmware/cmsis/inc\cmsis_compiler.h \
+  D:\keil5_2025\keil_5.25\ARM\ARMCLANG\Bin\..\include\stdint.h \
+  firmware/cmsis/inc/cmsis_armclang_ltm.h \
+  D:\keil5_2025\keil_5.25\ARM\ARMCLANG\Bin\..\include\string.h \
+  D:\keil5_2025\keil_5.25\ARM\ARMCLANG\Bin\..\include\math.h \
+  D:\keil5_2025\keil_5.25\ARM\ARMCLANG\Bin\..\include\float.h \
+  D:\keil5_2025\keil_5.25\ARM\ARMCLANG\Bin\..\include\limits.h \
+  D:/keil5_2025/keil_5.25/ARM/PACK/ARM/CMSIS/5.8.0/CMSIS/DSP/Include\arm_math_memory.h \
+  D:/keil5_2025/keil_5.25/ARM/PACK/ARM/CMSIS/5.8.0/CMSIS/DSP/Include\dsp/none.h \
+  D:/keil5_2025/keil_5.25/ARM/PACK/ARM/CMSIS/5.8.0/CMSIS/DSP/Include\dsp/utils.h \
+  D:/keil5_2025/keil_5.25/ARM/PACK/ARM/CMSIS/5.8.0/CMSIS/DSP/Include\dsp/svm_defines.h \
+  D:/keil5_2025/keil_5.25/ARM/PACK/ARM/CMSIS/5.8.0/CMSIS/DSP/Source/SVMFunctions/arm_svm_linear_predict_f16.c \
+  D:/keil5_2025/keil_5.25/ARM/PACK/ARM/CMSIS/5.8.0/CMSIS/DSP/Source/SVMFunctions/arm_svm_polynomial_init_f16.c \
+  D:/keil5_2025/keil_5.25/ARM/PACK/ARM/CMSIS/5.8.0/CMSIS/DSP/Source/SVMFunctions/arm_svm_polynomial_predict_f16.c \
+  D:/keil5_2025/keil_5.25/ARM/PACK/ARM/CMSIS/5.8.0/CMSIS/DSP/Source/SVMFunctions/arm_svm_rbf_init_f16.c \
+  D:/keil5_2025/keil_5.25/ARM/PACK/ARM/CMSIS/5.8.0/CMSIS/DSP/Source/SVMFunctions/arm_svm_rbf_predict_f16.c \
+  D:/keil5_2025/keil_5.25/ARM/PACK/ARM/CMSIS/5.8.0/CMSIS/DSP/Source/SVMFunctions/arm_svm_sigmoid_init_f16.c \
+  D:/keil5_2025/keil_5.25/ARM/PACK/ARM/CMSIS/5.8.0/CMSIS/DSP/Source/SVMFunctions/arm_svm_sigmoid_predict_f16.c

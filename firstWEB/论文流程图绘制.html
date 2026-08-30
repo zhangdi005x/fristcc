@@ -1,0 +1,664 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <!-- cursor-red-light-test -->
+    <title>紧凑型ADC数据处理与FFT分析流程图</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', 'Microsoft YaHei', sans-serif;
+        }
+
+        body {
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            color: #333;
+            min-height: 100vh;
+            padding: 15px;
+            line-height: 1.5;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        header {
+            text-align: center;
+            margin-bottom: 25px;
+            padding-bottom: 15px;
+            border-bottom: 1px solid rgba(0, 0, 0, 0.08);
+        }
+
+        h1 {
+            color: #2c3e50;
+            font-size: 2rem;
+            margin-bottom: 8px;
+            font-weight: 700;
+        }
+
+        .subtitle {
+            color: #5d7790;
+            font-size: 1rem;
+            font-weight: 400;
+        }
+
+        .legend {
+            display: flex;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin: 15px 0;
+        }
+
+        .legend-item {
+            display: flex;
+            align-items: center;
+            font-size: 0.85rem;
+            color: #4a5f7a;
+        }
+
+        .legend-color {
+            width: 14px;
+            height: 14px;
+            border-radius: 3px;
+            margin-right: 6px;
+        }
+
+        .flowchart-container {
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            margin: 20px 0;
+        }
+
+        .flowchart {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            width: 100%;
+        }
+
+        .step-group {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 15px;
+            margin-bottom: 20px;
+            width: 100%;
+        }
+
+        .step {
+            background-color: white;
+            border-radius: 10px;
+            padding: 15px;
+            min-width: 160px;
+            box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08);
+            transition: all 0.3s ease;
+            position: relative;
+            z-index: 1;
+            border: 2px solid transparent;
+        }
+
+        .step:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(0, 0, 0, 0.12);
+            z-index: 10;
+        }
+
+        .step-title {
+            font-weight: 600;
+            font-size: 1rem;
+            margin-bottom: 6px;
+            color: #2c3e50;
+        }
+
+        .step-desc {
+            font-size: 0.85rem;
+            color: #5d7790;
+            line-height: 1.4;
+        }
+
+        .step-icon {
+            width: 35px;
+            height: 35px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin-bottom: 10px;
+            color: white;
+            font-size: 1rem;
+        }
+
+        /* 步骤类型颜色 */
+        .data-input {
+            border-color: #3498db;
+        }
+
+        .data-input .step-icon {
+            background: linear-gradient(135deg, #3498db, #2980b9);
+        }
+
+        .preprocessing {
+            border-color: #9b59b6;
+        }
+
+        .preprocessing .step-icon {
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+        }
+
+        .fft-core {
+            border-color: #2ecc71;
+        }
+
+        .fft-core .step-icon {
+            background: linear-gradient(135deg, #2ecc71, #27ae60);
+        }
+
+        .fft-result {
+            border-color: #e74c3c;
+        }
+
+        .fft-result .step-icon {
+            background: linear-gradient(135deg, #e74c3c, #c0392b);
+        }
+
+        /* 连接线 - 更紧凑 */
+        .connector {
+            position: relative;
+            height: 20px;
+            width: 3px;
+            background-color: #a0b1c5;
+            margin: 0 auto;
+        }
+
+        .connector::after {
+            content: '';
+            position: absolute;
+            bottom: 0;
+            left: -7px;
+            width: 15px;
+            height: 15px;
+            border: 3px solid #a0b1c5;
+            border-left: none;
+            border-top: none;
+            transform: rotate(45deg);
+        }
+
+        /* FFT核心区域 - 更紧凑 */
+        .fft-container {
+            position: relative;
+            padding: 20px 15px;
+            background-color: rgba(46, 204, 113, 0.05);
+            border-radius: 12px;
+            border: 2px dashed #2ecc71;
+            margin: 15px 0;
+            width: 100%;
+        }
+
+        .fft-label {
+            position: absolute;
+            top: -10px;
+            left: 15px;
+            background-color: #2ecc71;
+            color: white;
+            padding: 4px 12px;
+            border-radius: 15px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 768px) {
+            .step-group {
+                flex-direction: column;
+                align-items: center;
+                gap: 12px;
+                margin-bottom: 15px;
+            }
+
+            .step {
+                width: 100%;
+                max-width: 280px;
+                padding: 12px;
+            }
+
+            h1 {
+                font-size: 1.7rem;
+            }
+
+            .container {
+                padding: 10px;
+            }
+        }
+
+        @media (max-width: 480px) {
+            body {
+                padding: 10px;
+            }
+
+            .step {
+                min-width: 140px;
+            }
+
+            h1 {
+                font-size: 1.5rem;
+            }
+        }
+
+        .controls {
+            display: flex;
+            justify-content: center;
+            gap: 12px;
+            margin-top: 20px;
+            flex-wrap: wrap;
+        }
+
+        .control-btn {
+            padding: 8px 16px;
+            border: none;
+            border-radius: 50px;
+            background: linear-gradient(135deg, #3498db, #2980b9);
+            color: white;
+            font-weight: 600;
+            font-size: 0.9rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            box-shadow: 0 3px 8px rgba(52, 152, 219, 0.3);
+        }
+
+        .control-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 12px rgba(52, 152, 219, 0.4);
+        }
+
+        .control-btn.reset {
+            background: linear-gradient(135deg, #95a5a6, #7f8c8d);
+        }
+
+        footer {
+            text-align: center;
+            margin-top: 25px;
+            color: #7f8c8d;
+            font-size: 0.85rem;
+            padding-top: 15px;
+            border-top: 1px solid rgba(0, 0, 0, 0.08);
+        }
+
+        .highlight {
+            animation: highlight 1.5s ease;
+        }
+
+        @keyframes highlight {
+            0% { box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08); }
+            50% { box-shadow: 0 4px 15px rgba(241, 196, 15, 0.6); }
+            100% { box-shadow: 0 4px 10px rgba(0, 0, 0, 0.08); }
+        }
+
+        .compact-mode {
+            padding: 10px;
+        }
+
+        .compact-mode .step-group {
+            margin-bottom: 15px;
+        }
+
+        .compact-mode .step {
+            padding: 12px;
+            min-width: 150px;
+        }
+
+        .compact-mode .connector {
+            height: 15px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <header>
+            <h1>ADC数据处理与FFT分析流程图</h1>
+            <p class="subtitle">从原始采样数据到频谱分析的完整处理流程</p>
+
+            <div class="legend">
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #3498db;"></div>
+                    <span>数据输入</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #9b59b6;"></div>
+                    <span>数据预处理</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #2ecc71;"></div>
+                    <span>FFT核心处理</span>
+                </div>
+                <div class="legend-item">
+                    <div class="legend-color" style="background: #e74c3c;"></div>
+                    <span>FFT结果输出</span>
+                </div>
+            </div>
+        </header>
+
+        <div class="flowchart-container">
+            <div class="flowchart">
+                <!-- 数据输入 -->
+                <div class="step-group">
+                    <div class="step data-input" id="step1">
+                        <div class="step-icon">
+                            <i class="fas fa-signal"></i>
+                        </div>
+                        <div class="step-title">ADC原始采样数据</div>
+                        <div class="step-desc">模数转换器采集的原始数据</div>
+                    </div>
+                </div>
+
+                <div class="connector"></div>
+
+                <!-- 数据预处理 -->
+                <div class="step-group">
+                    <div class="step preprocessing" id="step2">
+                        <div class="step-icon">
+                            <i class="fas fa-exchange-alt"></i>
+                        </div>
+                        <div class="step-title">补码转无符号</div>
+                        <div class="step-desc">将补码数据转换为无符号格式</div>
+                    </div>
+
+                    <div class="step preprocessing" id="step3">
+                        <div class="step-icon">
+                            <i class="fas fa-wave-square"></i>
+                        </div>
+                        <div class="step-title">去除直流分量</div>
+                        <div class="step-desc">消除信号中的直流偏移</div>
+                    </div>
+
+                    <div class="step preprocessing" id="step4">
+                        <div class="step-icon">
+                            <i class="fas fa-window-maximize"></i>
+                        </div>
+                        <div class="step-title">加窗（汉宁窗）</div>
+                        <div class="step-desc">应用汉宁窗减少频谱泄漏</div>
+                    </div>
+
+                    <div class="step preprocessing" id="step5">
+                        <div class="step-icon">
+                            <i class="fas fa-expand-alt"></i>
+                        </div>
+                        <div class="step-title">位宽扩展</div>
+                        <div class="step-desc">扩展数据位宽以保持精度</div>
+                    </div>
+                </div>
+
+                <div class="connector"></div>
+
+                <!-- FFT核心处理 -->
+                <div class="fft-container">
+                    <div class="fft-label">FFT IP核处理</div>
+
+                    <div class="step-group">
+                        <div class="step fft-core" id="step6">
+                            <div class="step-icon">
+                                <i class="fas fa-check-circle"></i>
+                            </div>
+                            <div class="step-title">数据预处理完成</div>
+                            <div class="step-desc">准备就绪的数据送入FFT</div>
+                        </div>
+                    </div>
+
+                    <div class="connector"></div>
+
+                    <div class="step-group">
+                        <div class="step fft-core" id="step7">
+                            <div class="step-icon">
+                                <i class="fas fa-project-diagram"></i>
+                            </div>
+                            <div class="step-title">实部/虚部分离</div>
+                            <div class="step-desc">将数据分为实部和虚部</div>
+                        </div>
+
+                        <div class="step fft-core" id="step8">
+                            <div class="step-icon">
+                                <i class="fas fa-sitemap"></i>
+                            </div>
+                            <div class="step-title">蝶形运算</div>
+                            <div class="step-desc">FFT核心计算过程</div>
+                        </div>
+                    </div>
+
+                    <div class="connector"></div>
+
+                    <div class="step-group">
+                        <div class="step fft-core" id="step9">
+                            <div class="step-icon">
+                                <i class="fas fa-calculator"></i>
+                            </div>
+                            <div class="step-title">复数FFT结果</div>
+                            <div class="step-desc">计算得到的复数频谱数据</div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="connector"></div>
+
+                <!-- 结果输出 -->
+                <div class="step-group">
+                    <div class="step fft-result" id="step10">
+                        <div class="step-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <div class="step-title">实部I、虚部Q</div>
+                        <div class="step-desc">分离的实部与虚部分量</div>
+                    </div>
+
+                    <div class="step fft-result" id="step11">
+                        <div class="step-icon">
+                            <i class="fas fa-flag-checkered"></i>
+                        </div>
+                        <div class="step-title">输出C0</div>
+                        <div class="step-desc">最终处理完成的数据</div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="controls">
+            <button class="control-btn" id="animateBtn">
+                <i class="fas fa-play"></i> 动画演示
+            </button>
+            <button class="control-btn" id="compactBtn">
+                <i class="fas fa-compress-alt"></i> 超级紧凑模式
+            </button>
+            <button class="control-btn reset" id="resetBtn">
+                <i class="fas fa-redo"></i> 重置
+            </button>
+        </div>
+
+        <footer>
+            <p>ADC数据处理与FFT分析流程图 | 紧凑型设计便于截图</p>
+            <p>流程展示了从ADC采样数据到FFT频谱分析的完整处理过程</p>
+        </footer>
+    </div>
+
+    <script>
+        // 获取所有步骤元素
+        const steps = document.querySelectorAll('.step');
+        const animateBtn = document.getElementById('animateBtn');
+        const compactBtn = document.getElementById('compactBtn');
+        const resetBtn = document.getElementById('resetBtn');
+        const flowchart = document.querySelector('.flowchart');
+
+        // 移除所有高亮
+        function resetHighlight() {
+            steps.forEach(step => {
+                step.classList.remove('highlight');
+                step.style.opacity = '1';
+            });
+        }
+
+        // 切换紧凑模式
+        function toggleCompactMode() {
+            flowchart.classList.toggle('compact-mode');
+            if (flowchart.classList.contains('compact-mode')) {
+                compactBtn.innerHTML = '<i class="fas fa-expand-alt"></i> 正常模式';
+                compactBtn.style.background = 'linear-gradient(135deg, #f39c12, #e67e22)';
+            } else {
+                compactBtn.innerHTML = '<i class="fas fa-compress-alt"></i> 超级紧凑模式';
+                compactBtn.style.background = 'linear-gradient(135deg, #3498db, #2980b9)';
+            }
+        }
+
+        // 逐步高亮动画
+        function animateFlow() {
+            resetHighlight();
+
+            // 禁用按钮
+            animateBtn.disabled = true;
+            resetBtn.disabled = true;
+            animateBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> 演示中';
+
+            // 按顺序高亮每个步骤
+            steps.forEach((step, index) => {
+                setTimeout(() => {
+                    // 高亮当前步骤
+                    step.classList.add('highlight');
+
+                    // 如果是最后一个步骤，重新启用按钮
+                    if (index === steps.length - 1) {
+                        setTimeout(() => {
+                            animateBtn.disabled = false;
+                            resetBtn.disabled = false;
+                            animateBtn.innerHTML = '<i class="fas fa-play"></i> 动画演示';
+                        }, 800);
+                    }
+                }, index * 600);
+            });
+        }
+
+        // 为每个步骤添加点击事件
+        steps.forEach((step, index) => {
+            step.addEventListener('click', () => {
+                resetHighlight();
+                step.classList.add('highlight');
+
+                // 显示步骤信息
+                const title = step.querySelector('.step-title').textContent;
+                const desc = step.querySelector('.step-desc').textContent;
+
+                // 创建提示信息
+                const existingAlert = document.querySelector('.step-alert');
+                if (existingAlert) {
+                    existingAlert.remove();
+                }
+
+                const alertDiv = document.createElement('div');
+                alertDiv.className = 'step-alert';
+                alertDiv.style.cssText = `
+                    position: fixed;
+                    top: 15px;
+                    right: 15px;
+                    background: white;
+                    padding: 15px;
+                    border-radius: 10px;
+                    box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+                    z-index: 1000;
+                    max-width: 250px;
+                    border-left: 4px solid #3498db;
+                    animation: fadeIn 0.3s ease;
+                    font-size: 0.9rem;
+                `;
+
+                alertDiv.innerHTML = `
+                    <h3 style="color: #2c3e50; margin-bottom: 6px; font-size: 1rem;">${title}</h3>
+                    <p style="color: #5d7790; margin-bottom: 8px; font-size: 0.85rem;">${desc}</p>
+                    <p style="color: #7f8c8d; font-size: 0.8rem;">步骤 ${index + 1} / ${steps.length}</p>
+                    <button onclick="this.parentElement.remove()" style="
+                        position: absolute;
+                        top: 8px;
+                        right: 8px;
+                        background: none;
+                        border: none;
+                        color: #95a5a6;
+                        cursor: pointer;
+                        font-size: 1rem;
+                    ">×</button>
+                `;
+
+                document.body.appendChild(alertDiv);
+
+                // 4秒后自动移除提示
+                setTimeout(() => {
+                    if (alertDiv.parentElement) {
+                        alertDiv.remove();
+                    }
+                }, 4000);
+            });
+        });
+
+        // 添加CSS动画
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes fadeIn {
+                from { opacity: 0; transform: translateX(30px); }
+                to { opacity: 1; transform: translateX(0); }
+            }
+        `;
+        document.head.appendChild(style);
+
+        // 按钮事件监听
+        animateBtn.addEventListener('click', animateFlow);
+        compactBtn.addEventListener('click', toggleCompactMode);
+        resetBtn.addEventListener('click', resetHighlight);
+
+        // 初始提示
+        setTimeout(() => {
+            const welcomeAlert = document.createElement('div');
+            welcomeAlert.className = 'step-alert';
+            welcomeAlert.style.cssText = `
+                position: fixed;
+                top: 15px;
+                right: 15px;
+                background: white;
+                padding: 15px;
+                border-radius: 10px;
+                box-shadow: 0 8px 20px rgba(0,0,0,0.12);
+                z-index: 1000;
+                max-width: 250px;
+                border-left: 4px solid #2ecc71;
+                animation: fadeIn 0.3s ease;
+                font-size: 0.9rem;
+            `;
+
+            welcomeAlert.innerHTML = `
+                <h3 style="color: #2c3e50; margin-bottom: 6px; font-size: 1rem;">紧凑型流程图</h3>
+                <p style="color: #5d7790; margin-bottom: 8px; font-size: 0.85rem;">点击步骤查看详情，使用"超级紧凑模式"进一步缩小间距以便截图</p>
+                <button onclick="this.parentElement.remove()" style="
+                    position: absolute;
+                    top: 8px;
+                    right: 8px;
+                    background: none;
+                    border: none;
+                    color: #95a5a6;
+                    cursor: pointer;
+                    font-size: 1rem;
+                ">×</button>
+            `;
+
+            document.body.appendChild(welcomeAlert);
+
+            // 5秒后自动移除
+            setTimeout(() => {
+                if (welcomeAlert.parentElement) {
+                    welcomeAlert.remove();
+                }
+            }, 5000);
+        }, 1000);
+    </script>
+</body>
+</html>

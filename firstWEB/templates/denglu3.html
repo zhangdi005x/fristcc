@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>温泉生理信号采集系统 - 找回密码</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
+                        url('denglu.png') no-repeat center center fixed;
+            background-size: cover;
+            padding: 20px;
+        }
+        .forgot-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px 30px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+        }
+        .logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: #9b59b6;
+        }
+        h1 {
+            color: #fff;
+            font-size: 28px;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+        .subtitle {
+            color: #d1e0ff;
+            font-size: 14px;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        label {
+            display: block;
+            color: #fff;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            color: #333;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        input:focus {
+            background: rgba(255, 255, 255, 1);
+            box-shadow: 0 0 10px rgba(155, 89, 182, 0.7);
+        }
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 5px;
+        }
+        .btn-submit {
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+        }
+        .btn-back {
+            background: linear-gradient(135deg, #666, #444);
+        }
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(255, 255, 255, 0.2);
+        }
+        .btn-submit:hover {
+            background: linear-gradient(135deg, #8e44ad, #9b59b6);
+        }
+        .btn-back:hover {
+            background: linear-gradient(135deg, #444, #666);
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .button-group .btn {
+            flex: 1;
+        }
+        .link-group {
+            margin-top: 20px;
+            text-align: center;
+        }
+        .link-group a {
+            color: #a3d9ff;
+            text-decoration: none;
+            font-size: 14px;
+            margin: 0 10px;
+        }
+        .link-group a:hover {
+            text-decoration: underline;
+        }
+        .footer {
+            margin-top: 30px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+        .hot-spring-icon {
+            font-size: 20px;
+            margin-right: 5px;
+            vertical-align: middle;
+        }
+        .instructions {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 13px;
+            text-align: left;
+        }
+        .instructions h3 {
+            color: #fff;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+        .instructions p {
+            color: #d1e0ff;
+            margin-bottom: 5px;
+        }
+        .instructions ol {
+            color: #d1e0ff;
+            padding-left: 20px;
+            margin-top: 8px;
+        }
+        .instructions li {
+            margin-bottom: 8px;
+        }
+        .status-message {
+            margin-top: 20px;
+            padding: 15px;
+            border-radius: 10px;
+            background: rgba(46, 204, 113, 0.2);
+            color: #2ecc71;
+            display: none;
+        }
+        .status-message.error {
+            background: rgba(231, 76, 60, 0.2);
+            color: #e74c3c;
+        }
+        .timer {
+            font-size: 16px;
+            font-weight: bold;
+            color: #9b59b6;
+            margin-top: 10px;
+        }
+        .verification-code {
+            display: none;
+            margin-top: 20px;
+        }
+        .verification-code input {
+            text-align: center;
+            letter-spacing: 10px;
+            font-size: 20px;
+            font-weight: bold;
+        }
+        @media (max-width: 480px) {
+            .forgot-container {
+                padding: 30px 20px;
+            }
+            h1 {
+                font-size: 24px;
+            }
+            .button-group {
+                flex-direction: column;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="forgot-container">
+        <div class="logo">♨</div>
+        <h1>找回密码</h1>
+        <p class="subtitle">通过注册邮箱找回您的温泉生理信号采集系统账户密码</p>
+
+        <div id="emailForm">
+            <div class="form-group">
+                <label for="email">注册邮箱地址</label>
+                <input type="email" id="email" placeholder="输入您注册时使用的邮箱地址" required>
+            </div>
+            <button type="button" class="btn btn-submit" id="sendEmailBtn">发送重置密码邮件</button>
+        </div>
+
+        <div class="verification-code" id="codeForm">
+            <div class="form-group">
+                <label for="verificationCode">验证码</label>
+                <input type="text" id="verificationCode" placeholder="输入6位验证码" maxlength="6" required>
+            </div>
+            <div class="timer" id="timer">验证码有效期：<span id="countdown">300</span>秒</div>
+            <button type="button" class="btn btn-submit" id="verifyCodeBtn">验证并重置密码</button>
+        </div>
+
+        <div class="status-message" id="statusMessage"></div>
+
+        <div class="button-group">
+            <button type="button" class="btn btn-back" id="backBtn">返回登录</button>
+        </div>
+
+        <div class="link-group">
+            <a href="login.html">返回登录</a>
+            <a href="register.html">注册新账户</a>
+        </div>
+
+        <div class="instructions">
+            <h3>密码找回流程：</h3>
+            <p>请按照以下步骤重置您的密码：</p>
+            <ol>
+                <li>在下方输入您注册时使用的邮箱地址</li>
+                <li>系统将向该邮箱发送一封包含验证码的邮件</li>
+                <li>检查您的邮箱，找到验证码（请同时检查垃圾邮件）</li>
+                <li>返回此页面输入验证码</li>
+                <li>设置新的密码</li>
+            </ol>
+            <p>注意：验证码有效期为5分钟，请及时使用。</p>
+        </div>
+
+        <div class="footer">
+            <p><span class="hot-spring-icon">🌊</span> 如果您无法收到邮件，请检查垃圾邮件文件夹，或确认您输入的邮箱地址是否正确。</p>
+            <p>如需帮助，请联系客服邮箱：support@hotspring-monitor.com</p>
+        </div>
+    </div>
+
+    <script>
+        let countdownInterval = null;
+        let countdown = 300;
+
+        document.getElementById('sendEmailBtn').addEventListener('click', function() {
+            const email = document.getElementById('email').value;
+
+            if (!email.trim()) {
+                showStatus('请输入邮箱地址', 'error');
+                return;
+            }
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                showStatus('请输入有效的邮箱地址', 'error');
+                return;
+            }
+
+            showStatus('正在发送重置密码邮件，请稍候...');
+
+            setTimeout(() => {
+                document.getElementById('emailForm').style.display = 'none';
+                document.getElementById('codeForm').style.display = 'block';
+                showStatus('重置密码邮件已发送到您的邮箱，请查收邮件中的6位验证码。');
+
+                countdown = 300;
+                startCountdown();
+
+                console.log('密码重置邮件已发送至:', email);
+
+                alert('演示：验证码为 123456\n在实际系统中，验证码会发送到您的邮箱。');
+            }, 1500);
+        });
+
+        document.getElementById('verifyCodeBtn').addEventListener('click', function() {
+            const code = document.getElementById('verificationCode').value;
+
+            if (!code.trim() || code.length !== 6) {
+                showStatus('请输入6位验证码', 'error');
+                return;
+            }
+
+            if (code === '123456') {
+                clearInterval(countdownInterval);
+                showStatus('验证码正确！正在跳转到密码重置页面...', 'success');
+
+                setTimeout(() => {
+                    const newPassword = prompt('请输入新密码（至少8个字符）：');
+                    if (newPassword && newPassword.length >= 8) {
+                        alert('密码重置成功！\n\n您的新密码已设置，请使用新密码登录系统。');
+                        window.location.href = 'login.html';
+                    } else {
+                        alert('密码长度至少为8个字符，请重新设置。');
+                    }
+                }, 1000);
+            } else {
+                showStatus('验证码错误，请重新输入', 'error');
+            }
+        });
+
+        document.getElementById('backBtn').addEventListener('click', function() {
+            window.location.href = 'login.html';
+        });
+
+        function showStatus(message, type = 'info') {
+            const statusMessage = document.getElementById('statusMessage');
+            statusMessage.textContent = message;
+            statusMessage.style.display = 'block';
+
+            if (type === 'error') {
+                statusMessage.classList.remove('success');
+                statusMessage.classList.add('error');
+            } else {
+                statusMessage.classList.remove('error');
+                statusMessage.classList.add('success');
+            }
+
+            setTimeout(() => {
+                if (type !== 'error') {
+                    statusMessage.style.display = 'none';
+                }
+            }, 5000);
+        }
+
+        function startCountdown() {
+            const countdownElement = document.getElementById('countdown');
+            countdownElement.textContent = countdown;
+
+            clearInterval(countdownInterval);
+
+            countdownInterval = setInterval(() => {
+                countdown--;
+                countdownElement.textContent = countdown;
+
+                if (countdown <= 0) {
+                    clearInterval(countdownInterval);
+                    showStatus('验证码已过期，请重新获取', 'error');
+                    document.getElementById('emailForm').style.display = 'block';
+                    document.getElementById('codeForm').style.display = 'none';
+                }
+            }, 1000);
+        }
+
+        window.onload = function() {
+            console.log('温泉主题密码找回界面已加载。');
+        };
+    </script>
+</body>
+</html>

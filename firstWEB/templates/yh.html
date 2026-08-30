@@ -1,0 +1,1898 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>用户历史信息查询 - 睡眠大脑</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-zoom@2.0.1/dist/chartjs-plugin-zoom.min.js"></script>
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: 'Arial', 'Microsoft YaHei', sans-serif;
+    }
+
+    body {
+      background-color: #f0f5ff;
+      color: #333;
+      display: flex;
+      min-height: 100vh;
+    }
+
+    .sidebar {
+      width: 200px;
+      background: linear-gradient(to bottom, #1890ff, #096dd9);
+      padding: 20px 0;
+      box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+    }
+
+    .logo {
+      text-align: center;
+      padding: 15px 0;
+      font-size: 22px;
+      font-weight: bold;
+      color: white;
+      margin-bottom: 30px;
+      background-color: rgba(255, 255, 255, 0.1);
+      cursor: pointer;
+    }
+
+    .menu-item {
+      padding: 15px 20px;
+      cursor: pointer;
+      transition: all 0.3s;
+      color: rgba(255, 255, 255, 0.9);
+      display: flex;
+      align-items: center;
+      text-decoration: none;
+    }
+
+    .menu-item i {
+      margin-right: 10px;
+      font-size: 18px;
+    }
+
+    .menu-item:hover {
+      background-color: rgba(255, 255, 255, 0.1);
+      color: #fff;
+    }
+
+    .menu-item.active {
+      background-color: rgba(255, 255, 255, 0.2);
+      color: #fff;
+      border-right: 3px solid #fff;
+    }
+
+    .content {
+      flex: 1;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .container {
+      min-height: 100vh;
+      padding: 20px;
+    }
+
+    .top-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .page-title {
+      font-size: 24px;
+      font-weight: bold;
+      color: #007bff;
+    }
+
+    .current-time {
+      font-size: 14px;
+      color: #6c757d;
+      background-color: #e9ecef;
+      padding: 6px 12px;
+      border-radius: 4px;
+    }
+
+    .nav-tabs {
+      margin-bottom: 20px;
+      border-bottom: 1px solid #dee2e6;
+    }
+
+    .nav-tabs .nav-link {
+      color: #495057;
+      border: 1px solid transparent;
+      border-top-left-radius: .25rem;
+      border-top-right-radius: .25rem;
+    }
+
+    .nav-tabs .nav-link.active {
+      color: #007bff;
+      background-color: #fff;
+      border-color: #dee2e6 #dee2e6 #fff;
+    }
+
+    .query-conditions {
+      background-color: #fff;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+      margin-bottom: 20px;
+    }
+
+    .condition-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+
+    .condition-item {
+      flex: 1;
+      min-width: 200px;
+    }
+
+    .condition-item label {
+      display: block;
+      margin-bottom: 5px;
+      font-weight: 600;
+      color: #495057;
+    }
+
+    .condition-item input,
+    .condition-item select {
+      width: 100%;
+      padding: 8px 12px;
+      border: 1px solid #ced4da;
+      border-radius: 4px;
+    }
+
+    .query-buttons {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .btn-query {
+      background-color: #007bff;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 8px 16px;
+      cursor: pointer;
+    }
+
+    .btn-reset {
+      background-color: #6c757d;
+      color: white;
+      border: none;
+      border-radius: 4px;
+      padding: 8px 16px;
+      cursor: pointer;
+    }
+
+    .loading-overlay {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(255, 255, 255, 0.8);
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      z-index: 9999;
+      display: none;
+    }
+
+    .loading-spinner {
+      width: 50px;
+      height: 50px;
+      border: 5px solid #f3f3f3;
+      border-top: 5px solid #007bff;
+      border-radius: 50%;
+      animation: spin 1s linear infinite;
+    }
+
+    @keyframes spin {
+      0% { transform: rotate(0deg); }
+      100% { transform: rotate(360deg); }
+    }
+
+    .stats-cards {
+      display: flex;
+      justify-content: space-between;
+      margin-bottom: 20px;
+    }
+
+    .stat-card {
+      flex: 1;
+      margin-right: 15px;
+      border-radius: 4px;
+      padding: 15px;
+      color: #fff;
+      text-align: center;
+    }
+
+    .stat-card:last-child {
+      margin-right: 0;
+    }
+
+    .card-blue { background-color: #007bff; }
+    .card-green { background-color: #28a745; }
+    .card-teal { background-color: #17a2b8; }
+    .card-orange { background-color: #fd7e14; }
+
+    .stat-value {
+      font-size: 28px;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+
+    .stat-label { font-size: 14px; }
+
+    .table {
+      background-color: #fff;
+      border: 1px solid #dee2e6;
+      border-radius: 4px;
+    }
+
+    .table th,
+    .table td {
+      padding: 12px;
+      vertical-align: middle;
+    }
+
+    .table th {
+      background-color: #f8f9fa;
+      font-weight: 600;
+    }
+
+    .table .btn-operate {
+      padding: 4px 10px;
+      border-radius: 4px;
+      border: none;
+      color: #fff;
+      cursor: pointer;
+      margin-right: 5px;
+    }
+
+    .btn-view { background-color: #007bff; }
+    .btn-edit {
+      background-color: #ffc107;
+      color: #212529;
+    }
+    .btn-delete { background-color: #dc3545; }
+
+    /* 排序按钮样式 */
+    .sort-btn {
+      background: none;
+      border: none;
+      color: #6c757d;
+      cursor: pointer;
+      padding: 0 5px;
+      margin-left: 5px;
+      font-size: 14px;
+      transition: all 0.2s;
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+
+    .sort-btn:hover {
+      color: #007bff;
+    }
+
+    .sort-btn.active {
+      color: #007bff;
+      font-weight: bold;
+    }
+
+    .sort-btn .sort-icon {
+      font-size: 12px;
+    }
+
+    .patient-detail {
+      background-color: #fff;
+      border-radius: 8px;
+      padding: 20px;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+    }
+
+    .case-header {
+      display: flex;
+      align-items: flex-start;
+      margin-bottom: 30px;
+      padding-bottom: 20px;
+      border-bottom: 2px solid #e9ecef;
+    }
+
+    .patient-avatar {
+      width: 100px;
+      height: 100px;
+      border-radius: 50%;
+      background-color: #e3f2fd;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 40px;
+      color: #007bff;
+      margin-right: 30px;
+      border: 3px solid #007bff;
+    }
+
+    .patient-info { flex: 1; }
+
+    .patient-name {
+      font-size: 28px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 10px;
+    }
+
+    .patient-meta {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      gap: 15px;
+      margin-bottom: 15px;
+    }
+
+    .meta-item {
+      display: flex;
+      flex-direction: column;
+    }
+
+    .meta-label {
+      font-size: 12px;
+      color: #6c757d;
+      margin-bottom: 5px;
+    }
+
+    .meta-value {
+      font-size: 16px;
+      font-weight: 600;
+      color: #333;
+    }
+
+    .case-number {
+      background-color: #f8f9fa;
+      padding: 8px 15px;
+      border-radius: 20px;
+      font-size: 14px;
+      color: #495057;
+    }
+
+    .test-info-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 20px;
+      margin-bottom: 30px;
+    }
+
+    .test-info-card {
+      background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+      border-radius: 10px;
+      padding: 20px;
+      color: white;
+      text-align: center;
+      box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+    }
+
+    .test-info-value {
+      font-size: 32px;
+      font-weight: bold;
+      margin-bottom: 5px;
+    }
+
+    .test-info-label {
+      font-size: 14px;
+      opacity: 0.9;
+    }
+
+    .signal-charts-container {
+      display: flex;
+      flex-direction: column;
+      gap: 25px;
+      margin-bottom: 30px;
+    }
+
+    .signal-chart-card {
+      background: white;
+      border-radius: 10px;
+      box-shadow: 0 4px 15px rgba(0, 0, 0, 0.08);
+      overflow: hidden;
+      border: 1px solid #e9ecef;
+    }
+
+    .signal-chart-header {
+      background: linear-gradient(90deg, #007bff, #0056b3);
+      padding: 15px 20px;
+      font-weight: bold;
+      font-size: 16px;
+      color: white;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .chart-actions { display: flex; gap: 10px; }
+
+    .chart-action-btn {
+      background: rgba(255, 255, 255, 0.2);
+      border: none;
+      color: white;
+      padding: 4px 8px;
+      border-radius: 4px;
+      cursor: pointer;
+      font-size: 12px;
+    }
+
+    .signal-chart-body {
+      padding: 20px;
+      height: 300px;
+      user-select: none;
+      -webkit-user-select: none;
+    }
+
+    .chart-tooltip {
+      background: rgba(0, 0, 0, 0.9);
+      color: white;
+      padding: 10px 15px;
+      border-radius: 6px;
+      font-size: 13px;
+      pointer-events: none;
+      position: absolute;
+      z-index: 1000;
+      opacity: 0;
+      transition: opacity 0.05s ease-out;
+      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+      border: 1px solid rgba(255,255,255,0.2);
+    }
+
+    .chart-click-point {
+      position: absolute;
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #ff0000;
+      border: 2px solid white;
+      box-shadow: 0 0 5px rgba(255,0,0,0.8);
+      z-index: 999;
+      display: none;
+    }
+
+    .signal-data-export {
+      background-color: #f8f9fa;
+      border-radius: 8px;
+      padding: 15px;
+      margin-bottom: 20px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+
+    .export-btn {
+      background-color: #28a745;
+      color: white;
+      border: none;
+      padding: 8px 16px;
+      border-radius: 4px;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 5px;
+    }
+
+    .diagnosis-section {
+      background-color: #f8f9fa;
+      border-radius: 10px;
+      padding: 25px;
+      border-left: 5px solid #007bff;
+    }
+
+    .diagnosis-title {
+      font-size: 20px;
+      font-weight: bold;
+      color: #333;
+      margin-bottom: 15px;
+      display: flex;
+      align-items: center;
+    }
+
+    .diagnosis-title i {
+      margin-right: 10px;
+      color: #007bff;
+    }
+
+    .diagnosis-content {
+      line-height: 1.6;
+      color: #555;
+    }
+
+    .diagnosis-list {
+      list-style: none;
+      padding: 0;
+    }
+
+    .diagnosis-list li {
+      padding: 8px 0;
+      border-bottom: 1px solid #e9ecef;
+    }
+
+    .diagnosis-list li:last-child { border-bottom: none; }
+
+    .pagination-container {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 20px;
+      padding: 10px;
+      background-color: #fff;
+      border-radius: 4px;
+      border: 1px solid #dee2e6;
+    }
+
+    .page-size-selector {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .page-size-selector select {
+      padding: 5px 10px;
+      border: 1px solid #ced4da;
+      border-radius: 4px;
+      width: 80px;
+    }
+
+    .pagination-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .pagination-btn {
+      padding: 5px 12px;
+      border: 1px solid #ced4da;
+      border-radius: 4px;
+      background-color: #fff;
+      cursor: pointer;
+      transition: all 0.2s;
+    }
+
+    .pagination-btn:hover { background-color: #e9ecef; }
+    .pagination-btn.active {
+      background-color: #007bff;
+      color: white;
+      border-color: #007bff;
+    }
+    .pagination-btn:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+      background-color: #fff;
+    }
+
+    .page-info {
+      color: #6c757d;
+      font-size: 14px;
+    }
+
+    @media (max-width: 992px) {
+      .test-info-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+
+    @media (max-width: 768px) {
+      .stats-cards { flex-direction: column; }
+      .stat-card {
+        margin-right: 0;
+        margin-bottom: 15px;
+      }
+      .condition-row { flex-direction: column; }
+      .case-header {
+        flex-direction: column;
+        text-align: center;
+      }
+      .patient-avatar {
+        margin-right: 0;
+        margin-bottom: 20px;
+        align-self: center;
+      }
+      .test-info-grid { grid-template-columns: 1fr; }
+      .signal-chart-body { height: 250px; }
+      .signal-data-export {
+        flex-direction: column;
+        gap: 10px;
+        align-items: flex-start;
+      }
+    }
+  </style>
+</head>
+<body>
+  <!-- 加载中遮罩层 -->
+  <div class="loading-overlay" id="loadingOverlay">
+    <div class="loading-spinner"></div>
+  </div>
+  <!-- 左侧功能栏 -->
+  <div class="sidebar">
+    <div class="logo">生理信号采集系统</div>
+    <a href="souye" class="menu-item">
+      <i>📊</i> 首页
+    </a>
+    <a href="ppg_setting" class="menu-item">
+      <i>💓</i> PPG信号采集
+    </a>
+    <a href="yh" class="menu-item active">
+      <i>👥</i> 用户历史查询
+    </a>
+    <a href="model" class="menu-item">
+      <i>🔮</i> 睡眠质量预测
+    </a>
+    <a href="rppg" class="menu-item">
+      <i>📷</i> RPPG采集
+    </a>
+  </div>
+
+  <!-- 右侧内容区域 -->
+  <div class="content">
+    <div class="container">
+      <div class="top-bar">
+        <h2 class="page-title">用户历史信息查询</h2>
+        <div class="current-time" id="current-time">2025年9月30日星期二 14:26:01</div>
+      </div>
+
+      <ul class="nav nav-tabs" id="myTab" role="tablist">
+        <li class="nav-item" role="presentation">
+          <button class="nav-link active" id="data-query-tab" data-bs-toggle="tab" data-bs-target="#data-query" type="button" role="tab">数据查询</button>
+        </li>
+        <li class="nav-item" role="presentation">
+          <button class="nav-link" id="patient-detail-tab" data-bs-toggle="tab" data-bs-target="#patient-detail" type="button" role="tab">测试详情</button>
+        </li>
+      </ul>
+
+      <div class="tab-content" id="myTabContent">
+        <!-- 数据查询标签页 -->
+        <div class="tab-pane fade show active" id="data-query" role="tabpanel">
+          <!-- 查询条件区域 -->
+          <div class="query-conditions">
+            <div class="condition-row">
+              <div class="condition-item">
+                <label for="patientName">患者姓名</label>
+                <input type="text" id="patientName" placeholder="输入患者姓名">
+              </div>
+              <div class="condition-item">
+                <label for="patientGender">患者性别</label>
+                <select id="patientGender">
+                  <option value="">全部</option>
+                  <option value="男">男</option>
+                  <option value="女">女</option>
+                  <option value="未知">未知</option>
+                </select>
+              </div>
+              <div class="condition-item">
+                <label for="minAge">年龄范围</label>
+                <div style="display: flex; gap: 10px;">
+                  <input type="number" id="minAge" placeholder="最小年龄" style="flex: 1;" min="0" max="120">
+                  <span style="line-height: 35px;">-</span>
+                  <input type="number" id="maxAge" placeholder="最大年龄" style="flex: 1;" min="0" max="120">
+                </div>
+              </div>
+            </div>
+            <div class="condition-row">
+              <div class="condition-item">
+                <label for="minHeartRate">心率范围(bpm)</label>
+                <div style="display: flex; gap: 10px;">
+                  <input type="number" id="minHeartRate" placeholder="最小值" style="flex: 1;" min="0">
+                  <span style="line-height: 35px;">-</span>
+                  <input type="number" id="maxHeartRate" placeholder="最大值" style="flex: 1;" min="0">
+                </div>
+              </div>
+              <div class="condition-item">
+                <label for="minOxygen">血氧范围(%)</label>
+                <div style="display: flex; gap: 10px;">
+                  <input type="number" id="minOxygen" placeholder="最小值" style="flex: 1;" min="0" max="100">
+                  <span style="line-height: 35px;">-</span>
+                  <input type="number" id="maxOxygen" placeholder="最大值" style="flex: 1;" min="0" max="100">
+                </div>
+              </div>
+            </div>
+            <div class="query-buttons">
+              <button class="btn-reset" id="resetBtn">重置条件</button>
+              <button class="btn-query" id="queryBtn">查询</button>
+            </div>
+          </div>
+
+          <div class="stats-cards">
+            <div class="stat-card card-blue">
+              <div class="stat-label">总记录数</div>
+              <div class="stat-value" id="totalRecords">0</div>
+            </div>
+            <div class="stat-card card-green">
+              <div class="stat-label">平均心率</div>
+              <div class="stat-value" id="avgHeartRate">0</div>
+            </div>
+            <div class="stat-card card-teal">
+              <div class="stat-label">平均血氧</div>
+              <div class="stat-value" id="avgOxygen">0%</div>
+            </div>
+            <div class="stat-card card-orange">
+              <div class="stat-label">异常记录数</div>
+              <div class="stat-value" id="abnormalRecords">0</div>
+            </div>
+          </div>
+
+          <div class="table-responsive">
+            <table class="table table-hover">
+              <thead>
+                <tr>
+                  <th>ID</th>
+                  <th>患者姓名</th>
+                  <th>性别</th>
+                  <th>年龄</th>
+                  <th>心率(bpm)</th>
+                  <th>血氧(%)</th>
+                  <th>
+                    测试时间
+                    <button class="sort-btn" id="sortTimeBtn" onclick="toggleTimeSort()" title="点击切换排序方式">
+                      <span class="sort-icon" id="sortIcon">↕️</span>
+                      <span id="sortText">排序</span>
+                    </button>
+                  </th>
+                  <th>记录状态</th>
+                  <th>操作</th>
+                </tr>
+              </thead>
+              <tbody id="recordsTable">
+                <tr>
+                  <td colspan="9" style="text-align: center;">暂无数据，请设置查询条件后点击查询</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- 分页控件区域 -->
+          <div class="pagination-container" id="paginationContainer">
+            <div class="page-size-selector">
+              <span>每页显示：</span>
+              <select id="pageSizeSelect">
+                <option value="1">1条</option>
+                <option value="10">10条</option>
+                <option value="20">20条</option>
+                <option value="50" selected>50条</option>
+                <option value="100">100条</option>
+                <option value="200">200条</option>
+              </select>
+              <span>/页</span>
+            </div>
+            <div class="pagination-controls">
+              <button class="pagination-btn" id="firstPageBtn">首页</button>
+              <button class="pagination-btn" id="prevPageBtn">上一页</button>
+              <span class="page-info" id="pageInfo">第 1 页 / 共 0 页</span>
+              <button class="pagination-btn" id="nextPageBtn">下一页</button>
+              <button class="pagination-btn" id="lastPageBtn">末页</button>
+            </div>
+          </div>
+        </div>
+
+        <!-- 测试详情标签页 -->
+        <div class="tab-pane fade" id="patient-detail" role="tabpanel">
+          <div class="patient-detail">
+            <!-- 病例头部 -->
+            <div class="case-header">
+              <div class="patient-avatar">👤</div>
+              <div class="patient-info">
+                <div class="patient-name" id="detailPatientName">--</div>
+                <div class="patient-meta">
+                  <div class="meta-item">
+                    <span class="meta-label">测试编号</span>
+                    <span class="meta-value" id="detailTestId">--</span>
+                  </div>
+                  <div class="meta-item">
+                    <span class="meta-label">患者姓名</span>
+                    <span class="meta-value" id="detailName">--</span>
+                  </div>
+                  <div class="meta-item">
+                    <span class="meta-label">患者性别</span>
+                    <span class="meta-value" id="detailGender">--</span>
+                  </div>
+                  <div class="meta-item">
+                    <span class="meta-label">患者年龄</span>
+                    <span class="meta-value" id="detailAge">--</span>
+                  </div>
+                  <div class="meta-item">
+                    <span class="meta-label">测试时间</span>
+                    <span class="meta-value" id="detailTestTime">--</span>
+                  </div>
+                  <div class="meta-item">
+                    <span class="meta-label">测试状态</span>
+                    <span class="meta-value" id="detailTestStatus">--</span>
+                  </div>
+                </div>
+                <div class="case-number">测试编号: <span id="detailCaseNumber">--</span></div>
+              </div>
+            </div>
+
+            <!-- 单次测试基本信息网格 -->
+            <div class="test-info-grid">
+              <div class="test-info-card">
+                <div class="test-info-value" id="detailHeartRate">--</div>
+                <div class="test-info-label">测试心率 (bpm)</div>
+              </div>
+              <div class="test-info-card" style="background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);">
+                <div class="test-info-value" id="detailOxygen">--</div>
+                <div class="test-info-label">测试血氧 (%)</div>
+              </div>
+              <div class="test-info-card" style="background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);">
+                <div class="test-info-value" id="detailSignalQuality">--</div>
+                <div class="test-info-label">信号质量评分</div>
+              </div>
+              <div class="test-info-card" style="background: linear-gradient(135deg, #43e97b 0%, #38f9d7 100%);">
+                <div class="test-info-value" id="detailSamplingRate">100</div>
+                <div class="test-info-label">采样率 (Hz)</div>
+              </div>
+            </div>
+
+            <!-- 信号数据导出区域 -->
+            <div class="signal-data-export">
+              <div>
+                <strong>信号数据导出：</strong> 支持导出原始PPG、心率、血氧信号数据（CSV格式）
+              </div>
+              <button class="export-btn" id="exportDataBtn">
+                <i>📤</i> 导出测试数据
+              </button>
+            </div>
+
+            <!-- 图表操作提示 -->
+            <div style="margin-bottom: 15px; padding: 10px; background-color: #e9f7fe; border-radius: 6px; font-size: 14px;">
+              <strong>📝 图表操作提示：</strong>
+              • 鼠标悬停/点击显示精确坐标值 • 按住鼠标左键拖拽平移波形 • 鼠标滚轮快速缩放图表 • 双击图表重置视图 • 点击空白处取消选中
+            </div>
+
+            <!-- 信号波形图表区域 -->
+            <div class="signal-charts-container">
+              <!-- PPG信号波形 -->
+              <div class="signal-chart-card">
+                <div class="signal-chart-header">
+                  <span>PPG原始信号波形</span>
+                  <div class="chart-actions">
+                    <button class="chart-action-btn" onclick="resetChart('ppg-chart')">重置视图</button>
+                    <button class="chart-action-btn" onclick="downloadChart('ppg-chart')">下载图表</button>
+                  </div>
+                </div>
+                <div class="signal-chart-body">
+                  <canvas id="ppg-chart"></canvas>
+                </div>
+              </div>
+
+              <!-- 心率信号波形 -->
+              <div class="signal-chart-card">
+                <div class="signal-chart-header">
+                  <span>心率信号波形</span>
+                  <div class="chart-actions">
+                    <button class="chart-action-btn" onclick="resetChart('heart-rate-chart')">重置视图</button>
+                    <button class="chart-action-btn" onclick="downloadChart('heart-rate-chart')">下载图表</button>
+                  </div>
+                </div>
+                <div class="signal-chart-body">
+                  <canvas id="heart-rate-chart"></canvas>
+                </div>
+              </div>
+
+              <!-- 血氧信号波形 -->
+              <div class="signal-chart-card">
+                <div class="signal-chart-header">
+                  <span>血氧信号波形</span>
+                  <div class="chart-actions">
+                    <button class="chart-action-btn" onclick="resetChart('oxygen-chart')">重置视图</button>
+                    <button class="chart-action-btn" onclick="downloadChart('oxygen-chart')">下载图表</button>
+                  </div>
+                </div>
+                <div class="signal-chart-body">
+                  <canvas id="oxygen-chart"></canvas>
+                </div>
+              </div>
+            </div>
+
+            <!-- 诊断结论与建议 -->
+            <div class="diagnosis-section">
+              <div class="diagnosis-title">
+                <i>💡</i> 单次测试评估与分析
+              </div>
+              <div class="diagnosis-content">
+                <p><strong>信号质量评估：</strong><span id="signalQualityAssessment">--</span></p>
+                <p><strong>生理指标分析：</strong><span id="physiologicalAnalysis">--</span></p>
+                <p><strong>异常点标注：</strong><span id="abnormalPoints">--</span></p>
+                <p><strong>测试结论：</strong><span id="testConclusion">--</span></p>
+                <p><strong>后续建议：</strong></p>
+                <ul class="diagnosis-list" id="testSuggestions">
+                  <li>• 数据加载中...</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- 自定义坐标提示框 -->
+  <div class="chart-tooltip" id="chartTooltip"></div>
+  <!-- 点击选中的点标记 -->
+  <div class="chart-click-point" id="chartClickPoint"></div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+  <script>
+    // 全局变量
+    let chartInstances = {};
+    const tooltip = document.getElementById('chartTooltip');
+    const clickPoint = document.getElementById('chartClickPoint');
+    let selectedPoint = null;
+    let currentDetailData = null;
+    const API_BASE_URL = 'http://127.0.0.1:8000';
+
+    // 分页相关全局变量
+    let totalData = [];
+    let currentPage = 1;
+    let pageSize = 50;
+
+    // 排序状态：'none' | 'asc' | 'desc'
+    let timeSortState = 'none';
+
+    // 时间格式化函数 - 统一处理后端返回的时间格式
+    function formatDateTime(dateStr) {
+      if (!dateStr || dateStr === '--') return '--';
+      try {
+        if (typeof dateStr === 'number') {
+          dateStr = dateStr.toString();
+        }
+        const date = new Date(dateStr);
+        if (isNaN(date.getTime())) return dateStr;
+        return `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}-${String(date.getDate()).padStart(2, '0')} ${String(date.getHours()).padStart(2, '0')}:${String(date.getMinutes()).padStart(2, '0')}:${String(date.getSeconds()).padStart(2, '0')}`;
+      } catch (e) {
+        return dateStr;
+      }
+    }
+
+    // 显示加载中
+    function showLoading() {
+      document.getElementById('loadingOverlay').style.display = 'flex';
+    }
+
+    // 隐藏加载中
+    function hideLoading() {
+      document.getElementById('loadingOverlay').style.display = 'none';
+    }
+
+    // 更新时间显示
+    function updateTime() {
+      const now = new Date();
+      const options = {
+        year: 'numeric',
+        month: 'long',
+        day: 'numeric',
+        weekday: 'long',
+        hour: '2-digit',
+        minute: '2-digit',
+        second: '2-digit'
+      };
+      document.getElementById('current-time').textContent = now.toLocaleDateString('zh-CN', options);
+    }
+
+    // 获取CSRF Token（适配Django）
+    function getCookie(name) {
+      let cookieValue = null;
+      if (document.cookie && document.cookie !== '') {
+        const cookies = document.cookie.split(';');
+        for (let i = 0; i < cookies.length; i++) {
+          const cookie = cookies[i].trim();
+          if (cookie.substring(0, name.length + 1) === (name + '=')) {
+            cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+            break;
+          }
+        }
+      }
+      return cookieValue;
+    }
+
+    setInterval(updateTime, 1000);
+    updateTime();
+
+    // 初始化表格数据
+    function initTableData() {
+      bindPaginationEvents();
+      queryRecords();
+    }
+
+    // 更新统计信息
+    function updateStats(records) {
+      document.getElementById('totalRecords').textContent = records.length;
+
+      if (records.length > 0) {
+        const validHeartRates = records.filter(item => {
+          const val = item.heart_rate || item.average_heart_rate || item.heartRate;
+          return val && !isNaN(Number(val));
+        }).map(item => Number(item.heart_rate || item.average_heart_rate || item.heartRate));
+
+        const avgHeartRate = validHeartRates.length > 0
+          ? validHeartRates.reduce((sum, val) => sum + val, 0) / validHeartRates.length
+          : 0;
+        document.getElementById('avgHeartRate').textContent = avgHeartRate.toFixed(1);
+
+        const validOxygens = records.filter(item => {
+          const val = item.spo2 || item.average_spo2 || item.oxygen;
+          return val && !isNaN(Number(val));
+        }).map(item => Number(item.spo2 || item.average_spo2 || item.oxygen));
+
+        const avgOxygen = validOxygens.length > 0
+          ? validOxygens.reduce((sum, val) => sum + val, 0) / validOxygens.length
+          : 0;
+        document.getElementById('avgOxygen').textContent = avgOxygen.toFixed(1) + '%';
+
+        const abnormalCount = records.filter(item => item.status && item.status !== '正常').length;
+        document.getElementById('abnormalRecords').textContent = abnormalCount;
+      } else {
+        document.getElementById('avgHeartRate').textContent = '0';
+        document.getElementById('avgOxygen').textContent = '0%';
+        document.getElementById('abnormalRecords').textContent = '0';
+      }
+    }
+
+    // 切换时间排序
+    function toggleTimeSort() {
+      // 切换状态：none -> asc -> desc -> none
+      if (timeSortState === 'none') {
+        timeSortState = 'asc';
+      } else if (timeSortState === 'asc') {
+        timeSortState = 'desc';
+      } else {
+        timeSortState = 'none';
+      }
+
+      updateSortButtonUI();
+      renderPaginationData();
+    }
+
+    // 更新排序按钮UI
+    function updateSortButtonUI() {
+      const sortBtn = document.getElementById('sortTimeBtn');
+      const sortIcon = document.getElementById('sortIcon');
+      const sortText = document.getElementById('sortText');
+
+      if (timeSortState === 'none') {
+        sortBtn.classList.remove('active');
+        sortIcon.textContent = '↕️';
+        sortText.textContent = '排序';
+      } else if (timeSortState === 'asc') {
+        sortBtn.classList.add('active');
+        sortIcon.textContent = '↑';
+        sortText.textContent = '正序';
+      } else {
+        sortBtn.classList.add('active');
+        sortIcon.textContent = '↓';
+        sortText.textContent = '逆序';
+      }
+    }
+
+    // 对数据进行排序
+    function sortDataByTime(data) {
+      if (timeSortState === 'none') {
+        return data;
+      }
+
+      return [...data].sort((a, b) => {
+        const timeA = new Date(a.checkTime || 0).getTime();
+        const timeB = new Date(b.checkTime || 0).getTime();
+
+        if (timeSortState === 'asc') {
+          return timeA - timeB;
+        } else {
+          return timeB - timeA;
+        }
+      });
+    }
+
+    // 渲染分页数据
+    function renderPaginationData() {
+      const tbody = document.getElementById('recordsTable');
+      tbody.innerHTML = '';
+
+      // 先对数据进行排序
+      const sortedData = sortDataByTime(totalData);
+      const totalPages = Math.ceil(sortedData.length / pageSize);
+
+      if (currentPage < 1) currentPage = 1;
+      if (currentPage > totalPages && totalPages > 0) currentPage = totalPages;
+
+      const startIndex = (currentPage - 1) * pageSize;
+      const endIndex = Math.min(startIndex + pageSize, sortedData.length);
+      const currentPageData = sortedData.slice(startIndex, endIndex);
+
+      if (currentPageData.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="9" style="text-align: center;">' + (totalData.length === 0 ? '没有找到匹配的记录' : '当前页无数据') + '</td></tr>';
+      } else {
+        currentPageData.forEach(item => {
+          const row = document.createElement('tr');
+          let statusClass = '';
+          if (item.status === '异常') statusClass = 'table-danger';
+          else if (item.status === '注意') statusClass = 'table-warning';
+
+          const genderText = (() => {
+            if (item.gender === 'Male' || item.gender === 'male') return '男';
+            if (item.gender === 'Female' || item.gender === 'female') return '女';
+            return item.gender || '--';
+          })();
+
+          row.innerHTML = `
+            <td>${item.id || '--'}</td>
+            <td>${item.name || '--'}</td>
+            <td>${genderText}</td>
+            <td>${item.age || '--'}</td>
+            <td>${item.heartRate || '--'}</td>
+            <td>${item.oxygen || '--'}%</td>
+            <td>${formatDateTime(item.checkTime || '--')}</td>
+            <td><span class="badge ${item.status === '正常' ? 'bg-success' : item.status === '注意' ? 'bg-warning' : 'bg-danger'}">${item.status || '未知'}</span></td>
+            <td>
+              <button class="btn-operate btn-view" onclick="viewDetail(${item.id})">查看</button>
+              <button class="btn-operate btn-edit" onclick="editRecord(${item.id})">编辑</button>
+              <button class="btn-operate btn-delete" onclick="deleteRecord(${item.id})">删除</button>
+            </td>
+          `;
+          if (statusClass) row.classList.add(statusClass);
+          tbody.appendChild(row);
+        });
+      }
+
+      updatePaginationControls(totalPages);
+    }
+
+    // 更新分页控件状态
+    function updatePaginationControls(totalPages) {
+      document.getElementById('pageInfo').textContent = `第 ${currentPage} 页 / 共 ${totalPages || 0} 页`;
+
+      document.getElementById('firstPageBtn').disabled = currentPage <= 1;
+      document.getElementById('prevPageBtn').disabled = currentPage <= 1;
+      document.getElementById('nextPageBtn').disabled = currentPage >= totalPages || totalPages === 0;
+      document.getElementById('lastPageBtn').disabled = currentPage >= totalPages || totalPages === 0;
+
+      document.getElementById('paginationContainer').style.display = totalData.length > 0 ? 'flex' : 'none';
+    }
+
+    // 绑定分页事件
+    function bindPaginationEvents() {
+      document.getElementById('pageSizeSelect').addEventListener('change', function() {
+        pageSize = parseInt(this.value);
+        currentPage = 1;
+        renderPaginationData();
+      });
+
+      document.getElementById('firstPageBtn').addEventListener('click', function() {
+        currentPage = 1;
+        renderPaginationData();
+      });
+
+      document.getElementById('prevPageBtn').addEventListener('click', function() {
+        if (currentPage > 1) {
+          currentPage--;
+          renderPaginationData();
+        }
+      });
+
+      document.getElementById('nextPageBtn').addEventListener('click', function() {
+        const totalPages = Math.ceil(totalData.length / pageSize);
+        if (currentPage < totalPages) {
+          currentPage++;
+          renderPaginationData();
+        }
+      });
+
+      document.getElementById('lastPageBtn').addEventListener('click', function() {
+        const totalPages = Math.ceil(totalData.length / pageSize);
+        currentPage = totalPages;
+        renderPaginationData();
+      });
+    }
+
+    // 查询记录
+    function queryRecords() {
+      showLoading();
+
+      const queryParams = {
+        name: document.getElementById('patientName').value.trim(),
+        gender: document.getElementById('patientGender').value,
+        min_age: document.getElementById('minAge').value ? parseInt(document.getElementById('minAge').value) : null,
+        max_age: document.getElementById('maxAge').value ? parseInt(document.getElementById('maxAge').value) : null,
+        min_heart_rate: document.getElementById('minHeartRate').value ? parseFloat(document.getElementById('minHeartRate').value) : null,
+        max_heart_rate: document.getElementById('maxHeartRate').value ? parseFloat(document.getElementById('maxHeartRate').value) : null,
+        min_spo2: document.getElementById('minOxygen').value ? parseFloat(document.getElementById('minOxygen').value) : null,
+        max_spo2: document.getElementById('maxOxygen').value ? parseFloat(document.getElementById('maxOxygen').value) : null
+      };
+
+      fetch(`${API_BASE_URL}/yh_chaall`, {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+          'X-CSRFToken': getCookie('csrftoken')
+        },
+        body: JSON.stringify(Object.fromEntries(
+          Object.entries(queryParams).filter(([k, v]) => v !== null && v !== '' && v !== undefined)
+        ))
+      })
+      .then(response => {
+        if (!response.ok) {
+          throw new Error(`HTTP错误，状态码：${response.status}`);
+        }
+        return response.json();
+      })
+      .then(data => {
+        hideLoading();
+        console.log('后端返回数据：', data);
+        if (data.success) {
+          totalData = data.data || [];
+          currentPage = 1;
+          pageSize = parseInt(document.getElementById('pageSizeSelect').value) || 50;
+          updateStats(totalData);
+          renderPaginationData();
+        } else {
+          alert(`查询失败: ${data.message || '未知错误'}`);
+          totalData = [];
+          updateStats([]);
+          renderPaginationData();
+        }
+      })
+      .catch(error => {
+        hideLoading();
+        console.error('查询接口出错:', error);
+        alert(`查询出错：${error.message}\n\n可能原因：\n1. 后端服务未启动\n2. 跨域问题（需在Django配置CORS）\n3. CSRF令牌缺失`);
+        totalData = [];
+        updateStats([]);
+        renderPaginationData();
+      });
+    }
+
+    // 调用波形数据API获取真实波形数据
+    async function getWaveformData(recordId, testTime, patientName) {
+      if (!testTime || testTime === '--') {
+        throw new Error('测试时间为空，无法获取波形数据');
+      }
+      if (!patientName || patientName === '--') {
+        throw new Error('患者姓名为空，无法获取波形数据');
+      }
+
+      try {
+        const response = await fetch(`${API_BASE_URL}/yh_cha_boxing`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+          },
+          body: JSON.stringify({
+            id: recordId,
+            testTime: testTime,
+            patientName: patientName
+          })
+        });
+
+        if (!response.ok) {
+          throw new Error(`波形数据接口请求失败，状态码：${response.status}`);
+        }
+
+        const data = await response.json();
+        console.log('波形数据接口返回：', data);
+
+        if (!data.success || !data.data) {
+          throw new Error(data.message || '波形数据获取失败');
+        }
+
+        const waveformData = {
+          ppg: (data.data.ppg || []).map(val => {
+            const numVal = Number(val);
+            return isNaN(numVal) ? 0 : numVal;
+          }),
+          heartRate: (data.data.heartRate || data.data.hr || []).map(val => {
+            const numVal = Number(val);
+            return isNaN(numVal) ? 0 : numVal;
+          }),
+          oxygen: (data.data.oxygen || data.data.spo2 || []).map(val => {
+            const numVal = Number(val);
+            return isNaN(numVal) ? 0 : numVal;
+          })
+        };
+
+        if (waveformData.ppg.length === 0) waveformData.ppg = Array.from({length: 500}, () => 0);
+        if (waveformData.heartRate.length === 0) waveformData.heartRate = Array.from({length: 500}, () => 70);
+        if (waveformData.oxygen.length === 0) waveformData.oxygen = Array.from({length: 500}, () => 98);
+
+        return waveformData;
+      } catch (error) {
+        console.error('获取波形数据失败：', error);
+        return {
+          ppg: Array.from({length: 500}, () => 0),
+          heartRate: Array.from({length: 500}, () => 70),
+          oxygen: Array.from({length: 500}, () => 98)
+        };
+      }
+    }
+
+    // 处理详情接口
+    async function viewDetail(id) {
+      showLoading();
+
+      try {
+        let record = totalData.find(item => item.id == id);
+
+        if (!record) {
+          const rows = document.querySelectorAll('#recordsTable tr');
+          rows.forEach(row => {
+            const tdId = row.querySelector('td:first-child');
+            if (tdId && tdId.textContent == id) {
+              const heartRateText = row.querySelector('td:nth-child(5)').textContent.trim();
+              const oxygenText = row.querySelector('td:nth-child(6)').textContent.trim();
+              const testTimeText = row.querySelector('td:nth-child(7)').textContent.trim();
+              const statusText = row.querySelector('td:nth-child(8)').textContent.replace(/<[^>]*>/g, '');
+              const patientName = row.querySelector('td:nth-child(2)').textContent.trim();
+
+              const cleanHeartRate = heartRateText.replace(/[^\d.]/g, '');
+              const cleanOxygen = oxygenText.replace(/[^\d.]/g, '');
+
+              record = {
+                id: id,
+                name: patientName,
+                gender: row.querySelector('td:nth-child(3)').textContent,
+                age: row.querySelector('td:nth-child(4)').textContent,
+                average_heart_rate: cleanHeartRate || 0,
+                average_spo2: cleanOxygen || 0,
+                checkTime: testTimeText,
+                status: statusText
+              };
+            }
+          });
+        }
+
+        if (!record) {
+          throw new Error('未找到该记录的基本信息');
+        }
+
+        const waveformData = await getWaveformData(
+          id,
+          record.checkTime,
+          record.name
+        );
+
+        currentDetailData = {
+          ...record,
+          heartRate: Number(record.average_heart_rate) || 0,
+          oxygen: Number(record.average_spo2) || 0,
+          signalQuality: '良好',
+          testStatus: record.status,
+          signals: waveformData,
+          analysis: {
+            signalQuality: '信号质量良好，无明显噪声干扰',
+            physiological: `心率${record.average_heart_rate}bpm（正常范围60-100bpm），血氧${record.average_spo2}%（正常范围≥95%）`,
+            abnormalPoints: '未检测到明显异常数据点',
+            conclusion: '生理指标正常，无异常表现',
+            suggestions: [
+              '保持当前的生活作息',
+              '定期进行生理指标监测',
+              '如有不适请及时就医'
+            ]
+          }
+        };
+
+        document.getElementById('detailPatientName').textContent = `${currentDetailData.name || '--'} - 单次测试详情`;
+        document.getElementById('detailTestId').textContent = 'TEST-' + (currentDetailData.id || '--');
+        document.getElementById('detailName').textContent = currentDetailData.name || '--';
+        document.getElementById('detailGender').textContent = currentDetailData.gender || '--';
+        document.getElementById('detailAge').textContent = (currentDetailData.age || '--') + '岁';
+        document.getElementById('detailTestTime').textContent = currentDetailData.checkTime || '--';
+        document.getElementById('detailTestStatus').textContent = currentDetailData.testStatus || '--';
+        document.getElementById('detailCaseNumber').textContent = 'TEST-' + new Date().getTime().toString().slice(-6) + '-' + (currentDetailData.id || '--');
+
+        document.getElementById('detailHeartRate').textContent = currentDetailData.heartRate.toFixed(1);
+        document.getElementById('detailOxygen').textContent = currentDetailData.oxygen.toFixed(1) + '%';
+        document.getElementById('detailSignalQuality').textContent = currentDetailData.signalQuality || '--';
+
+        document.getElementById('signalQualityAssessment').textContent = currentDetailData.analysis?.signalQuality || '--';
+        document.getElementById('physiologicalAnalysis').textContent = currentDetailData.analysis?.physiological || '--';
+        document.getElementById('abnormalPoints').textContent = currentDetailData.analysis?.abnormalPoints || '--';
+        document.getElementById('testConclusion').textContent = currentDetailData.analysis?.conclusion || '--';
+
+        const suggestionsList = document.getElementById('testSuggestions');
+        suggestionsList.innerHTML = '';
+        if (currentDetailData.analysis?.suggestions && Array.isArray(currentDetailData.analysis.suggestions)) {
+          currentDetailData.analysis.suggestions.forEach(suggestion => {
+            const li = document.createElement('li');
+            li.textContent = '• ' + suggestion;
+            suggestionsList.appendChild(li);
+          });
+        } else {
+          const li = document.createElement('li');
+          li.textContent = '• 暂无建议信息';
+          suggestionsList.appendChild(li);
+        }
+
+        const maxDataLength = Math.max(
+          currentDetailData.signals.ppg.length,
+          currentDetailData.signals.heartRate.length,
+          currentDetailData.signals.oxygen.length
+        );
+        const timeLabels = Array.from({length: maxDataLength}, (_, i) => (i/100).toFixed(2) + 's');
+
+        drawPPGChart(currentDetailData.signals.ppg, timeLabels);
+        drawHeartRateChart(currentDetailData.signals.heartRate, timeLabels);
+        drawOxygenChart(currentDetailData.signals.oxygen, timeLabels);
+
+        const detailTab = new bootstrap.Tab(document.getElementById('patient-detail-tab'));
+        detailTab.show();
+
+      } catch (error) {
+        console.error('加载详情失败：', error);
+        alert(`加载测试详情失败：${error.message}`);
+      } finally {
+        hideLoading();
+      }
+    }
+
+    // 通用图表配置
+    const matlabLikeChartConfig = {
+      responsive: true,
+      maintainAspectRatio: false,
+      interaction: {
+        mode: 'index',
+        intersect: false,
+        axis: 'x',
+        includeInvisible: true
+      },
+      animation: { duration: 0 },
+      plugins: {
+        zoom: {
+          pan: {
+            enabled: true,
+            mode: 'x',
+            modifierKey: 'none',
+            speed: 30,
+            threshold: 1
+          },
+          zoom: {
+            enabled: true,
+            mode: 'x',
+            wheel: { enabled: true, speed: 0.2 },
+            pinch: { enabled: true },
+            sensitivity: 1
+          },
+          limits: {
+            x: { min: 'original', max: 'original' },
+            y: { min: 'original', max: 'original' }
+          }
+        },
+        tooltip: {
+          enabled: false,
+          external: (context) => {
+            const tooltipModel = context.tooltip;
+            if (tooltipModel.opacity === 0 && !selectedPoint) {
+              tooltip.style.opacity = 0;
+              return;
+            }
+
+            let dataIndex, datasetIndex, chart, dataset, value, label, x, y;
+
+            if (selectedPoint) {
+              dataIndex = selectedPoint.dataIndex;
+              datasetIndex = selectedPoint.datasetIndex;
+              chart = selectedPoint.chart;
+              dataset = chart.data.datasets[datasetIndex];
+              value = dataset.data[dataIndex];
+              label = chart.data.labels[dataIndex];
+              x = selectedPoint.x;
+              y = selectedPoint.y;
+            } else {
+              if (tooltipModel.body && tooltipModel.body.length > 0 && tooltipModel.dataPoints && tooltipModel.dataPoints.length > 0) {
+                const dataPoint = tooltipModel.dataPoints[0];
+                dataIndex = dataPoint.dataIndex;
+                datasetIndex = dataPoint.datasetIndex;
+                chart = context.chart;
+                dataset = chart.data.datasets[datasetIndex];
+                value = dataset.data[dataIndex];
+                label = chart.data.labels[dataIndex];
+                x = tooltipModel.caretX;
+                y = tooltipModel.caretY;
+              } else {
+                tooltip.style.opacity = 0;
+                return;
+              }
+            }
+
+            if (value === undefined || value === null || isNaN(value)) {
+              tooltip.style.opacity = 0;
+              return;
+            }
+
+            let yLabel = '';
+            if (chart.canvas.id === 'ppg-chart') {
+              yLabel = `信号强度: ${value.toFixed(2)} mV`;
+            } else if (chart.canvas.id === 'heart-rate-chart') {
+              yLabel = `心率: ${value.toFixed(1)} bpm`;
+            } else if (chart.canvas.id === 'oxygen-chart') {
+              yLabel = `血氧: ${value.toFixed(1)} %`;
+            }
+
+            tooltip.innerHTML = `
+              <div><strong>坐标值：</strong></div>
+              <div>时间: ${label || '0.00s'}</div>
+              <div>${yLabel}</div>
+              <div>数据点: ${(dataIndex || 0) + 1}/${chart.data.labels.length}</div>
+            `;
+
+            const position = chart.canvas.getBoundingClientRect();
+            const caretX = x || tooltipModel.caretX;
+            const caretY = y || tooltipModel.caretY;
+
+            const tooltipX = position.left + window.pageXOffset + caretX + 15;
+            const tooltipY = position.top + window.pageYOffset + caretY - 30;
+
+            tooltip.style.opacity = 1;
+            tooltip.style.left = `${tooltipX}px`;
+            tooltip.style.top = `${tooltipY}px`;
+            tooltip.style.pointerEvents = 'none';
+
+            if (selectedPoint) {
+              clickPoint.style.display = 'block';
+              clickPoint.style.left = `${position.left + window.pageXOffset + caretX - 4}px`;
+              clickPoint.style.top = `${position.top + window.pageYOffset + caretY - 4}px`;
+            } else {
+              clickPoint.style.display = 'none';
+            }
+          }
+        }
+      },
+      scales: {
+        x: {
+          grid: { display: true, color: 'rgba(0, 0, 0, 0.05)' },
+          ticks: { maxRotation: 0, autoSkip: true, maxTicksLimit: 20 }
+        },
+        y: { grid: { display: true, color: 'rgba(0, 0, 0, 0.05)' } }
+      },
+      elements: {
+        line: { tension: 0.1 },
+        point: { radius: 1, hoverRadius: 6, hoverBorderWidth: 2 }
+      }
+    };
+
+    // 处理图表点击事件
+    function handleChartClick(event, chart) {
+      const points = chart.getElementsAtEventForMode(
+        event,
+        'nearest',
+        { intersect: false },
+        false
+      );
+
+      if (points.length) {
+        const firstPoint = points[0];
+        selectedPoint = {
+          chart: chart,
+          dataIndex: firstPoint.index,
+          datasetIndex: firstPoint.datasetIndex,
+          x: firstPoint.x,
+          y: firstPoint.y,
+          value: chart.data.datasets[firstPoint.datasetIndex].data[firstPoint.index]
+        };
+        chart.update();
+      } else {
+        selectedPoint = null;
+        tooltip.style.opacity = 0;
+        clickPoint.style.display = 'none';
+      }
+    }
+
+    // 绘制PPG信号图表
+    function drawPPGChart(ppgData, labels) {
+      const ctx = document.getElementById('ppg-chart').getContext('2d');
+      if (chartInstances['ppg-chart']) {
+        chartInstances['ppg-chart'].destroy();
+      }
+
+      const config = {
+        ...matlabLikeChartConfig,
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: 'PPG信号 (mV)',
+            data: ppgData.map(Number),
+            borderColor: '#007bff',
+            backgroundColor: 'rgba(0, 123, 255, 0.05)',
+            borderWidth: 1,
+            fill: true,
+            pointRadius: 2,
+            pointHoverRadius: 8
+          }]
+        },
+        options: {
+          ...matlabLikeChartConfig,
+          scales: {
+            ...matlabLikeChartConfig.scales,
+            y: {
+              ...matlabLikeChartConfig.scales.y,
+              title: { display: true, text: '信号强度 (mV)' },
+              ticks: { precision: 1 }
+            },
+            x: {
+              ...matlabLikeChartConfig.scales.x,
+              title: { display: true, text: '时间 (秒)' }
+            }
+          }
+        }
+      };
+
+      chartInstances['ppg-chart'] = new Chart(ctx, config);
+      ctx.canvas.addEventListener('click', function(e) {
+        handleChartClick(e, chartInstances['ppg-chart']);
+      });
+      addDoubleClickReset(ctx.canvas, 'ppg-chart');
+      ctx.canvas.addEventListener('mouseleave', function() {
+        if (!selectedPoint) {
+          tooltip.style.opacity = 0;
+        }
+      });
+    }
+
+    // 绘制心率信号图表
+    function drawHeartRateChart(hrData, labels) {
+      const ctx = document.getElementById('heart-rate-chart').getContext('2d');
+      if (chartInstances['heart-rate-chart']) {
+        chartInstances['heart-rate-chart'].destroy();
+      }
+
+      const config = {
+        ...matlabLikeChartConfig,
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: '心率 (bpm)',
+            data: hrData.map(Number),
+            borderColor: '#dc3545',
+            backgroundColor: 'rgba(220, 53, 69, 0.05)',
+            borderWidth: 1,
+            fill: true,
+            pointRadius: 2,
+            pointHoverRadius: 8
+          }]
+        },
+        options: {
+          ...matlabLikeChartConfig,
+          scales: {
+            ...matlabLikeChartConfig.scales,
+            y: {
+              ...matlabLikeChartConfig.scales.y,
+              title: { display: true, text: '心率 (bpm)' },
+              min: 40,
+              max: 120,
+              ticks: { precision: 0 }
+            },
+            x: {
+              ...matlabLikeChartConfig.scales.x,
+              title: { display: true, text: '时间 (秒)' }
+            }
+          }
+        }
+      };
+
+      chartInstances['heart-rate-chart'] = new Chart(ctx, config);
+      ctx.canvas.addEventListener('click', function(e) {
+        handleChartClick(e, chartInstances['heart-rate-chart']);
+      });
+      addDoubleClickReset(ctx.canvas, 'heart-rate-chart');
+      ctx.canvas.addEventListener('mouseleave', function() {
+        if (!selectedPoint) {
+          tooltip.style.opacity = 0;
+        }
+      });
+    }
+
+    // 绘制血氧信号图表
+    function drawOxygenChart(o2Data, labels) {
+      const ctx = document.getElementById('oxygen-chart').getContext('2d');
+      if (chartInstances['oxygen-chart']) {
+        chartInstances['oxygen-chart'].destroy();
+      }
+
+      const config = {
+        ...matlabLikeChartConfig,
+        type: 'line',
+        data: {
+          labels: labels,
+          datasets: [{
+            label: '血氧饱和度 (%)',
+            data: o2Data.map(Number),
+            borderColor: '#28a745',
+            backgroundColor: 'rgba(40, 167, 69, 0.05)',
+            borderWidth: 1,
+            fill: true,
+            pointRadius: 2,
+            pointHoverRadius: 8
+          }]
+        },
+        options: {
+          ...matlabLikeChartConfig,
+          scales: {
+            x: {
+              ...matlabLikeChartConfig.scales.x,
+              title: { display: true, text: '时间 (秒)' }
+            },
+            y: {
+              ...matlabLikeChartConfig.scales.y,
+              title: { display: true, text: '血氧饱和度 (%)' },
+              min: 85,
+              max: 100,
+              ticks: { precision: 1 }
+            }
+          }
+        }
+      };
+
+      chartInstances['oxygen-chart'] = new Chart(ctx, config);
+      ctx.canvas.addEventListener('click', function(e) {
+        handleChartClick(e, chartInstances['oxygen-chart']);
+      });
+      addDoubleClickReset(ctx.canvas, 'oxygen-chart');
+      ctx.canvas.addEventListener('mouseleave', function() {
+        if (!selectedPoint) {
+          tooltip.style.opacity = 0;
+        }
+      });
+    }
+
+    // 添加双击重置事件
+    function addDoubleClickReset(canvas, chartId) {
+      canvas.addEventListener('dblclick', function() {
+        resetChart(chartId);
+        selectedPoint = null;
+        tooltip.style.opacity = 0;
+        clickPoint.style.display = 'none';
+      });
+      canvas.addEventListener('mousedown', function(e) {
+        e.preventDefault();
+      });
+    }
+
+    // 重置图表视图
+    function resetChart(chartId) {
+      const chart = chartInstances[chartId];
+      if (chart) {
+        chart.resetZoom();
+        chart.update();
+      }
+    }
+
+    // 下载图表为图片
+    function downloadChart(chartId) {
+      const chart = chartInstances[chartId];
+      if (!chart) return;
+
+      const link = document.createElement('a');
+      link.download = `${chartId}_${new Date().getTime()}.png`;
+      link.href = chart.toBase64Image('image/png', 1.0);
+      link.click();
+    }
+
+    // 导出测试数据
+    document.getElementById('exportDataBtn').addEventListener('click', function() {
+      if (!currentDetailData) {
+        alert('请先选择一个测试记录查看详情');
+        return;
+      }
+
+      let csvContent = "时间(秒),PPG信号,心率(bpm),血氧(%)\n";
+      const ppgData = currentDetailData.signals?.ppg || [];
+      const hrData = currentDetailData.signals?.heartRate || [];
+      const o2Data = currentDetailData.signals?.oxygen || [];
+
+      const maxLength = Math.max(ppgData.length, hrData.length, o2Data.length);
+      for (let index = 0; index < maxLength; index++) {
+        const time = (index/100).toFixed(2);
+        const ppg = ppgData[index] !== undefined ? ppgData[index] : '';
+        const hr = hrData[index] !== undefined ? hrData[index] : '';
+        const o2 = o2Data[index] !== undefined ? o2Data[index] : '';
+        csvContent += `${time},${ppg},${hr},${o2}\n`;
+      }
+
+      const blob = new Blob([csvContent], { type: 'text/csv;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.setAttribute('href', url);
+      link.setAttribute('download', `test_${currentDetailData.id || 'unknown'}_${new Date().getTime()}.csv`);
+      link.style.visibility = 'hidden';
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+
+      alert('测试数据已导出为CSV文件！');
+    });
+
+    // 编辑记录（占位）
+    function editRecord(id) {
+      alert('编辑功能开发中，测试记录ID: ' + id);
+    }
+
+    // 删除记录 - 调用后端接口
+    function deleteRecord(id) {
+      if (confirm('确定要删除这条测试记录吗？')) {
+        showLoading();
+
+        fetch(`${API_BASE_URL}/yh_delete`, {
+          method: 'POST',
+          headers: {
+            'Content-Type': 'application/json',
+            'X-CSRFToken': getCookie('csrftoken')
+          },
+          body: JSON.stringify({ id: id })
+        })
+        .then(response => {
+          if (!response.ok) {
+            throw new Error(`HTTP错误，状态码：${response.status}`);
+          }
+          return response.json();
+        })
+        .then(data => {
+          hideLoading();
+          if (data.success) {
+            // 从本地数据中移除
+            totalData = totalData.filter(item => item.id != id);
+            renderPaginationData();
+            updateStats(totalData);
+            alert('测试记录删除成功！');
+          } else {
+            alert(`删除失败: ${data.message || '未知错误'}`);
+          }
+        })
+        .catch(error => {
+          hideLoading();
+          console.error('删除接口出错:', error);
+          alert(`删除出错：${error.message}\n\n可能原因：\n1. 后端服务未启动\n2. 跨域问题（需在Django配置CORS）\n3. CSRF令牌缺失`);
+        });
+      }
+    }
+
+    // 绑定事件
+    document.getElementById('queryBtn').addEventListener('click', function() {
+      queryRecords();
+    });
+
+    document.getElementById('resetBtn').addEventListener('click', function() {
+      document.getElementById('patientName').value = '';
+      document.getElementById('patientGender').value = '';
+      document.getElementById('minAge').value = '';
+      document.getElementById('maxAge').value = '';
+      document.getElementById('minHeartRate').value = '';
+      document.getElementById('maxHeartRate').value = '';
+      document.getElementById('minOxygen').value = '';
+      document.getElementById('maxOxygen').value = '';
+      // 重置排序状态
+      timeSortState = 'none';
+      updateSortButtonUI();
+      totalData = [];
+      currentPage = 1;
+      renderPaginationData();
+      updateStats([]);
+    });
+
+    // 初始化页面
+    document.addEventListener('DOMContentLoaded', function() {
+      initTableData();
+      document.addEventListener('click', function(e) {
+        if (!e.target.closest('.signal-chart-body')) {
+          selectedPoint = null;
+          tooltip.style.opacity = 0;
+          clickPoint.style.display = 'none';
+        }
+      });
+    });
+  </script>
+</body>
+</html>

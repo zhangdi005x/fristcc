@@ -1,0 +1,126 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+html { background: #f5f8fb; }
+body {
+  width: 720pt; height: 405pt; margin: 0; padding: 0;
+  font-family: Arial, sans-serif;
+  display: flex;
+  background: #f5f8fb;
+}
+.sidebar {
+  width: 180pt;
+  background: #1a3a5c;
+  padding: 30pt 20pt;
+}
+.section-label p {
+  color: #d4a84b;
+  font-size: 11pt;
+  font-weight: bold;
+  margin: 0 0 8pt 0;
+}
+.section-title p {
+  color: #ffffff;
+  font-size: 20pt;
+  font-weight: bold;
+  margin: 0;
+}
+.main {
+  flex: 1;
+  padding: 20pt 25pt;
+}
+.innovation {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 12pt;
+  background: #ffffff;
+  padding: 12pt 14pt;
+  border-radius: 8pt;
+}
+.inno-num {
+  background: #2d5f8a;
+  width: 24pt;
+  height: 24pt;
+  border-radius: 50%;
+  margin-right: 12pt;
+  flex-shrink: 0;
+}
+.inno-num p {
+  color: #ffffff;
+  font-size: 11pt;
+  font-weight: bold;
+  margin: 0;
+  text-align: center;
+  line-height: 24pt;
+}
+.inno-content {
+  flex: 1;
+}
+.inno-title p {
+  color: #1a3a5c;
+  font-size: 11pt;
+  font-weight: bold;
+  margin: 0 0 4pt 0;
+}
+.inno-desc p {
+  color: #5a6b7d;
+  font-size: 9pt;
+  margin: 0;
+  line-height: 1.4;
+}
+.inno-tag {
+  display: inline-block;
+  background: #e8f4fd;
+  padding: 2pt 8pt;
+  border-radius: 10pt;
+  margin-top: 4pt;
+}
+.inno-tag p {
+  color: #2d5f8a;
+  font-size: 8pt;
+  margin: 0;
+}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="section-label"><p>CHAPTER 04</p></div>
+  <div class="section-title"><p>算法创新设计</p></div>
+</div>
+<div class="main">
+  <div class="innovation">
+    <div class="inno-num"><p>1</p></div>
+    <div class="inno-content">
+      <div class="inno-title"><p>纯软件多传感器同步算法</p></div>
+      <div class="inno-desc"><p>以500Hz ECG硬件中断为全局时基，通过状态机和动态计数实现100Hz PPG精确同步</p></div>
+      <div class="inno-tag"><p>±1μs精度</p></div>
+    </div>
+  </div>
+  <div class="innovation">
+    <div class="inno-num"><p>2</p></div>
+    <div class="inno-content">
+      <div class="inno-title"><p>跨模态电-血流动力学耦合特征</p></div>
+      <div class="inno-desc"><p>引入相位锁定值(PLV)量化心血管与血糖调节的非线性耦合强度</p></div>
+      <div class="inno-tag"><p>PLV指标</p></div>
+    </div>
+  </div>
+  <div class="innovation">
+    <div class="inno-num"><p>3</p></div>
+    <div class="inno-content">
+      <div class="inno-title"><p>改进ResNet34-1D回归预测算法</p></div>
+      <div class="inno-desc"><p>多尺度感知一维卷积核提取ECG形态、PPG时频、PLV特征，残差连接解决梯度消失</p></div>
+      <div class="inno-tag"><p>50维特征</p></div>
+    </div>
+  </div>
+  <div class="innovation">
+    <div class="inno-num"><p>4</p></div>
+    <div class="inno-content">
+      <div class="inno-title"><p>全双工动态多级数据帧封装</p></div>
+      <div class="inno-desc"><p>USART1全双工异步串口通信，自定义动态帧封装协议，确保双模态高频数据可靠传输</p></div>
+      <div class="inno-tag"><p>115200bps</p></div>
+    </div>
+  </div>
+</div>
+</body>
+</html>

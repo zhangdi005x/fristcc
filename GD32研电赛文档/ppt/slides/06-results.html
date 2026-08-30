@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+html { background: #f5f8fb; }
+body {
+  width: 720pt; height: 405pt; margin: 0; padding: 0;
+  font-family: Arial, sans-serif;
+  display: flex;
+  background: #f5f8fb;
+}
+.sidebar {
+  width: 180pt;
+  background: #1a3a5c;
+  padding: 30pt 20pt;
+}
+.section-label p {
+  color: #d4a84b;
+  font-size: 11pt;
+  font-weight: bold;
+  margin: 0 0 8pt 0;
+}
+.section-title p {
+  color: #ffffff;
+  font-size: 20pt;
+  font-weight: bold;
+  margin: 0;
+}
+.main {
+  flex: 1;
+  padding: 20pt 25pt;
+}
+.results-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 12pt;
+  margin-bottom: 14pt;
+}
+.result-card {
+  background: #ffffff;
+  border-radius: 8pt;
+  padding: 14pt;
+  text-align: center;
+}
+.result-label p {
+  color: #5a6b7d;
+  font-size: 10pt;
+  margin: 0 0 6pt 0;
+}
+.result-value p {
+  color: #1a3a5c;
+  font-size: 26pt;
+  font-weight: bold;
+  margin: 0;
+}
+.result-unit p {
+  color: #2d5f8a;
+  font-size: 10pt;
+  margin: 0;
+}
+.ceg-section {
+  background: #ffffff;
+  border-radius: 8pt;
+  padding: 14pt;
+}
+.ceg-title p {
+  color: #1a3a5c;
+  font-size: 12pt;
+  font-weight: bold;
+  margin: 0 0 10pt 0;
+  text-align: center;
+}
+.ceg-bar {
+  display: flex;
+  height: 28pt;
+  border-radius: 6pt;
+  overflow: hidden;
+  margin-bottom: 8pt;
+}
+.ceg-a {
+  background: #27ae60;
+  width: 75%;
+}
+.ceg-a p {
+  color: #ffffff;
+  font-size: 10pt;
+  font-weight: bold;
+  margin: 0;
+  text-align: center;
+  line-height: 28pt;
+}
+.ceg-b {
+  background: #2ecc71;
+  width: 20%;
+}
+.ceg-b p {
+  color: #ffffff;
+  font-size: 10pt;
+  font-weight: bold;
+  margin: 0;
+  text-align: center;
+  line-height: 28pt;
+}
+.ceg-other {
+  background: #e74c3c;
+  width: 5%;
+}
+.ceg-legend {
+  display: flex;
+  justify-content: center;
+  gap: 20pt;
+}
+.ceg-legend p {
+  color: #5a6b7d;
+  font-size: 9pt;
+  margin: 0;
+}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="section-label"><p>CHAPTER 05</p></div>
+  <div class="section-title"><p>测试验证结果</p></div>
+</div>
+<div class="main">
+  <div class="results-grid">
+    <div class="result-card">
+      <div class="result-label"><p>平均绝对误差 (MAE)</p></div>
+      <div class="result-value"><p>1.10</p></div>
+      <div class="result-unit"><p>mmol/L</p></div>
+    </div>
+    <div class="result-card">
+      <div class="result-label"><p>均方根误差 (RMSE)</p></div>
+      <div class="result-value"><p>1.47</p></div>
+      <div class="result-unit"><p>mmol/L</p></div>
+    </div>
+    <div class="result-card">
+      <div class="result-label"><p>决定系数 (R²)</p></div>
+      <div class="result-value"><p>0.80</p></div>
+      <div class="result-unit"><p></p></div>
+    </div>
+    <div class="result-card">
+      <div class="result-label"><p>盲测MAE (5人)</p></div>
+      <div class="result-value"><p>0.58</p></div>
+      <div class="result-unit"><p>mmol/L</p></div>
+    </div>
+  </div>
+  <div class="ceg-section">
+    <div class="ceg-title"><p>Clarke误差网格分析 (CEG)</p></div>
+    <div class="ceg-bar">
+      <div class="ceg-a"><p>A区 75%</p></div>
+      <div class="ceg-b"><p>B区 20.4%</p></div>
+      <div class="ceg-other"></div>
+    </div>
+    <div class="ceg-legend">
+      <p>A+B临床可接受区: 95.4%</p>
+      <p>C+D+E区: 4.6%</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>

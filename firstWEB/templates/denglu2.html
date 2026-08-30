@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>温泉生理信号采集系统 - 注册</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Arial', sans-serif;
+        }
+        body {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
+                        url('denglu.png') no-repeat center center fixed;
+            background-size: cover;
+            padding: 20px;
+        }
+        .register-container {
+            background: rgba(255, 255, 255, 0.1);
+            backdrop-filter: blur(10px);
+            border-radius: 20px;
+            padding: 40px 30px;
+            width: 100%;
+            max-width: 450px;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.5);
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            text-align: center;
+        }
+        .logo {
+            width: 80px;
+            height: 80px;
+            margin: 0 auto 20px;
+            background: rgba(255, 255, 255, 0.2);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 40px;
+            color: #4a90e2;
+        }
+        h1 {
+            color: #fff;
+            font-size: 28px;
+            margin-bottom: 10px;
+            text-shadow: 0 2px 5px rgba(0, 0, 0, 0.3);
+        }
+        .subtitle {
+            color: #d1e0ff;
+            font-size: 14px;
+            margin-bottom: 30px;
+            line-height: 1.5;
+        }
+        .form-group {
+            margin-bottom: 20px;
+            text-align: left;
+        }
+        label {
+            display: block;
+            color: #fff;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        input {
+            width: 100%;
+            padding: 12px 15px;
+            border: none;
+            border-radius: 10px;
+            background: rgba(255, 255, 255, 0.9);
+            font-size: 16px;
+            color: #333;
+            outline: none;
+            transition: all 0.3s ease;
+        }
+        input:focus {
+            background: rgba(255, 255, 255, 1);
+            box-shadow: 0 0 10px rgba(74, 144, 226, 0.7);
+        }
+        .btn {
+            width: 100%;
+            padding: 14px;
+            border: none;
+            border-radius: 10px;
+            color: white;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            margin-top: 5px;
+        }
+        .btn-register {
+            background: linear-gradient(135deg, #4a90e2, #2c5aa0);
+        }
+        .btn-back {
+            background: linear-gradient(135deg, #666, #444);
+        }
+        .btn-send-code {
+            background: linear-gradient(135deg, #9b59b6, #8e44ad);
+            padding: 10px;
+            font-size: 14px;
+            width: auto;
+            min-width: 120px;
+        }
+        .btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 7px 15px rgba(255, 255, 255, 0.2);
+        }
+        .btn-register:hover {
+            background: linear-gradient(135deg, #2c5aa0, #4a90e2);
+        }
+        .btn-back:hover {
+            background: linear-gradient(135deg, #444, #666);
+        }
+        .btn-send-code:hover {
+            background: linear-gradient(135deg, #8e44ad, #9b59b6);
+        }
+        .button-group {
+            display: flex;
+            gap: 10px;
+            margin-top: 10px;
+        }
+        .button-group .btn {
+            flex: 1;
+        }
+        .link-group {
+            margin-top: 20px;
+            text-align: center;
+        }
+        .link-group a {
+            color: #a3d9ff;
+            text-decoration: none;
+            font-size: 14px;
+            margin: 0 10px;
+        }
+        .link-group a:hover {
+            text-decoration: underline;
+        }
+        .footer {
+            margin-top: 30px;
+            color: rgba(255, 255, 255, 0.7);
+            font-size: 12px;
+            line-height: 1.6;
+        }
+        .hot-spring-icon {
+            font-size: 20px;
+            margin-right: 5px;
+            vertical-align: middle;
+        }
+        .requirements {
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 10px;
+            padding: 15px;
+            margin-top: 20px;
+            font-size: 13px;
+            text-align: left;
+        }
+        .requirements h3 {
+            color: #fff;
+            margin-bottom: 8px;
+            font-size: 15px;
+        }
+        .requirements p {
+            color: #d1e0ff;
+            margin-bottom: 5px;
+        }
+        .requirements ul {
+            color: #d1e0ff;
+            padding-left: 20px;
+            margin-top: 8px;
+        }
+        .requirements li {
+            margin-bottom: 3px;
+        }
+        .password-strength {
+            margin-top: 5px;
+            height: 5px;
+            border-radius: 2px;
+            background: #555;
+            overflow: hidden;
+        }
+        .strength-meter {
+            height: 100%;
+            width: 0%;
+            border-radius: 2px;
+            transition: width 0.3s, background 0.3s;
+        }
+        .strength-text {
+            font-size: 12px;
+            margin-top: 5px;
+            color: #d1e0ff;
+        }
+        .terms {
+            margin-top: 20px;
+            text-align: center;
+        }
+        .terms label {
+            display: inline;
+            color: #d1e0ff;
+            font-size: 13px;
+        }
+        .terms a {
+            color: #a3d9ff;
+            text-decoration: none;
+        }
+        .terms a:hover {
+            text-decoration: underline;
+        }
+        .verification-group {
+            display: flex;
+            gap: 10px;
+        }
+        .verification-group input {
+            flex: 1;
+        }
+        .verification-group button {
+            flex: 0 0 auto;
+        }
+        .countdown {
+            font-size: 14px;
+            color: #9b59b6;
+            font-weight: bold;
+            margin-top: 5px;
+            display: none;
+        }
+        .status-message {
+            margin-top: 15px;
+            padding: 10px;
+            border-radius: 8px;
+            font-size: 14px;
+            display: none;
+        }
+        .status-success {
+            background: rgba(46, 204, 113, 0.2);
+            color: #2ecc71;
+        }
+        .status-error {
+            background: rgba(231, 76, 60, 0.2);
+            color: #e74c3c;
+        }
+        .loading-spinner {
+            display: none;
+            width: 20px;
+            height: 20px;
+            border: 3px solid rgba(255, 255, 255, 0.3);
+            border-radius: 50%;
+            border-top-color: #fff;
+            animation: spin 1s ease-in-out infinite;
+            margin: 0 auto 10px;
+        }
+        @keyframes spin {
+            to { transform: rotate(360deg); }
+        }
+        @media (max-width: 480px) {
+            .register-container {
+                padding: 30px 20px;
+            }
+            h1 {
+                font-size: 24px;
+            }
+            .button-group {
+                flex-direction: column;
+            }
+            .verification-group {
+                flex-direction: column;
+            }
+            .btn-send-code {
+                width: 100%;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="register-container">
+        <div class="logo">♨</div>
+        <h1>注册新账户</h1>
+        <p class="subtitle">创建账户以使用温泉生理信号采集系统，享受个性化健康监控服务。</p>
+        <form id="registerForm">
+            <div class="form-group">
+                <label for="username">用户名</label>
+                <input type="text" id="username" placeholder="输入用户名（3-20个字符）" required>
+            </div>
+            <div class="form-group">
+                <label for="email">邮箱地址</label>
+                <input type="email" id="email" placeholder="输入有效的邮箱地址" required>
+            </div>
+            <div class="form-group">
+                <label for="password">密码</label>
+                <input type="password" id="password" placeholder="输入密码（至少8个字符）" required>
+                <div class="password-strength">
+                    <div class="strength-meter" id="strengthMeter"></div>
+                </div>
+                <div class="strength-text" id="strengthText">密码强度：无</div>
+            </div>
+            <div class="form-group">
+                <label for="confirmPassword">确认密码</label>
+                <input type="password" id="confirmPassword" placeholder="再次输入密码" required>
+            </div>
+            <div class="form-group">
+                <label for="verificationCode">邮箱验证码</label>
+                <div class="verification-group">
+                    <input type="text" id="verificationCode" placeholder="输入6位验证码" required>
+                    <button type="button" class="btn btn-send-code" id="sendCodeBtn">发送验证码</button>
+                </div>
+                <div class="countdown" id="countdown">验证码有效期：<span id="timer">300</span>秒</div>
+            </div>
+            <div class="terms">
+                <input type="checkbox" id="agreeTerms" required>
+                <label for="agreeTerms">我同意<a href="#">服务条款</a>和<a href="#">隐私政策</a></label>
+            </div>
+            <div class="loading-spinner" id="loadingSpinner"></div>
+            <div class="status-message" id="statusMessage"></div>
+            <button type="submit" class="btn btn-register">注册账户</button>
+            <div class="button-group">
+                <button type="button" class="btn btn-back" id="backBtn">返回登录</button>
+            </div>
+        </form>
+        <div class="link-group">
+            <a href="#" id="loginLink">已有账户？去登录</a>
+            <a href="forgot-password.html">忘记密码？</a>
+        </div>
+
+        <div class="requirements">
+            <h3>注册要求：</h3>
+            <p>为了确保账户安全和系统正常运行，请遵守以下要求：</p>
+            <ul>
+                <li>用户名：3-20个字符，可包含字母、数字和下划线</li>
+                <li>密码：至少8个字符，包含大小写字母和数字</li>
+                <li>邮箱：需使用有效邮箱地址，用于账户验证和密码找回</li>
+                <li>请确保您已年满18周岁，或有监护人陪同使用</li>
+            </ul>
+        </div>
+
+        <div class="footer">
+            <p><span class="hot-spring-icon">🌊</span> 注册后，您将可以访问温泉环境下的生理信号监控系统，获取个性化健康建议。</p>
+            <p>系统将在24小时内发送验证邮件至您提供的邮箱地址。</p>
+        </div>
+    </div>
+
+    <script>
+        // ========== 全局配置 ==========
+        // 配置服务器地址，方便后续部署时统一修改
+        const API_BASE_URL = 'http://127.0.0.1:8000'; // 可根据实际服务器地址修改
+        const LOGIN_PAGE_URL = `${API_BASE_URL}/denglu`; // 登录页面地址
+        const SEND_VERIFICATION_CODE_API = `${API_BASE_URL}/send_verification_code`; // 发送验证码接口
+        const REGISTER_API = `${API_BASE_URL}/register`; // 注册接口
+
+        // 全局变量存储验证码和倒计时
+        let verificationCode = null;
+        let countdownInterval = null;
+        let countdown = 300; // 5分钟
+
+        // 页面加载完成后执行初始化
+        window.onload = function() {
+            console.log('温泉生理信号采集系统注册界面已加载。');
+            console.log('当前配置：', { API_BASE_URL, LOGIN_PAGE_URL, SEND_VERIFICATION_CODE_API, REGISTER_API });
+
+            // 设置登录链接
+            document.getElementById('loginLink').href = LOGIN_PAGE_URL;
+        };
+
+        // 发送验证码按钮事件
+        document.getElementById('sendCodeBtn').addEventListener('click', async function() {
+            const email = document.getElementById('email').value.trim();
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+            if (!email) {
+                showStatus('请输入邮箱地址', 'error');
+                return;
+            }
+
+            if (!emailRegex.test(email)) {
+                showStatus('请输入有效的邮箱地址', 'error');
+                return;
+            }
+
+            // 禁用发送按钮
+            const sendBtn = document.getElementById('sendCodeBtn');
+            sendBtn.disabled = true;
+            sendBtn.textContent = '发送中...';
+
+            try {
+                // 调用后端API发送验证码
+                const response = await fetch(SEND_VERIFICATION_CODE_API, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ email: email })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    showStatus('验证码已发送至您的邮箱，请查收', 'success');
+
+                    // 保存验证码（实际应用中应由后端生成）
+                    verificationCode = data.code; // 假设后端返回验证码
+
+                    // 启动倒计时
+                    startCountdown();
+                } else {
+                    showStatus(data.message || '发送验证码失败，请稍后重试', 'error');
+                }
+            } catch (error) {
+                showStatus('网络错误，请检查连接', 'error');
+                console.error('发送验证码失败:', error);
+            } finally {
+                // 恢复发送按钮状态
+                setTimeout(() => {
+                    sendBtn.disabled = false;
+                    sendBtn.textContent = '发送验证码';
+                }, 3000);
+            }
+        });
+
+        // 启动倒计时
+        function startCountdown() {
+            // 显示倒计时
+            const countdownElement = document.getElementById('countdown');
+            countdownElement.style.display = 'block';
+
+            // 清除现有计时器
+            if (countdownInterval) {
+                clearInterval(countdownInterval);
+            }
+
+            // 重置倒计时
+            countdown = 300;
+            document.getElementById('timer').textContent = countdown;
+
+            // 开始倒计时
+            countdownInterval = setInterval(() => {
+                countdown--;
+                document.getElementById('timer').textContent = countdown;
+
+                if (countdown <= 0) {
+                    clearInterval(countdownInterval);
+                    countdownElement.style.display = 'none';
+                    verificationCode = null; // 验证码过期
+                }
+            }, 1000);
+        }
+
+        // 注册表单提交
+        document.getElementById('registerForm').addEventListener('submit', async function(event) {
+            event.preventDefault();
+
+            const username = document.getElementById('username').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const password = document.getElementById('password').value;
+            const confirmPassword = document.getElementById('confirmPassword').value;
+            const inputCode = document.getElementById('verificationCode').value.trim();
+            const agreeTerms = document.getElementById('agreeTerms').checked;
+
+            // 验证表单
+            if (!validateForm(username, email, password, confirmPassword, inputCode, agreeTerms)) {
+                return;
+            }
+
+            // 显示加载状态
+            const registerBtn = document.querySelector('.btn-register');
+            const loadingSpinner = document.getElementById('loadingSpinner');
+            registerBtn.disabled = true;
+            registerBtn.textContent = '注册中...';
+            loadingSpinner.style.display = 'block';
+            statusMessage.style.display = 'none';
+
+            try {
+                // 调用后端注册API - 只发送用户名、邮箱和密码
+                const response = await fetch(REGISTER_API, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({
+                        username: username,
+                        email: email,
+                        password: password
+                    })
+                });
+
+                const data = await response.json();
+
+                if (response.ok && data.success) {
+                    showStatus('注册成功！正在跳转到登录页面...', 'success');
+
+                    // 延迟跳转
+                    setTimeout(() => {
+                        window.location.href = LOGIN_PAGE_URL;
+                    }, 2000);
+                } else {
+                    showStatus(data.message || '注册失败，请稍后重试', 'error');
+                }
+            } catch (error) {
+                showStatus('网络错误，请检查连接', 'error');
+                console.error('注册失败:', error);
+            } finally {
+                // 恢复按钮状态
+                registerBtn.disabled = false;
+                registerBtn.textContent = '注册账户';
+                loadingSpinner.style.display = 'none';
+            }
+        });
+
+        // 表单验证函数
+        function validateForm(username, email, password, confirmPassword, inputCode, agreeTerms) {
+            // 重置状态
+            hideStatus();
+
+            if (!agreeTerms) {
+                showStatus('请同意服务条款和隐私政策', 'error');
+                return false;
+            }
+
+            if (!username || !email || !password || !confirmPassword || !inputCode) {
+                showStatus('请填写所有必填字段！', 'error');
+                return false;
+            }
+
+            if (username.length < 3 || username.length > 20) {
+                showStatus('用户名长度需在3-20个字符之间', 'error');
+                return false;
+            }
+
+            const emailRegex = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+            if (!emailRegex.test(email)) {
+                showStatus('请输入有效的邮箱地址', 'error');
+                return false;
+            }
+
+            if (password.length < 8) {
+                showStatus('密码长度至少为8个字符', 'error');
+                return false;
+            }
+
+            if (password !== confirmPassword) {
+                showStatus('两次输入的密码不一致', 'error');
+                return false;
+            }
+
+            // 验证码验证
+            if (!verificationCode) {
+                showStatus('验证码已过期，请重新获取', 'error');
+                return false;
+            }
+
+            if (inputCode !== verificationCode) {
+                showStatus('验证码错误，请重新输入', 'error');
+                return false;
+            }
+
+            return true;
+        }
+
+        // 显示状态消息
+        function showStatus(message, type) {
+            const statusMessage = document.getElementById('statusMessage');
+            statusMessage.textContent = message;
+            statusMessage.className = 'status-message';
+            statusMessage.classList.add(type === 'success' ? 'status-success' : 'status-error');
+            statusMessage.style.display = 'block';
+
+            // 5秒后自动隐藏
+            setTimeout(() => {
+                statusMessage.style.display = 'none';
+            }, 5000);
+        }
+
+        // 隐藏状态消息
+        function hideStatus() {
+            const statusMessage = document.getElementById('statusMessage');
+            statusMessage.style.display = 'none';
+        }
+
+        // 返回登录按钮
+        document.getElementById('backBtn').addEventListener('click', function() {
+            window.location.href = LOGIN_PAGE_URL;
+        });
+
+        // 密码强度检测
+        document.getElementById('password').addEventListener('input', function() {
+            const password = this.value;
+            const strengthMeter = document.getElementById('strengthMeter');
+            const strengthText = document.getElementById('strengthText');
+
+            let strength = 0;
+            let text = '密码强度：';
+            let color = '#e74c3c';
+
+            if (password.length >= 8) strength++;
+            if (/[a-z]/.test(password)) strength++;
+            if (/[A-Z]/.test(password)) strength++;
+            if (/[0-9]/.test(password)) strength++;
+            if (/[^A-Za-z0-9]/.test(password)) strength++;
+
+            switch(strength) {
+                case 0:
+                case 1:
+                    text += '弱';
+                    color = '#e74c3c';
+                    strengthMeter.style.width = '20%';
+                    break;
+                case 2:
+                case 3:
+                    text += '中';
+                    color = '#f39c12';
+                    strengthMeter.style.width = '60%';
+                    break;
+                case 4:
+                case 5:
+                    text += '强';
+                    color = '#2ecc71';
+                    strengthMeter.style.width = '100%';
+                    break;
+            }
+
+            strengthMeter.style.background = color;
+            strengthText.textContent = text;
+            strengthText.style.color = color;
+        });
+    </script>
+</body>
+</html>

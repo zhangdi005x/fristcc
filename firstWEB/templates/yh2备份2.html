@@ -1,0 +1,1895 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>个人健康体检报告</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        :root {
+            --primary-blue: #0056b3;
+            --glass-bg: rgba(255, 255, 255, 0.95);
+            --glass-border: rgba(255, 255, 255, 0.3);
+            --card-shadow: 0 8px 32px 0 rgba(31, 38, 135, 0.15);
+        }
+
+        body {
+            background: linear-gradient(135deg, #e0f2f1 0%, #bbdefb 100%);
+            color: #333;
+            padding: 20px;
+            min-height: 100vh;
+            font-family: 'Segoe UI', 'Microsoft YaHei', 'SimHei', sans-serif;
+        }
+
+        /* 顶部导航栏 - Glassmorphism */
+        .top-navbar {
+            background: var(--glass-bg);
+            backdrop-filter: blur(10px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 15px 30px;
+            margin-bottom: 24px;
+            box-shadow: var(--card-shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            position: sticky;
+            top: 20px;
+            z-index: 1000;
+        }
+
+        .nav-brand {
+            font-size: 24px;
+            font-weight: 700;
+            background: linear-gradient(135deg, #0056b3, #007bff);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            text-decoration: none;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .nav-controls {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .btn-nav {
+            padding: 10px 20px;
+            border-radius: 12px;
+            border: none;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+            font-size: 14px;
+        }
+
+        .btn-primary {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            box-shadow: 0 4px 15px rgba(0, 123, 255, 0.3);
+        }
+        .btn-primary:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(0, 123, 255, 0.4);
+        }
+
+        .btn-secondary {
+            background: #6c757d;
+            color: white;
+        }
+        .btn-secondary:hover { background: #545b62; transform: translateY(-2px); }
+
+        .btn-user {
+            background: rgba(0, 123, 255, 0.1);
+            color: #007bff;
+            border: 1px solid rgba(0, 123, 255, 0.2);
+        }
+        .btn-user:hover { background: rgba(0, 123, 255, 0.2); }
+
+        /* 报告容器 - Glassmorphism */
+        .report-container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: var(--glass-bg);
+            backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 20px;
+            box-shadow: var(--card-shadow);
+            padding: 40px;
+            position: relative;
+        }
+
+        /* 报告标题 */
+        .report-header {
+            text-align: center;
+            margin-bottom: 40px;
+            padding-bottom: 25px;
+            border-bottom: 3px solid transparent;
+            border-image: linear-gradient(90deg, transparent, #007bff, transparent) 1;
+        }
+
+        .report-title {
+            font-size: 36px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #0056b3, #00bcd4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            margin-bottom: 10px;
+            letter-spacing: 2px;
+        }
+
+        .report-subtitle {
+            font-size: 18px;
+            color: #666;
+            margin-bottom: 15px;
+        }
+
+        .report-number {
+            font-size: 14px;
+            color: #007bff;
+            background: rgba(0, 123, 255, 0.1);
+            padding: 8px 20px;
+            border-radius: 20px;
+            display: inline-block;
+            font-weight: 600;
+            border: 1px solid rgba(0, 123, 255, 0.2);
+        }
+
+        /* 基本信息 - Modern Gradient */
+        .basic-info-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 20px;
+            margin-bottom: 40px;
+            padding: 25px;
+            background: linear-gradient(135deg, #f5f7fa 0%, #e4edf5 100%);
+            border-radius: 16px;
+            border: 1px solid rgba(255, 255, 255, 0.5);
+            box-shadow: inset 0 2px 4px rgba(0,0,0,0.05);
+        }
+
+        .info-item {
+            display: flex;
+            flex-direction: column;
+            padding: 10px;
+            background: rgba(255, 255, 255, 0.7);
+            border-radius: 12px;
+            transition: transform 0.2s;
+        }
+        .info-item:hover { transform: translateY(-2px); background: white; }
+
+        .info-label {
+            font-size: 13px;
+            color: #666;
+            margin-bottom: 6px;
+            font-weight: 500;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .info-value {
+            font-size: 20px;
+            font-weight: 700;
+            color: #2c3e50;
+        }
+
+        /* 体检指标卡片 - 3D Hover Effect */
+        .indicators-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .indicator-card {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            transition: all 0.3s ease;
+            position: relative;
+            overflow: hidden;
+        }
+        .indicator-card:hover {
+            transform: translateY(-5px) rotateX(2deg);
+            box-shadow: 0 12px 30px rgba(0,0,0,0.1);
+        }
+        .indicator-card::before {
+            content: '';
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 4px;
+            background: linear-gradient(90deg, #007bff, #00bcd4);
+        }
+
+        .indicator-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 15px;
+        }
+
+        .indicator-name {
+            font-size: 18px;
+            font-weight: 600;
+            color: #2c3e50;
+        }
+
+        .indicator-value {
+            font-size: 32px;
+            font-weight: 800;
+            background: linear-gradient(135deg, #007bff, #00bcd4);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .indicator-status {
+            padding: 6px 14px;
+            border-radius: 20px;
+            font-size: 12px;
+            font-weight: 600;
+            letter-spacing: 0.5px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .status-normal { background-color: #d4edda; color: #155724; }
+        .status-warning { background-color: #fff3cd; color: #856404; }
+        .status-danger { background-color: #f8d7da; color: #721c24; }
+
+        .indicator-range {
+            font-size: 13px;
+            color: #666;
+            margin-top: 8px;
+            font-weight: 500;
+        }
+        .indicator-desc {
+            font-size: 13px;
+            color: #555;
+            margin-top: 12px;
+            line-height: 1.5;
+            background: #f8f9fa;
+            padding: 10px;
+            border-radius: 8px;
+            border-left: 3px solid #007bff;
+        }
+
+        .progress-bar {
+            height: 10px;
+            background-color: #e9ecef;
+            border-radius: 5px;
+            margin-top: 15px;
+            overflow: hidden;
+            box-shadow: inset 0 1px 3px rgba(0,0,0,0.1);
+        }
+
+        .progress-fill {
+            height: 100%;
+            border-radius: 5px;
+            transition: width 1s ease-in-out;
+            background: linear-gradient(90deg, #007bff, #00bcd4);
+        }
+
+        /* 图表区域 - Glass Effect */
+        .charts-section {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+            gap: 24px;
+            margin-bottom: 40px;
+        }
+
+        .chart-container {
+            background: white;
+            border-radius: 16px;
+            padding: 24px;
+            border: 1px solid rgba(0,0,0,0.05);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+
+        .chart-title {
+            font-size: 18px;
+            font-weight: 700;
+            color: #2c3e50;
+            margin-bottom: 20px;
+            padding-bottom: 12px;
+            border-bottom: 2px solid #f0f0f0;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .chart-tip {
+            font-size: 12px;
+            color: #007bff;
+            font-weight: 600;
+            background: rgba(0, 123, 255, 0.1);
+            padding: 4px 12px;
+            border-radius: 12px;
+        }
+
+        .chart-wrapper {
+            height: 280px;
+            position: relative;
+        }
+
+        /* 健康评估区域 - Animated Gradient */
+        .assessment-section {
+            background: linear-gradient(135deg, #e3f2fd 0%, #bbdefb 100%);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255,255,255,0.5);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+            position: relative;
+            overflow: hidden;
+        }
+        .assessment-section::before {
+            content: '';
+            position: absolute;
+            top: -50%;
+            left: -50%;
+            width: 200%;
+            height: 200%;
+            background: radial-gradient(circle, rgba(255,255,255,0.4) 0%, transparent 70%);
+            animation: pulse 4s ease-in-out infinite;
+        }
+        @keyframes pulse {
+            0%, 100% { transform: scale(1); opacity: 0.5; }
+            50% { transform: scale(1.1); opacity: 0.8; }
+        }
+
+        .assessment-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: #0056b3;
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            position: relative;
+            z-index: 1;
+        }
+        .assessment-title i {
+            margin-right: 12px;
+            font-size: 28px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+        }
+
+        .assessment-content {
+            line-height: 1.8;
+            color: #333;
+            position: relative;
+            z-index: 1;
+            font-size: 15px;
+        }
+
+        .assessment-list {
+            list-style: none;
+            padding-left: 0;
+            margin-top: 20px;
+        }
+
+        .assessment-list li {
+            padding: 12px 0;
+            border-bottom: 1px dashed rgba(0,0,0,0.1);
+            display: flex;
+            align-items: flex-start;
+            font-weight: 500;
+        }
+        .assessment-list li:last-child { border-bottom: none; }
+        .assessment-list li i {
+            margin-right: 12px;
+            color: #007bff;
+            font-size: 18px;
+            min-width: 24px;
+            text-align: center;
+        }
+
+        /* 医生建议区域 - Warm Gradient */
+        .advice-section {
+            background: linear-gradient(135deg, #fff8e1 0%, #ffecb3 100%);
+            border-radius: 16px;
+            padding: 30px;
+            margin-bottom: 30px;
+            border: 1px solid rgba(255,255,255,0.5);
+            box-shadow: 0 4px 20px rgba(0,0,0,0.05);
+        }
+
+        .advice-title {
+            font-size: 24px;
+            font-weight: 800;
+            color: #f57c00;
+            margin-bottom: 25px;
+            display: flex;
+            align-items: center;
+        }
+        .advice-title i {
+            margin-right: 12px;
+            font-size: 28px;
+            filter: drop-shadow(0 2px 4px rgba(0,0,0,0.1));
+        }
+
+        .advice-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(260px, 1fr));
+            gap: 20px;
+        }
+
+        .advice-item {
+            background: white;
+            border-radius: 12px;
+            padding: 24px;
+            border-left: 5px solid #ff9800;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            transition: transform 0.3s ease;
+        }
+        .advice-item:hover { transform: translateX(5px); }
+
+        .advice-item-title {
+            font-size: 17px;
+            font-weight: 700;
+            color: #e65100;
+            margin-bottom: 12px;
+            display: flex;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .advice-item-content {
+            font-size: 14px;
+            color: #555;
+            line-height: 1.7;
+        }
+
+        /* 控制按钮区域 */
+        .controls-section {
+            display: flex;
+            justify-content: center;
+            gap: 20px;
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #f0f0f0;
+        }
+
+        .btn {
+            padding: 14px 32px;
+            border: none;
+            border-radius: 12px;
+            font-size: 16px;
+            font-weight: 700;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.1);
+        }
+        .btn:hover { transform: translateY(-3px); box-shadow: 0 8px 25px rgba(0,0,0,0.2); }
+
+        /* 页脚信息 */
+        .report-footer {
+            margin-top: 40px;
+            padding-top: 30px;
+            border-top: 2px solid #f0f0f0;
+            text-align: center;
+            color: #666;
+            font-size: 14px;
+        }
+
+        .hospital-info {
+            font-weight: 800;
+            color: #007bff;
+            margin-bottom: 10px;
+            font-size: 16px;
+        }
+
+        .disclaimer {
+            font-size: 12px;
+            color: #999;
+            margin-top: 15px;
+            line-height: 1.6;
+            max-width: 800px;
+            margin-left: auto;
+            margin-right: auto;
+        }
+
+        /* 模态框 - Enhanced */
+        .modal-content {
+            border-radius: 20px;
+            border: none;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+        .modal-header {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            border-radius: 20px 20px 0 0;
+            padding: 24px 30px;
+        }
+        .modal-title {
+            font-weight: 800;
+            font-size: 22px;
+        }
+        .user-avatar-lg {
+            width: 90px;
+            height: 90px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #007bff, #00bcd4);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 36px;
+            font-weight: 800;
+            margin: 0 auto 20px;
+            box-shadow: 0 8px 20px rgba(0, 123, 255, 0.3);
+            border: 4px solid white;
+        }
+        .form-label {
+            font-weight: 700;
+            color: #495057;
+            margin-bottom: 8px;
+            font-size: 14px;
+        }
+        .form-control, .form-select {
+            padding: 12px 16px;
+            border: 2px solid #e9ecef;
+            border-radius: 10px;
+            transition: all 0.3s;
+            font-size: 15px;
+        }
+        .form-control:focus, .form-select:focus {
+            border-color: #007bff;
+            box-shadow: 0 0 0 0.3rem rgba(0, 123, 255, 0.15);
+        }
+
+        /* 加载中样式 - Modern */
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(255, 255, 255, 0.95);
+            backdrop-filter: blur(10px);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 9999;
+            font-size: 18px;
+            color: #007bff;
+        }
+        .loading-spinner {
+            width: 60px;
+            height: 60px;
+            border: 4px solid rgba(0, 123, 255, 0.1);
+            border-radius: 50%;
+            border-top: 4px solid #007bff;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+            position: relative;
+        }
+        .loading-spinner::after {
+            content: '';
+            position: absolute;
+            top: -8px;
+            left: -8px;
+            right: -8px;
+            bottom: -8px;
+            border-radius: 50%;
+            border: 2px solid transparent;
+            border-top-color: #00bcd4;
+            animation: spin 2s linear infinite;
+        }
+
+        /* 区域加载样式 */
+        .section-loading {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            padding: 50px 0;
+            color: #007bff;
+            gap: 15px;
+        }
+        .section-spinner {
+            width: 40px;
+            height: 40px;
+            border: 3px solid rgba(0, 123, 255, 0.1);
+            border-top: 3px solid #007bff;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+        }
+        .section-loading p {
+            font-weight: 600;
+            color: #666;
+        }
+
+        .empty-data {
+            color: #adb5bd;
+            font-style: italic;
+        }
+
+        /* 打印样式 */
+        @media print {
+            body { background: white; }
+            .top-navbar, .controls-section { display: none; }
+            .report-container {
+                box-shadow: none;
+                border: none;
+                padding: 20px;
+                background: white;
+            }
+        }
+
+        /* 响应式调整 */
+        @media (max-width: 768px) {
+            .nav-controls { flex-wrap: wrap; justify-content: center; }
+            .btn-nav { font-size: 13px; padding: 8px 16px; }
+            .report-container { padding: 24px; }
+            .report-title { font-size: 28px; }
+            .indicators-section, .charts-section { grid-template-columns: 1fr; }
+            .controls-section { flex-direction: column; }
+            .btn { width: 100%; }
+        }
+
+        /* AI内容动画 */
+        .ai-fade-in {
+            animation: fadeIn 0.8s ease-out;
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 重试按钮样式 */
+        .retry-button {
+            background: linear-gradient(135deg, #007bff, #0056b3);
+            color: white;
+            border: none;
+            padding: 12px 24px;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            margin-top: 15px;
+            transition: all 0.3s;
+        }
+        .retry-button:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 4px 12px rgba(0, 123, 255, 0.3);
+        }
+
+        /* 错误提示样式 */
+        .error-alert {
+            background: #f8d7da;
+            color: #721c24;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 10px 0;
+            border-left: 4px solid #dc3545;
+        }
+    </style>
+</head>
+<body>
+    <!-- 加载中遮罩 -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="loading-spinner"></div>
+        <div id="loadingText">正在初始化智能健康分析系统...</div>
+    </div>
+
+    <!-- 顶部导航栏 -->
+    <div class="top-navbar">
+        <a href="#" class="nav-brand">
+            <span>🏥</span>
+            <span>生理信号采集管理系统</span>
+        </a>
+        <div class="nav-controls">
+            <button class="btn-nav btn-secondary" onclick="window.print()">
+                <span>🖨️</span> 打印报告
+            </button>
+            <button class="btn-nav btn-primary" id="downloadPdfBtn">
+                <span>📥</span> 下载PDF报告
+            </button>
+            <button class="btn-nav btn-user" data-bs-toggle="modal" data-bs-target="#userCenterModal">
+                <span>👤</span> <span id="navUsername">未知用户</span>
+            </button>
+        </div>
+    </div>
+
+    <!-- 报告主体内容 -->
+    <div class="report-container" id="reportContent">
+        <!-- 报告标题区域 -->
+        <div class="report-header">
+            <h1 class="report-title">个人健康体检报告</h1>
+            <div class="report-number" id="reportId">HB-REPORT</div>
+        </div>
+
+        <!-- 基本信息区域 -->
+        <div class="basic-info-section">
+            <div class="info-item">
+                <span class="info-label">姓名</span>
+                <span class="info-value" id="patientName">无名君子</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">性别</span>
+                <span class="info-value" id="patientGender">男</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">年龄</span>
+                <span class="info-value" id="patientAge">45岁</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">身高/体重</span>
+                <span class="info-value" id="patientHeightWeight">175cm / 72kg</span>
+            </div>
+            <div class="info-item">
+                <span class="info-label">报告生成日期</span>
+                <span class="info-value" id="reportDate">2025年9月30日</span>
+            </div>
+        </div>
+
+        <!-- 体检指标区域 -->
+        <div class="indicators-section">
+            <!-- 心率指标 -->
+            <div class="indicator-card">
+                <div class="indicator-header">
+                    <div class="indicator-name">静息心率</div>
+                    <div class="indicator-status status-normal" id="heartRateStatus">正常</div>
+                </div>
+                <div class="indicator-value" id="heartRateValue">72 次/分钟</div>
+                <div class="indicator-range">健康范围：60-100 次/分钟</div>
+                <div class="indicator-desc">
+                    静息心率指安静状态下的心跳次数，数值稳定代表心脏功能状态良好
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="heartRateProgress" style="width: 60%;"></div>
+                </div>
+            </div>
+
+            <!-- 血氧指标 -->
+            <div class="indicator-card">
+                <div class="indicator-header">
+                    <div class="indicator-name">血液含氧量</div>
+                    <div class="indicator-status status-normal" id="oxygenStatus">正常</div>
+                </div>
+                <div class="indicator-value" id="oxygenValue">98%</div>
+                <div class="indicator-range">健康范围：≥95%</div>
+                <div class="indicator-desc">
+                    代表血液携带氧气的能力，数值≥95%说明身体供氧充足，呼吸功能正常
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="oxygenProgress" style="width: 80%;"></div>
+                </div>
+            </div>
+
+            <!-- BMI指标 -->
+            <div class="indicator-card">
+                <div class="indicator-header">
+                    <div class="indicator-name">体重健康指数(BMI)</div>
+                    <div class="indicator-status status-normal" id="bmiStatus">正常</div>
+                </div>
+                <div class="indicator-value" id="bmiValue">23.5</div>
+                <div class="indicator-range">健康范围：18.5-24.0</div>
+                <div class="indicator-desc">
+                    结合身高体重判断胖瘦，处于该区间代表体重标准，无需减重/增重
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="bmiProgress" style="width: 70%;"></div>
+                </div>
+            </div>
+
+            <!-- 睡眠质量指标 -->
+            <div class="indicator-card">
+                <div class="indicator-header">
+                    <div class="indicator-name">睡眠质量得分</div>
+                    <div class="indicator-status status-warning" id="sleepStatus">需要改善</div>
+                </div>
+                <div class="indicator-value" id="sleepQualityValue">76分</div>
+                <div class="indicator-range">优质睡眠：≥80分</div>
+                <div class="indicator-desc">
+                    综合睡眠时长、深度睡眠比例打分，分数越低代表休息越不充分
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="sleepProgress" style="width: 76%;"></div>
+                </div>
+            </div>
+
+            <!-- 综合健康评分 -->
+            <div class="indicator-card" style="grid-column: span 2;">
+                <div class="indicator-header">
+                    <div class="indicator-name">整体健康评分</div>
+                    <div class="indicator-status status-normal" id="healthScoreStatus">状态良好</div>
+                </div>
+                <div class="indicator-value" id="healthScoreValue">84分</div>
+                <div class="indicator-range">等级：优秀(≥90) 良好(80-89) 一般(70-79) 需关注(&lt;70)</div>
+                <div class="indicator-desc">
+                    结合所有指标综合打分，直观反映当前整体健康水平
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="healthScoreProgress" style="width: 84%;"></div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 图表区域 -->
+        <div class="charts-section">
+            <div class="chart-container">
+                <div class="chart-title">
+                    近7天心跳变化
+                    <span class="chart-tip">绿色线=健康区间</span>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="heartRateChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-container">
+                <div class="chart-title">
+                    近7天血氧变化
+                    <span class="chart-tip">绿色线=最低安全值</span>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="oxygenChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-container">
+                <div class="chart-title">
+                    近7天睡眠得分
+                    <span class="chart-tip">蓝色柱越高，睡眠越好</span>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="sleepChart"></canvas>
+                </div>
+            </div>
+            <div class="chart-container">
+                <div class="chart-title">
+                    各项指标健康度
+                    <span class="chart-tip">面积越大，指标越健康</span>
+                </div>
+                <div class="chart-wrapper">
+                    <canvas id="distributionChart"></canvas>
+                </div>
+            </div>
+        </div>
+
+        <!-- 健康评估区域：动态加载后端AI内容 -->
+        <div class="assessment-section" id="assessmentSection">
+            <div class="assessment-title">
+                <span>🏥</span> 健康总结（大白话版）
+            </div>
+            <div class="assessment-content" id="aiAssessmentContent">
+                <div class="section-loading">
+                    <div class="section-spinner"></div>
+                    <p>正在连接智能分析服务...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 医生建议区域：动态加载后端AI内容 -->
+        <div class="advice-section" id="adviceSection">
+            <div class="advice-title">
+                <span>💡</span> 简单易操作的健康建议
+            </div>
+            <div class="advice-grid" id="aiAdviceGrid">
+                <div class="section-loading" style="grid-column: 1 / -1;">
+                    <div class="section-spinner"></div>
+                    <p>正在生成个性化建议...</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- 控制按钮区域 -->
+        <div class="controls-section">
+            <button class="btn btn-primary" id="downloadPdfBtn2">
+                <span>📥</span> 下载PDF报告
+            </button>
+            <button class="btn btn-secondary" id="printReportBtn">
+                <span>🖨️</span> 打印报告
+            </button>
+            <button class="btn btn-primary" id="regenerateBtn" style="display: none;">
+                <span>🔄</span> 重新生成报告
+            </button>
+        </div>
+
+        <!-- 页脚信息 -->
+        <div class="report-footer">
+            <div class="hospital-info">生理系统采集管理系统</div>
+            <div>电子邮箱：2287442756@qq.com</div>
+            <div class="disclaimer">
+                免责声明：本报告基于您提供的生理信号数据进行分析，仅供健康参考，不能替代专业医疗诊断。如有任何健康问题，请及时咨询专业医生。
+            </div>
+        </div>
+    </div>
+
+    <!-- 用户中心模态框 -->
+    <div class="modal fade" id="userCenterModal" tabindex="-1" aria-labelledby="userCenterModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-lg modal-dialog-centered">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title" id="userCenterModalLabel">👤 用户中心</h5>
+                    <button type="button" class="btn-close btn-close-white" data-bs-dismiss="modal" aria-label="Close"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="text-center mb-4">
+                        <div class="user-avatar-lg" id="modalUserAvatar">张</div>
+                        <h4 id="modalUserName">张三</h4>
+                        <p class="text-muted" id="modalUserEmail">邮箱：zhangsan@example.com</p>
+                    </div>
+
+                    <ul class="nav nav-tabs nav-fill mb-3" id="userCenterTab" role="tablist">
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link active" id="profile-tab" data-bs-toggle="tab" data-bs-target="#profile" type="button">基本信息</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="security-tab" data-bs-toggle="tab" data-bs-target="#security" type="button">账户安全</button>
+                        </li>
+                        <li class="nav-item" role="presentation">
+                            <button class="nav-link" id="reports-tab" data-bs-toggle="tab" data-bs-target="#reports" type="button">历史报告</button>
+                        </li>
+                    </ul>
+
+                    <div class="tab-content" id="userCenterTabContent">
+                        <div class="tab-pane fade show active" id="profile" role="tabpanel">
+                            <form id="profileForm">
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">用户名</label>
+                                        <input type="text" class="form-control" id="inputName" value="无名之辈" readonly>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">姓名</label>
+                                        <input type="text" class="form-control" id="inputName2" value="无名之辈" required>
+                                    </div>
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">性别</label>
+                                        <select class="form-select" id="inputGender">
+                                            <option value="男" selected>男</option>
+                                            <option value="女">女</option>
+                                        </select>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">年龄</label>
+                                        <input type="number" class="form-control" id="inputAge" value="45" min="0" max="120" required>
+                                    </div>
+                                </div>
+                                <div class="row mb-3">
+                                    <div class="col-md-6">
+                                        <label class="form-label">身高 (cm)</label>
+                                        <input type="number" class="form-control" id="inputHeight" value="175" min="100" max="250" required>
+                                    </div>
+                                    <div class="col-md-6">
+                                        <label class="form-label">体重 (kg)</label>
+                                        <input type="number" class="form-control" id="inputWeight" value="72" min="30" max="200" step="0.1" required>
+                                    </div>
+                                </div>
+                                <button type="submit" class="btn btn-primary w-100">更新个人信息</button>
+                            </form>
+                        </div>
+
+                        <div class="tab-pane fade" id="security" role="tabpanel">
+                            <form id="securityForm">
+                                <div class="mb-4">
+                                    <h6><i>📧</i> 邮箱绑定</h6>
+                                    <div class="input-group mb-2">
+                                        <input type="email" class="form-control" id="inputNewEmail" placeholder="输入新邮箱地址" value="zhangsan@example.com">
+                                        <button class="btn btn-outline-primary" type="button" id="sendVerifyCodeBtn">发送验证码</button>
+                                    </div>
+                                    <div class="input-group mb-3">
+                                        <input type="text" class="form-control" id="inputVerifyCode" placeholder="输入6位验证码">
+                                        <button class="btn btn-primary" type="button" id="bindEmailBtn">绑定邮箱</button>
+                                    </div>
+                                    <small class="text-muted">绑定邮箱可用于找回密码和接收健康报告。</small>
+                                </div>
+                                <hr>
+                                <div class="mb-3">
+                                    <h6><i>🔒</i> 修改密码</h6>
+                                    <div class="mb-2">
+                                        <label class="form-label">当前密码</label>
+                                        <input type="password" class="form-control" id="inputCurrentPassword" placeholder="输入当前密码">
+                                    </div>
+                                    <div class="mb-2">
+                                        <label class="form-label">新密码</label>
+                                        <input type="password" class="form-control" id="inputNewPassword" placeholder="至少8位字符，包含字母和数字">
+                                    </div>
+                                    <div class="mb-3">
+                                        <label class="form-label">确认新密码</label>
+                                        <input type="password" class="form-control" id="inputConfirmPassword" placeholder="再次输入新密码">
+                                    </div>
+                                    <button type="button" class="btn btn-primary w-100" id="changePasswordBtn">修改密码</button>
+                                </div>
+                            </form>
+                        </div>
+
+                        <div class="tab-pane fade" id="reports" role="tabpanel">
+                            <div class="list-group">
+                                <a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>健康体检报告 (2026年1月)</strong><br>
+                                        <small class="text-muted">生成时间: 2026-01-21 14:30</small>
+                                    </div>
+                                    <button class="btn btn-sm btn-outline-primary">下载</button>
+                                </a>
+                                <a href="#" class="list-group-item list-group-item-action d-flex justify-content-between align-items-center">
+                                    <div>
+                                        <strong>健康体检报告 (2025年12月)</strong><br>
+                                        <small class="text-muted">生成时间: 2025-12-15 10:22</small>
+                                    </div>
+                                    <button class="btn btn-sm btn-outline-primary">下载</button>
+                                </a>
+                            </div>
+                            <div class="text-center mt-3">
+                                <button class="btn btn-outline-secondary">查看更多历史报告</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 脚本资源 -->
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chartjs-plugin-annotation@3.0.1/dist/chartjs-plugin-annotation.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+
+    <script>
+        // ==================== 配置区域 ====================
+        const CONFIG = {
+            // 后端API配置 - 修改为您的Django后端地址
+            BACKEND: {
+                BASE_URL: 'http://127.0.0.1:8000', // Django后端地址
+                USER_INFO_ENDPOINT: '/yh2_cha',     // 获取用户信息接口
+                AI_REPORT_ENDPOINT: '/kimiapi'      // AI生成报告接口（关键修改点）
+            },
+
+            DEBUG: true // 调试模式
+        };
+
+        // ==================== 全局状态管理 ====================
+        const State = {
+            userData: {
+                name: '张伟',
+                username: 'zhangwei',
+                email: 'zhangwei@example.com',
+                gender: '男',
+                age: 45,
+                height: 175,
+                weight: 72,
+                checkDate: "2025年9月30日",
+                reportDate: new Date().toLocaleDateString('zh-CN', {
+                    year: 'numeric',
+                    month: 'long',
+                    day: 'numeric'
+                }),
+                indicators: {
+                    heartRate: 72,
+                    oxygen: 98,
+                    bmi: 23.5,
+                    sleepQuality: 76,
+                    healthScore: 84
+                },
+                trends: {
+                    dates: ['09-24', '09-25', '09-26', '09-27', '09-28', '09-29', '09-30'],
+                    heartRate: [75, 78, 76, 74, 77, 75, 72],
+                    oxygen: [96, 97, 96, 98, 97, 97, 98],
+                    sleepQuality: [70, 72, 68, 75, 74, 76, 76]
+                }
+            },
+            backendGenerated: false // 标记是否成功从后端获取AI报告
+        };
+
+        // ==================== 工具函数 ====================
+        const Utils = {
+            // 获取URL参数
+            getUrlParam(name) {
+                const params = new URLSearchParams(window.location.search);
+                return params.get(name) ? decodeURIComponent(params.get(name)) : null;
+            },
+
+            // 处理空值
+            handleNull(value) {
+                if (value === null || value === undefined || value === '' || value === 'NaN') return null;
+                if (typeof value === 'string' && value.trim() === '') return null;
+                return value;
+            },
+
+            // 格式化显示
+            formatDisplay(value, defaultText = '未填写') {
+                return value === null ? `<span class="empty-data">${defaultText}</span>` : value;
+            },
+
+            // 显示消息提示
+            showMessage(message, type = 'info') {
+                document.querySelectorAll('.custom-toast').forEach(el => el.remove());
+
+                const toast = document.createElement('div');
+                toast.className = `custom-toast alert alert-${type === 'success' ? 'success' : type === 'error' ? 'danger' : type === 'warning' ? 'warning' : 'info'} alert-dismissible fade show`;
+                toast.style.cssText = `
+                    position: fixed;
+                    top: 20px;
+                    right: 20px;
+                    z-index: 9999;
+                    min-width: 300px;
+                    max-width: 500px;
+                    box-shadow: 0 10px 30px rgba(0,0,0,0.2);
+                    border-radius: 12px;
+                    border: none;
+                    padding: 16px 20px;
+                    animation: slideIn 0.3s ease-out;
+                `;
+
+                const icon = type === 'success' ? '✓' : type === 'error' ? '✗' : type === 'warning' ? '⚠' : 'ℹ';
+                toast.innerHTML = `
+                    <div style="display: flex; align-items: center; gap: 12px;">
+                        <span style="font-size: 20px;">${icon}</span>
+                        <div style="flex: 1;">${message}</div>
+                    </div>
+                    <button type="button" class="btn-close" data-bs-dismiss="alert" style="position: absolute; right: 12px; top: 12px;"></button>
+                `;
+
+                document.body.appendChild(toast);
+
+                setTimeout(() => {
+                    toast.style.animation = 'slideOut 0.3s ease-out';
+                    setTimeout(() => toast.remove(), 300);
+                }, 5000);
+            },
+
+            // 状态计算函数
+            getBMIStatus(bmi) {
+                if (bmi < 18.5) return { status: '偏瘦', class: 'status-warning' };
+                if (bmi < 24) return { status: '正常', class: 'status-normal' };
+                if (bmi < 28) return { status: '超重', class: 'status-warning' };
+                return { status: '肥胖', class: 'status-danger' };
+            },
+
+            getHeartRateStatus(rate) {
+                if (rate < 60) return { status: '心动过缓', class: 'status-warning' };
+                if (rate <= 100) return { status: '正常', class: 'status-normal' };
+                return { status: '心动过速', class: 'status-danger' };
+            },
+
+            getOxygenStatus(oxygen) {
+                if (oxygen >= 95) return { status: '正常', class: 'status-normal' };
+                if (oxygen >= 90) return { status: '轻度缺氧', class: 'status-warning' };
+                return { status: '缺氧', class: 'status-danger' };
+            },
+
+            getSleepStatus(score) {
+                if (score >= 80) return { status: '优质', class: 'status-normal' };
+                if (score >= 60) return { status: '需要改善', class: 'status-warning' };
+                return { status: '较差', class: 'status-danger' };
+            },
+
+            getHealthScoreStatus(score) {
+                if (score >= 90) return { status: '优秀', class: 'status-normal' };
+                if (score >= 80) return { status: '良好', class: 'status-normal' };
+                if (score >= 70) return { status: '一般', class: 'status-warning' };
+                return { status: '需关注', class: 'status-danger' };
+            }
+        };
+
+        // ==================== API服务（修改后的核心代码）====================
+        const ApiService = {
+            // 获取用户信息
+            async fetchUserInfo() {
+                try {
+                    const username = Utils.getUrlParam('username');
+
+                    if (!username) {
+                        console.warn('未检测到登录用户名，使用默认数据');
+                        return true;
+                    }
+
+                    const response = await fetch(`${CONFIG.BACKEND.BASE_URL}${CONFIG.BACKEND.USER_INFO_ENDPOINT}`, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify({ username })
+                    });
+
+                    if (!response.ok) throw new Error(`请求失败: ${response.status}`);
+
+                    const result = await response.json();
+
+                    if (!result.success) throw new Error(result.message || '查询失败');
+
+                    // 更新状态
+                    const data = result.data || result;
+                    State.userData.username = Utils.handleNull(data.username) || username;
+                    State.userData.name = Utils.handleNull(data.name) || State.userData.username;
+                    State.userData.email = Utils.handleNull(data.email) || `${username}@example.com`;
+                    State.userData.gender = Utils.handleNull(data.gender) || '男';
+                    State.userData.age = Utils.handleNull(data.age) ? parseInt(data.age) : 45;
+                    State.userData.height = Utils.handleNull(data.height) ? parseInt(data.height) : 175;
+                    State.userData.weight = Utils.handleNull(data.weight) ? parseFloat(data.weight) : 72;
+
+                    // 更新指标数据
+                    if (data.heartRate) State.userData.indicators.heartRate = parseInt(data.heartRate);
+                    if (data.oxygen) State.userData.indicators.oxygen = parseInt(data.oxygen);
+                    if (data.sleepQuality) State.userData.indicators.sleepQuality = parseInt(data.sleepQuality);
+                    if (data.healthScore) State.userData.indicators.healthScore = parseInt(data.healthScore);
+
+                    // 重新计算BMI
+                    if (State.userData.height && State.userData.weight) {
+                        const heightInM = State.userData.height / 100;
+                        State.userData.indicators.bmi = parseFloat((State.userData.weight / (heightInM * heightInM)).toFixed(1));
+                    }
+
+                    return true;
+                } catch (error) {
+                    console.error('获取用户信息失败:', error);
+                    Utils.showMessage(`获取用户信息失败: ${error.message}，使用默认数据`, 'warning');
+                    return true;
+                }
+            },
+
+            /**
+             * 【核心修改】调用后端AI接口生成健康报告
+             * 不再直接调用Kimi API，而是调用Django后端接口
+             */
+            async generateHealthReport() {
+                try {
+                    // 构建要发送给后端的健康数据
+                    const healthData = {
+                        gender: State.userData.gender,
+                        age: State.userData.age,
+                        height: State.userData.height,
+                        weight: State.userData.weight,
+                        heartRate: State.userData.indicators.heartRate,
+                        oxygen: State.userData.indicators.oxygen,
+                        bmi: State.userData.indicators.bmi,
+                        sleepQuality: State.userData.indicators.sleepQuality,
+                        healthScore: State.userData.indicators.healthScore
+                    };
+
+                    console.log('正在发送健康数据到后端:', healthData);
+                    console.log('请求地址:', `${CONFIG.BACKEND.BASE_URL}${CONFIG.BACKEND.AI_REPORT_ENDPOINT}`);
+
+                    const response = await fetch(`${CONFIG.BACKEND.BASE_URL}${CONFIG.BACKEND.AI_REPORT_ENDPOINT}`, {
+                        method: 'POST',
+                        headers: {
+                            'Content-Type': 'application/json',
+                            'Accept': 'application/json'
+                        },
+                        body: JSON.stringify(healthData)
+                    });
+
+                    console.log('后端响应状态:', response.status);
+
+                    if (!response.ok) {
+                        const errorText = await response.text();
+                        throw new Error(`后端请求失败: ${response.status} - ${errorText}`);
+                    }
+
+                    const result = await response.json();
+                    console.log('后端返回的AI报告:', result);
+
+                    // 验证返回格式
+                    if (!result.health_summary || !result.advice_list) {
+                        throw new Error('后端返回的数据格式不正确');
+                    }
+
+                    State.backendGenerated = true;
+                    return result;
+
+                } catch (error) {
+                    console.error('调用后端AI接口失败:', error);
+                    throw error;
+                }
+            }
+        };
+
+        // ==================== UI渲染 ====================
+        const UIRenderer = {
+            renderBasicInfo() {
+                const data = State.userData;
+
+                document.getElementById('navUsername').textContent = data.name || '未知用户';
+                document.getElementById('patientName').innerHTML = Utils.formatDisplay(data.name, '未知');
+                document.getElementById('patientGender').innerHTML = Utils.formatDisplay(data.gender, '未填写');
+                document.getElementById('patientAge').innerHTML = data.age ? `${data.age}岁` : '<span class="empty-data">未填写</span>';
+
+                const heightDisplay = data.height ? `${data.height}cm` : '<span class="empty-data">未填写</span>';
+                const weightDisplay = data.weight ? `${data.weight}kg` : '<span class="empty-data">未填写</span>';
+                document.getElementById('patientHeightWeight').innerHTML = `${heightDisplay} / ${weightDisplay}`;
+
+                document.getElementById('reportDate').textContent = data.reportDate;
+
+                const dateStr = new Date().toISOString().slice(0, 10).replace(/-/g, '');
+                const usernameCode = (data.username || 'UNKNOWN').substring(0, 3).toUpperCase();
+                document.getElementById('reportId').textContent = `HB${dateStr}-${usernameCode}001`;
+            },
+
+            renderIndicators() {
+                const indicators = State.userData.indicators;
+
+                document.getElementById('heartRateValue').textContent = `${indicators.heartRate} 次/分钟`;
+                const hrStatus = Utils.getHeartRateStatus(indicators.heartRate);
+                const hrEl = document.getElementById('heartRateStatus');
+                hrEl.textContent = hrStatus.status;
+                hrEl.className = `indicator-status ${hrStatus.class}`;
+                document.getElementById('heartRateProgress').style.width = `${Math.min((indicators.heartRate / 120) * 100, 100)}%`;
+
+                document.getElementById('oxygenValue').textContent = `${indicators.oxygen}%`;
+                const oxStatus = Utils.getOxygenStatus(indicators.oxygen);
+                const oxEl = document.getElementById('oxygenStatus');
+                oxEl.textContent = oxStatus.status;
+                oxEl.className = `indicator-status ${oxStatus.class}`;
+                document.getElementById('oxygenProgress').style.width = `${indicators.oxygen}%`;
+
+                document.getElementById('bmiValue').textContent = indicators.bmi;
+                const bmiStatus = Utils.getBMIStatus(indicators.bmi);
+                const bmiEl = document.getElementById('bmiStatus');
+                bmiEl.textContent = bmiStatus.status;
+                bmiEl.className = `indicator-status ${bmiStatus.class}`;
+                document.getElementById('bmiProgress').style.width = `${Math.min((indicators.bmi / 30) * 100, 100)}%`;
+
+                document.getElementById('sleepQualityValue').textContent = `${indicators.sleepQuality}分`;
+                const sleepStatus = Utils.getSleepStatus(indicators.sleepQuality);
+                const sleepEl = document.getElementById('sleepStatus');
+                sleepEl.textContent = sleepStatus.status;
+                sleepEl.className = `indicator-status ${sleepStatus.class}`;
+                document.getElementById('sleepProgress').style.width = `${indicators.sleepQuality}%`;
+
+                document.getElementById('healthScoreValue').textContent = `${indicators.healthScore}分`;
+                const scoreStatus = Utils.getHealthScoreStatus(indicators.healthScore);
+                const scoreEl = document.getElementById('healthScoreStatus');
+                scoreEl.textContent = scoreStatus.status;
+                scoreEl.className = `indicator-status ${scoreStatus.class}`;
+                document.getElementById('healthScoreProgress').style.width = `${indicators.healthScore}%`;
+            },
+
+            renderCharts() {
+                if (typeof Chart === 'undefined') {
+                    console.error('Chart.js未加载');
+                    return;
+                }
+
+                if (typeof chartjsPluginAnnotation !== 'undefined') {
+                    Chart.register(chartjsPluginAnnotation);
+                }
+
+                const trends = State.userData.trends;
+
+                // 心率图表
+                const hrCtx = document.getElementById('heartRateChart').getContext('2d');
+                new Chart(hrCtx, {
+                    type: 'line',
+                    data: {
+                        labels: trends.dates,
+                        datasets: [{
+                            label: '每日心跳次数',
+                            data: trends.heartRate,
+                            borderColor: '#dc3545',
+                            backgroundColor: 'rgba(220, 53, 69, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            fill: true,
+                            pointRadius: 5,
+                            pointBackgroundColor: '#dc3545',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        interaction: { intersect: false, mode: 'index' },
+                        scales: {
+                            y: {
+                                beginAtZero: false,
+                                min: 50,
+                                max: 110,
+                                grid: { color: 'rgba(0,0,0,0.05)' },
+                                ticks: { callback: v => `${v} 次/分`, font: { weight: 'bold' } }
+                            },
+                            x: { grid: { display: false } }
+                        },
+                        plugins: {
+                            legend: { display: false },
+                            annotation: {
+                                annotations: {
+                                    line1: { type: 'line', yMin: 60, yMax: 60, borderColor: '#28a745', borderWidth: 2, borderDash: [6,6], label: { content: '下限60', enabled: true, position: 'start' } },
+                                    line2: { type: 'line', yMin: 100, yMax: 100, borderColor: '#28a745', borderWidth: 2, borderDash: [6,6], label: { content: '上限100', enabled: true, position: 'end' } }
+                                }
+                            }
+                        }
+                    }
+                });
+
+                // 血氧图表
+                const oxCtx = document.getElementById('oxygenChart').getContext('2d');
+                new Chart(oxCtx, {
+                    type: 'line',
+                    data: {
+                        labels: trends.dates,
+                        datasets: [{
+                            label: '血氧含量',
+                            data: trends.oxygen,
+                            borderColor: '#28a745',
+                            backgroundColor: 'rgba(40, 167, 69, 0.1)',
+                            borderWidth: 3,
+                            tension: 0.4,
+                            fill: true,
+                            pointRadius: 5,
+                            pointBackgroundColor: '#28a745',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: false, min: 90, max: 100, grid: { color: 'rgba(0,0,0,0.05)' } },
+                            x: { grid: { display: false } }
+                        },
+                        plugins: {
+                            legend: { display: false },
+                            annotation: {
+                                annotations: {
+                                    line1: { type: 'line', yMin: 95, yMax: 95, borderColor: '#ffc107', borderWidth: 2, borderDash: [6,6], label: { content: '安全线95%', enabled: true } }
+                                }
+                            }
+                        }
+                    }
+                });
+
+                // 睡眠图表
+                const sleepCtx = document.getElementById('sleepChart').getContext('2d');
+                new Chart(sleepCtx, {
+                    type: 'bar',
+                    data: {
+                        labels: trends.dates,
+                        datasets: [{
+                            label: '睡眠得分',
+                            data: trends.sleepQuality,
+                            backgroundColor: trends.sleepQuality.map(v => v >= 80 ? '#28a745' : v >= 60 ? '#ffc107' : '#dc3545'),
+                            borderRadius: 8,
+                            borderSkipped: false
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            y: { beginAtZero: true, max: 100, grid: { color: 'rgba(0,0,0,0.05)' } },
+                            x: { grid: { display: false } }
+                        },
+                        plugins: { legend: { display: false } }
+                    }
+                });
+
+                // 雷达图
+                const radarCtx = document.getElementById('distributionChart').getContext('2d');
+                const indicators = State.userData.indicators;
+
+                const normalizedData = [
+                    Math.min(((indicators.heartRate - 40) / 80) * 100, 100),
+                    indicators.oxygen,
+                    Math.min(((indicators.bmi - 15) / 20) * 100, 100),
+                    indicators.sleepQuality,
+                    indicators.healthScore
+                ];
+
+                new Chart(radarCtx, {
+                    type: 'radar',
+                    data: {
+                        labels: ['心率健康', '血氧水平', '体重指数', '睡眠质量', '综合评分'],
+                        datasets: [{
+                            label: '健康度',
+                            data: normalizedData,
+                            backgroundColor: 'rgba(0, 123, 255, 0.2)',
+                            borderColor: '#007bff',
+                            borderWidth: 3,
+                            pointBackgroundColor: '#007bff',
+                            pointBorderColor: '#fff',
+                            pointBorderWidth: 2,
+                            pointRadius: 6
+                        }]
+                    },
+                    options: {
+                        responsive: true,
+                        maintainAspectRatio: false,
+                        scales: {
+                            r: {
+                                beginAtZero: true,
+                                max: 100,
+                                ticks: { display: false },
+                                grid: { color: 'rgba(0,0,0,0.1)' },
+                                pointLabels: { font: { size: 12, weight: 'bold' } }
+                            }
+                        },
+                        plugins: { legend: { display: false } }
+                    }
+                });
+            },
+
+            renderAssessment(data) {
+                const container = document.getElementById('aiAssessmentContent');
+
+                let html = `
+                    <div class="ai-fade-in">
+                        <p style="font-size: 16px; margin-bottom: 20px; color: #444; font-weight: 500;">${data.health_summary.intro}</p>
+                        <ul class="assessment-list">
+                `;
+
+                data.health_summary.points.forEach(point => {
+                    html += `
+                        <li>
+                            <i>${point.icon}</i>
+                            <span>${point.text}</span>
+                        </li>
+                    `;
+                });
+
+                html += `
+                        </ul>
+                        <div style="margin-top: 20px; padding: 15px; background: rgba(0, 123, 255, 0.05); border-radius: 12px; border-left: 4px solid #007bff;">
+                            <strong style="color: #0056b3;">整体结论：</strong>
+                            <span style="color: #333;">${data.health_summary.conclusion}</span>
+                        </div>
+                    </div>
+                `;
+
+                container.innerHTML = html;
+            },
+
+            renderAdvice(data) {
+                const container = document.getElementById('aiAdviceGrid');
+
+                let html = '<div class="ai-fade-in" style="display: contents;">';
+
+                data.advice_list.forEach((item, index) => {
+                    const icons = ['🌙', '🏃', '🥗', '📊'];
+                    html += `
+                        <div class="advice-item" style="animation-delay: ${index * 0.1}s">
+                            <div class="advice-item-title">
+                                <span style="font-size: 20px;">${icons[index] || '💡'}</span>
+                                ${item.title}
+                            </div>
+                            <div class="advice-item-content">
+                                ${item.content.replace(/\n/g, '<br>')}
+                            </div>
+                        </div>
+                    `;
+                });
+
+                html += '</div>';
+                container.innerHTML = html;
+            },
+
+            renderError(message, retryCallback) {
+                const assessmentHTML = `
+                    <div class="error-alert">
+                        <strong>生成失败</strong><br>
+                        ${message}<br>
+                        <button class="retry-button" onclick="${retryCallback}()">
+                            <span>🔄</span> 重新生成
+                        </button>
+                    </div>
+                `;
+                document.getElementById('aiAssessmentContent').innerHTML = assessmentHTML;
+
+                document.getElementById('aiAdviceGrid').innerHTML = `
+                    <div class="error-alert" style="grid-column: 1 / -1;">
+                        无法生成健康建议，请检查网络连接或后端服务状态
+                    </div>
+                `;
+            },
+
+            renderDefaultContent() {
+                const defaultData = {
+                    health_summary: {
+                        intro: "根据您最近一周的身体数据，用通俗的语言为您解读健康状况：",
+                        points: [
+                            { icon: "✓", text: "心脏跳动规律平稳，没有心慌、心律不齐的风险" },
+                            { icon: "✓", text: "身体供氧充足，肺部呼吸功能正常，不会出现缺氧、气短问题" },
+                            { icon: "⚠️", text: "睡眠质量不达标，深度休息时间不够，长期可能导致疲劳、精神差" },
+                            { icon: "✓", text: "身高体重比例标准，体型健康，无需刻意控制体重" }
+                        ],
+                        conclusion: "您的身体整体状态很不错，绝大多数指标都在健康范围内。只需要重点调整睡眠习惯，就能进一步提升健康状态。"
+                    },
+                    advice_list: [
+                        {
+                            title: "睡个好觉小技巧",
+                            content: "1. 固定作息，每晚23点前上床睡觉\n2. 睡前1小时关掉手机、电脑\n3. 卧室保持黑暗、安静、温度适宜"
+                        },
+                        {
+                            title: "日常运动小计划",
+                            content: "1. 每天快走/慢跑30分钟，每周坚持5天\n2. 每周做2次简单的力量锻炼（深蹲、俯卧撑）\n3. 久坐1小时就起身活动5分钟"
+                        },
+                        {
+                            title: "一日饮食小建议",
+                            content: "1. 少吃咸菜、加工肉，控制盐分摄入\n2. 每餐搭配蔬菜和水果\n3. 多吃鸡蛋、牛奶、瘦肉补充营养"
+                        },
+                        {
+                            title: "居家监测小方法",
+                            content: "1. 每周固定2-3天测量血压\n2. 每月记录一次体重变化\n3. 3个月后再次检测身体指标对比"
+                        }
+                    ]
+                };
+
+                this.renderAssessment(defaultData);
+                this.renderAdvice(defaultData);
+            },
+
+            initUserCenter() {
+                const data = State.userData;
+                const avatarChar = (data.name || '未').charAt(0);
+
+                document.getElementById('modalUserAvatar').textContent = avatarChar;
+                document.getElementById('modalUserName').textContent = data.name || '未知用户';
+                document.getElementById('modalUserEmail').textContent = `邮箱：${data.email || '未绑定'}`;
+
+                document.getElementById('inputName').value = data.username || '';
+                document.getElementById('inputName2').value = data.name || '';
+                document.getElementById('inputGender').value = data.gender || '男';
+                document.getElementById('inputAge').value = data.age || '';
+                document.getElementById('inputHeight').value = data.height || '';
+                document.getElementById('inputWeight').value = data.weight || '';
+                document.getElementById('inputNewEmail').value = data.email || '';
+            }
+        };
+
+        // ==================== 事件处理 ====================
+        const EventHandlers = {
+            bindAll() {
+                // PDF下载
+                document.getElementById('downloadPdfBtn').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.handleDownloadPdf(e.target);
+                });
+
+                document.getElementById('downloadPdfBtn2').addEventListener('click', (e) => {
+                    e.preventDefault();
+                    this.handleDownloadPdf(e.target);
+                });
+
+                // 打印
+                document.getElementById('printReportBtn').addEventListener('click', () => {
+                    window.print();
+                });
+
+                // 重新生成按钮
+                document.getElementById('regenerateBtn').addEventListener('click', () => {
+                    this.handleRegenerate();
+                });
+
+                // 用户中心表单
+                document.getElementById('profileForm').addEventListener('submit', (e) => {
+                    e.preventDefault();
+                    this.handleProfileUpdate();
+                });
+
+                document.getElementById('sendVerifyCodeBtn').addEventListener('click', function() {
+                    const email = document.getElementById('inputNewEmail').value;
+                    if (!email || !email.includes('@')) {
+                        Utils.showMessage('请输入有效的邮箱地址', 'warning');
+                        return;
+                    }
+                    this.disabled = true;
+                    setTimeout(() => {
+                        Utils.showMessage('验证码已发送至邮箱', 'success');
+                        this.disabled = false;
+                    }, 1000);
+                });
+
+                document.getElementById('bindEmailBtn').addEventListener('click', () => {
+                    const email = document.getElementById('inputNewEmail').value;
+                    if (email) {
+                        State.userData.email = email;
+                        UIRenderer.initUserCenter();
+                        Utils.showMessage('邮箱绑定成功', 'success');
+                    }
+                });
+
+                document.getElementById('changePasswordBtn').addEventListener('click', () => {
+                    Utils.showMessage('密码修改成功', 'success');
+                });
+            },
+
+            async handleRegenerate() {
+                const btn = document.getElementById('regenerateBtn');
+                btn.innerHTML = '<span>⏳</span> 生成中...';
+                btn.disabled = true;
+
+                try {
+                    Utils.showMessage('正在重新生成健康报告...', 'info');
+                    const data = await ApiService.generateHealthReport();
+                    UIRenderer.renderAssessment(data);
+                    UIRenderer.renderAdvice(data);
+                    Utils.showMessage('健康报告重新生成成功！', 'success');
+                } catch (error) {
+                    console.error('重新生成失败:', error);
+                    Utils.showMessage(`重新生成失败: ${error.message}`, 'error');
+                } finally {
+                    btn.innerHTML = '<span>🔄</span> 重新生成报告';
+                    btn.disabled = false;
+                }
+            },
+
+            async handleDownloadPdf(button) {
+                const originalHTML = button.innerHTML;
+                button.innerHTML = '<span>⏳</span> 正在生成PDF...';
+                button.disabled = true;
+
+                try {
+                    const { jsPDF } = window.jspdf;
+                    if (!jsPDF || !window.html2canvas) {
+                        throw new Error('PDF生成库未加载');
+                    }
+
+                    const reportElement = document.getElementById('reportContent');
+                    const controls = reportElement.querySelector('.controls-section');
+                    const originalDisplay = controls.style.display;
+                    controls.style.display = 'none';
+
+                    await new Promise(resolve => setTimeout(resolve, 200));
+
+                    const canvas = await html2canvas(reportElement, {
+                        scale: 2,
+                        useCORS: true,
+                        logging: CONFIG.DEBUG,
+                        backgroundColor: '#ffffff'
+                    });
+
+                    controls.style.display = originalDisplay;
+
+                    const imgData = canvas.toDataURL('image/jpeg', 0.95);
+                    const pdf = new jsPDF('p', 'mm', 'a4');
+
+                    const pdfWidth = pdf.internal.pageSize.getWidth();
+                    const pdfHeight = pdf.internal.pageSize.getHeight();
+                    const imgWidth = canvas.width;
+                    const imgHeight = canvas.height;
+                    const ratio = Math.min(pdfWidth / imgWidth, pdfHeight / imgHeight);
+
+                    const imgX = (pdfWidth - imgWidth * ratio) / 2;
+                    let imgY = 0;
+                    let heightLeft = imgHeight * ratio;
+                    let position = 0;
+
+                    pdf.addImage(imgData, 'JPEG', imgX, imgY, imgWidth * ratio, imgHeight * ratio);
+                    heightLeft -= pdfHeight;
+
+                    while (heightLeft > 0) {
+                        position = heightLeft - imgHeight * ratio;
+                        pdf.addPage();
+                        pdf.addImage(imgData, 'JPEG', imgX, position, imgWidth * ratio, imgHeight * ratio);
+                        heightLeft -= pdfHeight;
+                    }
+
+                    const dateStr = new Date().toISOString().slice(0, 10);
+                    pdf.save(`健康体检报告_${State.userData.name || '用户'}_${dateStr}.pdf`);
+                    Utils.showMessage('PDF报告下载成功！', 'success');
+
+                } catch (error) {
+                    console.error('PDF生成失败:', error);
+                    Utils.showMessage(`PDF生成失败: ${error.message}`, 'error');
+                } finally {
+                    button.innerHTML = originalHTML;
+                    button.disabled = false;
+                }
+            },
+
+            handleProfileUpdate() {
+                const name = document.getElementById('inputName2').value;
+                const gender = document.getElementById('inputGender').value;
+                const age = parseInt(document.getElementById('inputAge').value);
+                const height = parseInt(document.getElementById('inputHeight').value);
+                const weight = parseFloat(document.getElementById('inputWeight').value);
+
+                State.userData.name = name;
+                State.userData.gender = gender;
+                State.userData.age = age;
+                State.userData.height = height;
+                State.userData.weight = weight;
+
+                if (height && weight) {
+                    const heightInM = height / 100;
+                    State.userData.indicators.bmi = parseFloat((weight / (heightInM * heightInM)).toFixed(1));
+                }
+
+                UIRenderer.renderBasicInfo();
+                UIRenderer.renderIndicators();
+                UIRenderer.initUserCenter();
+
+                const modal = bootstrap.Modal.getInstance(document.getElementById('userCenterModal'));
+                modal.hide();
+
+                Utils.showMessage('个人信息已更新', 'success');
+
+                // 数据更新后建议重新生成报告
+                if (confirm('个人信息已更新，是否重新生成AI健康报告？')) {
+                    this.handleRegenerate();
+                }
+            }
+        };
+
+        // ==================== 主初始化 ====================
+        async function initializeApp() {
+            const loadingOverlay = document.getElementById('loadingOverlay');
+            const loadingText = document.getElementById('loadingText');
+
+            try {
+                // 1. 获取用户信息
+                loadingText.textContent = '正在获取用户信息...';
+                await ApiService.fetchUserInfo();
+
+                // 2. 渲染基础UI
+                loadingText.textContent = '正在加载页面...';
+                UIRenderer.renderBasicInfo();
+                UIRenderer.renderIndicators();
+                UIRenderer.renderCharts();
+                UIRenderer.initUserCenter();
+                EventHandlers.bindAll();
+
+                // 3. 隐藏基础加载
+                loadingOverlay.style.display = 'none';
+
+                // 4. 调用后端AI接口生成报告
+                Utils.showMessage('正在连接后端AI服务生成报告...', 'info');
+
+                try {
+                    const aiData = await ApiService.generateHealthReport();
+                    UIRenderer.renderAssessment(aiData);
+                    UIRenderer.renderAdvice(aiData);
+
+                    // 显示重新生成按钮
+                    document.getElementById('regenerateBtn').style.display = 'inline-flex';
+
+                    Utils.showMessage('后端AI健康报告生成完成！', 'success');
+                } catch (aiError) {
+                    console.error('后端AI接口调用失败:', aiError);
+
+                    // 显示错误和重试按钮
+                    UIRenderer.renderError(
+                        `后端服务连接失败: ${aiError.message}<br>请检查：<br>1. Django后端是否已启动<br>2. 后端地址配置是否正确<br>3. 网络连接是否正常`,
+                        'EventHandlers.handleRegenerate'
+                    );
+
+                    // 同时显示重新生成按钮
+                    document.getElementById('regenerateBtn').style.display = 'inline-flex';
+
+                    Utils.showMessage('后端AI服务暂时不可用，请检查后端服务状态', 'error');
+                }
+
+                Utils.showMessage(`欢迎回来，${State.userData.name || '用户'}！`, 'success');
+
+            } catch (error) {
+                console.error('应用初始化失败:', error);
+                loadingOverlay.style.display = 'none';
+                Utils.showMessage(`应用加载失败: ${error.message}`, 'error');
+                UIRenderer.renderDefaultContent();
+            }
+        }
+
+        // 启动应用
+        document.addEventListener('DOMContentLoaded', initializeApp);
+
+        // 添加CSS动画
+        const style = document.createElement('style');
+        style.textContent = `
+            @keyframes slideIn {
+                from { transform: translateX(100%); opacity: 0; }
+                to { transform: translateX(0); opacity: 1; }
+            }
+            @keyframes slideOut {
+                from { transform: translateX(0); opacity: 1; }
+                to { transform: translateX(100%); opacity: 0; }
+            }
+        `;
+        document.head.appendChild(style);
+    </script>
+</body>
+</html>

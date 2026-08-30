@@ -1,0 +1,1189 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>睡眠大脑用户管理系统</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <style>
+        body {
+            background-color: #f0f8ff;
+            font-family: 'Microsoft YaHei', sans-serif;
+        }
+        .navbar-brand {
+            font-weight: bold;
+            color: #2c3e50;
+        }
+        .stats-card {
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 15px;
+            margin-bottom: 20px;
+        }
+        .record-row:hover {
+            background-color: #f8f9fa;
+        }
+        .chart-container {
+            height: 300px;
+            margin-bottom: 20px;
+        }
+        .hover-chart {
+            position: absolute;
+            right: 20px;
+            top: 100px;
+            width: 300px;
+            background: white;
+            border-radius: 10px;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+            padding: 15px;
+            z-index: 1000;
+            display: none;
+        }
+        .btn-group-sm .btn {
+            margin-right: 5px;
+        }
+    </style>
+</head>
+<body>
+    <!-- 导航栏 -->
+    <nav class="navbar navbar-expand-lg navbar-light bg-light">
+        <div class="container-fluid">
+            <a class="navbar-brand" href="#">睡眠大脑用户管理系统</a>
+            <div class="d-flex">
+                <span id="current-time" class="navbar-text me-3"></span>
+                <button class="btn btn-outline-primary btn-sm" id="refreshBtn">刷新数据</button>
+            </div>
+        </div>
+    </nav>
+
+    <div class="container-fluid mt-4">
+        <!-- 统计卡片 -->
+        <div class="row">
+            <div class="col-md-3">
+                <div class="stats-card text-center">
+                    <h5>总记录数</h5>
+                    <h3 id="totalRecords">0</h3>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card text-center">
+                    <h5>平均睡眠时长</h5>
+                    <h3 id="avgSleepTime">0分钟</h3>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card text-center">
+                    <h5>平均深睡比例</h5>
+                    <h3 id="avgDeepSleep">0%</h3>
+                </div>
+            </div>
+            <div class="col-md-3">
+                <div class="stats-card text-center">
+                    <h5>平均REM比例</h5>
+                    <h3 id="avgRemSleep">0%</h3>
+                </div>
+            </div>
+        </div>
+
+        <!-- 操作栏 -->
+        <div class="row mb-3">
+            <div class="col-md-6">
+                <button class="btn btn-primary" data-bs-toggle="modal" data-bs-target="#createModal">新增记录</button>
+            </div>
+            <div class="col-md-6">
+                <div class="input-group">
+                    <input type="text" id="searchInput" class="form-control" placeholder="搜索关键词">
+                    <button class="btn btn-outline-secondary" id="searchBtn">搜索</button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 标签页 -->
+        <ul class="nav nav-tabs" id="myTab" role="tablist">
+            <li class="nav-item" role="presentation">
+                <button class="nav-link active" id="user-list-tab" data-bs-toggle="tab" data-bs-target="#user-list" type="button" role="tab">用户列表</button>
+            </li>
+            <li class="nav-item" role="presentation">
+                <button class="nav-link" id="patient-dashboard-tab" data-bs-toggle="tab" data-bs-target="#patient-dashboard" type="button" role="tab">患者仪表盘</button>
+            </li>
+        </ul>
+
+        <!-- 标签页内容 -->
+        <div class="tab-content mt-3">
+            <!-- 用户列表 -->
+            <div class="tab-pane fade show active" id="user-list" role="tabpanel">
+                <div class="table-responsive">
+                    <table class="table table-striped table-hover">
+                        <thead>
+                            <tr>
+                                <th>ID</th>
+                                <th>记录日期</th>
+                                <th>用户ID</th>
+                                <th>入睡期</th>
+                                <th>浅睡期</th>
+                                <th>深睡期</th>
+                                <th>REM睡眠</th>
+                                <th>清醒时间</th>
+                                <th>总时长</th>
+                                <th>操作</th>
+                            </tr>
+                        </thead>
+                        <tbody id="recordsTable">
+                            <!-- 数据将通过JavaScript动态加载 -->
+                        </tbody>
+                    </table>
+                </div>
+            </div>
+
+            <!-- 患者仪表盘 -->
+            <div class="tab-pane fade" id="patient-dashboard" role="tabpanel">
+                <div class="row">
+                    <div class="col-md-4">
+                        <div class="stats-card">
+                            <h4>患者信息</h4>
+                            <p><strong>姓名:</strong> <span id="dashboardUserName">-</span></p>
+                            <p><strong>患者ID:</strong> <span id="patientId">-</span></p>
+                            <p><strong>年龄:</strong> <span id="patientAge">-</span></p>
+                            <p><strong>身高/体重:</strong> <span id="patientHeightWeight">-</span></p>
+                            <p><strong>BMI:</strong> <span id="patientBMI">-</span></p>
+                            <p><strong>最后记录日期:</strong> <span id="lastRecordDate">-</span></p>
+                            <p><strong>总记录数:</strong> <span id="dashboardTotalRecords">-</span></p>
+                            <p><strong>病例编号:</strong> <span id="caseNumber">-</span></p>
+                        </div>
+                    </div>
+                    <div class="col-md-8">
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="stats-card text-center">
+                                    <h5>睡眠评分</h5>
+                                    <h2 id="sleepScore">-</h2>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="stats-card text-center">
+                                    <h5>平均睡眠时长</h5>
+                                    <h3 id="avgSleepHours">-</h3>
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row mt-3">
+                            <div class="col-md-6">
+                                <div class="stats-card text-center">
+                                    <h5>深睡比例</h5>
+                                    <h3 id="deepSleepPercent">-</h3>
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="stats-card text-center">
+                                    <h5>睡眠效率</h5>
+                                    <h3 id="sleepEfficiency">-</h3>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <div class="stats-card">
+                            <h4>诊断与建议</h4>
+                            <p><strong>诊断结论:</strong> <span id="diagnosisConclusion">-</span></p>
+                            <p><strong>随访计划:</strong> <span id="followUpPlan">-</span></p>
+                            <h5 class="mt-3">改善建议:</h5>
+                            <ul id="improvementSuggestions">
+                                <!-- 建议将通过JavaScript动态加载 -->
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="row mt-4">
+                    <div class="col-md-12">
+                        <div class="stats-card">
+                            <h4>睡眠数据分析</h4>
+                            <div class="chart-container">
+                                <canvas id="ppg-chart"></canvas>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="heart-rate-chart"></canvas>
+                            </div>
+                            <div class="chart-container">
+                                <canvas id="sleep-stages-chart"></canvas>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 悬停图表 -->
+    <div id="hoverChart" class="hover-chart">
+        <h6 id="chartTitle">睡眠阶段分布</h6>
+        <canvas id="sleepPieChart"></canvas>
+    </div>
+
+    <!-- 模态框 - 创建记录 -->
+    <div class="modal fade" id="createModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">新增睡眠记录</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="createForm">
+                        <div class="mb-3">
+                            <label class="form-label">记录日期</label>
+                            <input type="date" class="form-control" name="record_date" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">用户ID</label>
+                            <input type="text" class="form-control" name="user_id">
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">入睡期(分钟)</label>
+                                    <input type="number" class="form-control" name="stage1" value="0" min="0">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">浅睡期(分钟)</label>
+                                    <input type="number" class="form-control" name="stage2" value="0" min="0">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">深睡期(分钟)</label>
+                                    <input type="number" class="form-control" name="stage3" value="0" min="0">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">REM睡眠(分钟)</label>
+                                    <input type="number" class="form-control" name="rem" value="0" min="0">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">清醒时间(分钟)</label>
+                            <input type="number" class="form-control" name="awake" value="0" min="0">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="createSubmit">创建</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框 - 编辑记录 -->
+    <div class="modal fade" id="editModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">编辑睡眠记录</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <form id="editForm">
+                        <input type="hidden" id="editId" name="id">
+                        <div class="mb-3">
+                            <label class="form-label">记录日期</label>
+                            <input type="date" class="form-control" id="editRecordDate" name="record_date" required>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">用户ID</label>
+                            <input type="text" class="form-control" id="editUserId" name="user_id">
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">入睡期(分钟)</label>
+                                    <input type="number" class="form-control" id="editStage1" name="stage1" min="0">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">浅睡期(分钟)</label>
+                                    <input type="number" class="form-control" id="editStage2" name="stage2" min="0">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="row">
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">深睡期(分钟)</label>
+                                    <input type="number" class="form-control" id="editStage3" name="stage3" min="0">
+                                </div>
+                            </div>
+                            <div class="col-md-6">
+                                <div class="mb-3">
+                                    <label class="form-label">REM睡眠(分钟)</label>
+                                    <input type="number" class="form-control" id="editRem" name="rem" min="0">
+                                </div>
+                            </div>
+                        </div>
+                        <div class="mb-3">
+                            <label class="form-label">清醒时间(分钟)</label>
+                            <input type="number" class="form-control" id="editAwake" name="awake" min="0">
+                        </div>
+                    </form>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-primary" id="editSubmit">更新</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框 - 删除确认 -->
+    <div class="modal fade" id="deleteModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">确认删除</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <p>确定要删除这条记录吗？此操作不可撤销。</p>
+                    <input type="hidden" id="deleteId">
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">取消</button>
+                    <button type="button" class="btn btn-danger" id="confirmDelete">删除</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- 模态框 - 记录详情 -->
+    <div class="modal fade" id="detailModal" tabindex="-1">
+        <div class="modal-dialog modal-lg">
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h5 class="modal-title">记录详情</h5>
+                    <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                </div>
+                <div class="modal-body">
+                    <div class="row">
+                        <div class="col-md-6">
+                            <p><strong>记录ID:</strong> <span id="detailId"></span></p>
+                            <p><strong>记录日期:</strong> <span id="detailRecordDate"></span></p>
+                            <p><strong>用户ID:</strong> <span id="detailUserId"></span></p>
+                            <p><strong>入睡期:</strong> <span id="detailStage1"></span></p>
+                            <p><strong>浅睡期:</strong> <span id="detailStage2"></span></p>
+                            <p><strong>深睡期:</strong> <span id="detailStage3"></span></p>
+                        </div>
+                        <div class="col-md-6">
+                            <p><strong>REM睡眠:</strong> <span id="detailRem"></span></p>
+                            <p><strong>清醒时间:</strong> <span id="detailAwake"></span></p>
+                            <p><strong>总时长:</strong> <span id="detailTotalTime"></span></p>
+                            <p><strong>睡眠效率:</strong> <span id="detailSleepEfficiency"></span></p>
+                            <p><strong>深睡比例:</strong> <span id="detailDeepSleep"></span></p>
+                            <p><strong>REM比例:</strong> <span id="detailRemSleep"></span></p>
+                        </div>
+                    </div>
+                    <div class="mt-3">
+                        <canvas id="detailChart"></canvas>
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary" data-bs-dismiss="modal">关闭</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <script>
+        // 全局变量
+        let sleepRecords = [];
+        let currentSelectedUser = null;
+        let charts = {
+            ppgChart: null,
+            heartRateChart: null,
+            sleepStagesChart: null,
+            detailChart: null
+        };
+
+        // 获取CSRF token的函数
+        function getCookie(name) {
+            let cookieValue = null;
+            if (document.cookie && document.cookie !== '') {
+                const cookies = document.cookie.split(';');
+                for (let i = 0; i < cookies.length; i++) {
+                    const cookie = cookies[i].trim();
+                    if (cookie.substring(0, name.length + 1) === (name + '=')) {
+                        cookieValue = decodeURIComponent(cookie.substring(name.length + 1));
+                        break;
+                    }
+                }
+            }
+            return cookieValue;
+        }
+
+        // 获取睡眠记录数据
+        function fetchSleepRecords() {
+            fetch('http://127.0.0.1:8000/yh/cha')
+                .then(response => {
+                    if (!response.ok) {
+                        throw new Error('获取数据失败');
+                    }
+                    return response.json();
+                })
+                .then(data => {
+                    console.log('获取到的数据:', data);
+                    sleepRecords = data;
+                    loadRecords();
+                    updateStats();
+                    bindButtonEvents();
+                })
+                .catch(error => {
+                    console.error('获取数据失败:', error);
+                    // 使用模拟数据作为后备
+                    sleepRecords = [
+                        { id: 8, '记录日期': '2025-09-22', '用户ID': '蒋笑话', '入睡期': 32, '浅睡期': 345, '深睡期': 23, 'REM睡眠': 23, '清醒时间': 32, '总时长': 455, '睡眠效率': 91.58, '深睡比例': 5.05, 'REM比例': 5.05 },
+                        { id: 1, '记录日期': '2025-09-12', '用户ID': '破', '入睡期': 10, '浅睡期': 180, '深睡期': 120, 'REM睡眠': 85, '清醒时间': 40, '总时长': 435, '睡眠效率': 91.58, '深睡比例': 27.59, 'REM比例': 19.54 },
+                        { id: 2, '记录日期': '2025-09-03', '用户ID': '镜中花', '入睡期': 21, '浅睡期': 345, '深睡期': 63, 'REM睡眠': 45, '清醒时间': 32, '总时长': 506, '睡眠效率': 94.07, '深睡比例': 12.45, 'REM比例': 8.89 },
+                        { id: 5, '记录日期': '2025-09-01', '用户ID': '蒋', '入睡期': 34, '浅睡期': 321, '深睡期': 32, 'REM睡眠': 4, '清醒时间': 21, '总时长': 412, '睡眠效率': 95.15, '深睡比例': 7.77, 'REM比例': 0.97 }
+                    ];
+                    loadRecords();
+                    updateStats();
+                    bindButtonEvents();
+                });
+        }
+
+        // 在页面加载完成后执行
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCurrentTime();
+            setInterval(updateCurrentTime, 1000);
+            fetchSleepRecords();
+            setupEventListeners();
+        });
+
+        // 更新当前时间
+        function updateCurrentTime() {
+            const now = new Date();
+            const options = {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                weekday: 'long',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            };
+            document.getElementById('current-time').textContent = now.toLocaleDateString('zh-CN', options);
+        }
+
+        // 加载记录到表格
+        function loadRecords() {
+            const tableBody = document.getElementById('recordsTable');
+            tableBody.innerHTML = '';
+
+            sleepRecords.forEach(record => {
+                const row = document.createElement('tr');
+                row.className = 'record-row';
+                row.setAttribute('data-id', record.id);
+
+                // 添加鼠标悬停事件
+                row.addEventListener('mouseenter', function(e) {
+                    showHoverChart(record);
+                });
+
+                row.addEventListener('mouseleave', function(e) {
+                    hideHoverChart();
+                });
+
+                row.innerHTML = `
+                    <td>${record.id}</td>
+                    <td>${record.记录日期 || '未知日期'}</td>
+                    <td>${record.用户ID || '未关联用户'}</td>
+                    <td>${record.入睡期 || 0}分钟</td>
+                    <td>${record.浅睡期 || 0}分钟</td>
+                    <td>${record.深睡期 || 0}分钟</td>
+                    <td>${record.REM睡眠 || 0}分钟</td>
+                    <td>${record.清醒时间 || 0}分钟</td>
+                    <td>${record.总时长 || 0}分钟</td>
+                    <td>
+                        <button class="btn btn-sm btn-info view-btn" data-user="${record.用户ID || '未关联用户'}" data-id="${record.id}">查看</button>
+                        <button class="btn btn-sm btn-warning edit-btn" data-id="${record.id}">编辑</button>
+                        <button class="btn btn-sm btn-danger delete-btn" data-id="${record.id}">删除</button>
+                    </td>
+                `;
+
+                tableBody.appendChild(row);
+            });
+
+            // 为操作按钮添加事件监听
+            bindButtonEvents();
+        }
+
+        // 绑定按钮事件
+        function bindButtonEvents() {
+            // 查看按钮
+            document.querySelectorAll('.view-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const userId = this.getAttribute('data-user');
+                    const recordId = this.getAttribute('data-id');
+                    showPatientDashboard(userId, recordId);
+                });
+            });
+
+            // 编辑按钮
+            document.querySelectorAll('.edit-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const recordId = this.getAttribute('data-id');
+                    editRecord(recordId);
+                });
+            });
+
+            // 删除按钮
+            document.querySelectorAll('.delete-btn').forEach(btn => {
+                btn.addEventListener('click', function() {
+                    const recordId = this.getAttribute('data-id');
+                    confirmDelete(recordId);
+                });
+            });
+        }
+
+        // 设置事件监听器
+        function setupEventListeners() {
+            // 创建记录提交
+            document.getElementById('createSubmit').addEventListener('click', function() {
+                createRecord();
+            });
+
+            // 编辑记录提交
+            document.getElementById('editSubmit').addEventListener('click', function() {
+                updateRecord();
+            });
+
+            // 确认删除
+            document.getElementById('confirmDelete').addEventListener('click', function() {
+                deleteRecord();
+            });
+
+            // 刷新按钮
+            document.getElementById('refreshBtn').addEventListener('click', function() {
+                fetchSleepRecords();
+            });
+
+            // 搜索按钮
+            document.getElementById('searchBtn').addEventListener('click', function() {
+                searchRecords();
+            });
+
+            // 搜索输入框回车键支持
+            document.getElementById('searchInput').addEventListener('keypress', function(e) {
+                if (e.key === 'Enter') {
+                    searchRecords();
+                }
+            });
+        }
+
+        // 显示悬停饼图
+        function showHoverChart(record) {
+            const chartDiv = document.getElementById('hoverChart');
+            chartDiv.style.display = 'block';
+
+            // 更新图表标题
+            document.getElementById('chartTitle').textContent = `记录 ${record.id} - 睡眠阶段分布`;
+
+            // 销毁现有图表（如果存在）
+            if (window.pieChart) {
+                window.pieChart.destroy();
+            }
+
+            // 创建饼图
+            const ctx = document.getElementById('sleepPieChart').getContext('2d');
+            window.pieChart = new Chart(ctx, {
+                type: 'pie',
+                data: {
+                    labels: ['入睡期', '浅睡期', '深睡期', 'REM睡眠'],
+                    datasets: [{
+                        data: [
+                            record.入睡期 || 0,
+                            record.浅睡期 || 0,
+                            record.深睡期 || 0,
+                            record.REM睡眠 || 0
+                        ],
+                        backgroundColor: [
+                            'rgba(255, 99, 132, 0.7)',
+                            'rgba(54, 162, 235, 0.7)',
+                            'rgba(75, 192, 192, 0.7)',
+                            'rgba(153, 102, 255, 0.7)'
+                        ],
+                        borderColor: [
+                            'rgba(255, 99, 132, 1)',
+                            'rgba(54, 162, 235, 1)',
+                            'rgba(75, 192, 192, 1)',
+                            'rgba(153, 102, 255, 1)'
+                        ],
+                        borderWidth: 1
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    plugins: {
+                        legend: {
+                            position: 'bottom'
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const label = context.label || '';
+                                    const value = context.raw;
+                                    const total = context.dataset.data.reduce((a, b) => a + b, 0);
+                                    const percentage = Math.round((value / total) * 100);
+                                    return `${label}: ${value}分钟 (${percentage}%)`;
+                                }
+                            }
+                        }
+                    }
+                }
+            });
+        }
+
+        // 隐藏悬停饼图
+        function hideHoverChart() {
+            const chartDiv = document.getElementById('hoverChart');
+            chartDiv.style.display = 'none';
+        }
+
+        // 创建新记录 - 发送POST请求到后端
+        function createRecord() {
+            const form = document.getElementById('createForm');
+
+            // 收集表单数据
+            const formData = {
+                '记录日期': form.querySelector('input[name="record_date"]').value,
+                '用户ID': form.querySelector('input[name="user_id"]').value || null,
+                '入睡期': parseInt(form.querySelector('input[name="stage1"]').value) || 0,
+                '浅睡期': parseInt(form.querySelector('input[name="stage2"]').value) || 0,
+                '深睡期': parseInt(form.querySelector('input[name="stage3"]').value) || 0,
+                'REM睡眠': parseInt(form.querySelector('input[name="rem"]').value) || 0,
+                '清醒时间': parseInt(form.querySelector('input[name="awake"]').value) || 0
+            };
+
+            // 发送POST请求
+            fetch('http://127.0.0.1:8000/yh/create', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(data => {
+                        throw new Error(data.错误 || '创建记录失败');
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                // 创建成功，刷新数据
+                fetchSleepRecords();
+
+                // 关闭模态框并重置表单
+                const modal = bootstrap.Modal.getInstance(document.getElementById('createModal'));
+                modal.hide();
+                form.reset();
+
+                alert('记录创建成功！');
+            })
+            .catch(error => {
+                console.error('创建记录失败:', error);
+                alert('创建失败: ' + error.message);
+            });
+        }
+
+        // 编辑记录
+        function editRecord(id) {
+            const record = sleepRecords.find(r => r.id == id);
+            if (!record) return;
+
+            // 填充表单数据
+            document.getElementById('editId').value = record.id;
+            document.getElementById('editRecordDate').value = record.记录日期 || '';
+            document.getElementById('editUserId').value = record.用户ID || '';
+            document.getElementById('editStage1').value = record.入睡期 || 0;
+            document.getElementById('editStage2').value = record.浅睡期 || 0;
+            document.getElementById('editStage3').value = record.深睡期 || 0;
+            document.getElementById('editRem').value = record.REM睡眠 || 0;
+            document.getElementById('editAwake').value = record.清醒时间 || 0;
+
+            // 显示模态框
+            const modal = new bootstrap.Modal(document.getElementById('editModal'));
+            modal.show();
+        }
+
+        // 更新记录 - 发送PUT请求到后端
+        function updateRecord() {
+            const form = document.getElementById('editForm');
+            const id = parseInt(document.getElementById('editId').value);
+
+            // 收集表单数据
+            const formData = {
+                '记录日期': form.querySelector('input[name="record_date"]').value,
+                '用户ID': form.querySelector('input[name="user_id"]').value || null,
+                '入睡期': parseInt(form.querySelector('input[name="stage1"]').value) || 0,
+                '浅睡期': parseInt(form.querySelector('input[name="stage2"]').value) || 0,
+                '深睡期': parseInt(form.querySelector('input[name="stage3"]').value) || 0,
+                'REM睡眠': parseInt(form.querySelector('input[name="rem"]').value) || 0,
+                '清醒时间': parseInt(form.querySelector('input[name="awake"]').value) || 0
+            };
+
+            // 发送PUT请求
+            fetch(`http://127.0.0.1:8000/yh/update/${id}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                },
+                body: JSON.stringify(formData)
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(data => {
+                        throw new Error(data.错误 || '更新记录失败');
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                // 更新成功，刷新数据
+                fetchSleepRecords();
+
+                // 关闭模态框
+                const modal = bootstrap.Modal.getInstance(document.getElementById('editModal'));
+                modal.hide();
+
+                alert('记录更新成功！');
+            })
+            .catch(error => {
+                console.error('更新记录失败:', error);
+                alert('更新失败: ' + error.message);
+            });
+        }
+
+        // 确认删除记录
+        function confirmDelete(id) {
+            document.getElementById('deleteId').value = id;
+            const modal = new bootstrap.Modal(document.getElementById('deleteModal'));
+            modal.show();
+        }
+
+        // 删除记录 - 发送DELETE请求到后端
+        function deleteRecord() {
+            // 获取要删除的记录ID
+            const id = document.getElementById('deleteId').value;
+
+            fetch(`http://127.0.0.1:8000/yh/delete/${id}`, {
+                method: 'DELETE',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRFToken': getCookie('csrftoken')
+                }
+            })
+            .then(response => {
+                if (!response.ok) {
+                    return response.json().then(data => {
+                        throw new Error(data.错误 || '删除记录失败');
+                    });
+                }
+                return response.json();
+            })
+            .then(data => {
+                // 从前端数据中移除该记录
+                sleepRecords = sleepRecords.filter(r => r.id != id);
+
+                // 刷新界面数据
+                loadRecords();
+                updateStats();
+
+                // 关闭删除确认模态框
+                const modal = bootstrap.Modal.getInstance(document.getElementById('deleteModal'));
+                modal.hide();
+
+                alert('记录删除成功！');
+            })
+            .catch(error => {
+                console.error('删除记录失败:', error);
+                alert('删除失败: ' + error.message);
+            });
+        }
+
+        // 搜索记录
+        function searchRecords() {
+            const keyword = document.getElementById('searchInput').value.trim().toLowerCase();
+
+            if (!keyword) {
+                loadRecords();
+                return;
+            }
+
+            const filteredRecords = sleepRecords.filter(record => {
+                return (
+                    record.id.toString().includes(keyword) ||
+                    (record.用户ID && record.用户ID.toLowerCase().includes(keyword)) ||
+                    (record.记录日期 && record.记录日期.includes(keyword))
+                );
+            });
+
+            // 临时替换数据以显示搜索结果
+            const originalRecords = [...sleepRecords];
+            sleepRecords = filteredRecords;
+            loadRecords();
+            sleepRecords = originalRecords;
+        }
+
+        // 更新统计信息
+        function updateStats() {
+            document.getElementById('totalRecords').textContent = sleepRecords.length;
+
+            if (sleepRecords.length > 0) {
+                // 计算平均睡眠时长
+                const totalSleepTime = sleepRecords.reduce((sum, record) => {
+                    return sum + (record.总时长 || 0);
+                }, 0);
+                const avgSleepTime = Math.round(totalSleepTime / sleepRecords.length);
+                document.getElementById('avgSleepTime').textContent = `${avgSleepTime}分钟`;
+
+                // 计算平均深睡比例
+                const avgDeepSleep = Math.round(sleepRecords.reduce((sum, record) => {
+                    return sum + (record.深睡比例 || 0);
+                }, 0) / sleepRecords.length);
+                document.getElementById('avgDeepSleep').textContent = `${avgDeepSleep}%`;
+
+                // 计算平均REM比例
+                const avgRemSleep = Math.round(sleepRecords.reduce((sum, record) => {
+                    return sum + (record.REM比例 || 0);
+                }, 0) / sleepRecords.length);
+                document.getElementById('avgRemSleep').textContent = `${avgRemSleep}%`;
+            } else {
+                // 如果没有记录，显示默认值
+                document.getElementById('avgSleepTime').textContent = '0分钟';
+                document.getElementById('avgDeepSleep').textContent = '0%';
+                document.getElementById('avgRemSleep').textContent = '0%';
+            }
+        }
+
+        // 显示患者仪表盘
+        function showPatientDashboard(userId, recordId) {
+            // 保存当前选中的用户ID
+            currentSelectedUser = userId;
+
+            // 切换到患者仪表盘标签页
+            const tabTrigger = document.getElementById('patient-dashboard-tab');
+            const tab = new bootstrap.Tab(tabTrigger);
+            tab.show();
+
+            // 加载该用户的仪表盘数据
+            loadPatientDashboard(userId, recordId);
+        }
+
+        // 加载患者仪表盘数据
+        function loadPatientDashboard(userId, recordId) {
+            if (!userId) return;
+
+            // 找到当前记录
+            const currentRecord = sleepRecords.find(r => r.id == recordId);
+
+            // 生成虚拟患者数据
+            const patientData = generatePatientData(userId, currentRecord);
+
+            // 更新患者仪表盘的用户名
+            document.getElementById('dashboardUserName').textContent = userId;
+
+            // 更新患者信息
+            document.getElementById('patientId').textContent = patientData.patientId;
+            document.getElementById('patientAge').textContent = patientData.age;
+            document.getElementById('patientHeightWeight').textContent = patientData.heightWeight;
+            document.getElementById('patientBMI').textContent = patientData.bmi;
+            document.getElementById('lastRecordDate').textContent = currentRecord.记录日期;
+            document.getElementById('dashboardTotalRecords').textContent = patientData.totalRecords;
+            document.getElementById('caseNumber').textContent = patientData.caseNumber;
+
+            // 更新睡眠数据
+            document.getElementById('sleepScore').textContent = patientData.sleepScore;
+            document.getElementById('avgSleepHours').textContent = patientData.avgSleepHours;
+            document.getElementById('deepSleepPercent').textContent = patientData.deepSleepPercent;
+            document.getElementById('sleepEfficiency').textContent = patientData.sleepEfficiency;
+
+            // 更新诊断信息
+            document.getElementById('diagnosisConclusion').textContent = patientData.diagnosisConclusion;
+            document.getElementById('followUpPlan').textContent = patientData.followUpPlan;
+
+            // 更新建议列表
+            const suggestionsList = document.getElementById('improvementSuggestions');
+            suggestionsList.innerHTML = '';
+            patientData.improvementSuggestions.forEach(suggestion => {
+                const li = document.createElement('li');
+                li.textContent = '• ' + suggestion;
+                suggestionsList.appendChild(li);
+            });
+
+            // 绘制图表
+            renderDashboardCharts(patientData);
+        }
+
+        // 生成虚拟患者数据
+        function generatePatientData(userId, record) {
+            // 基于当前记录生成数据
+            const sleepScore = Math.min(100, Math.max(60, Math.round(record.睡眠效率 * 0.9)));
+            const deepSleepPercent = record.深睡比例 || Math.floor(Math.random() * 10) + 20;
+            const sleepEfficiency = record.睡眠效率 || Math.floor(Math.random() * 10) + 85;
+
+            const avgSleepHours = record.总时长
+                ? `${Math.floor(record.总时长 / 60)}小时${record.总时长 % 60}分钟`
+                : '7小时30分钟';
+
+            return {
+                patientId: 'SL2025' + (1000 + Math.floor(Math.random() * 900)),
+                age: Math.floor(Math.random() * 30) + 20 + '岁',
+                heightWeight: `${Math.floor(Math.random() * 30) + 160}cm / ${Math.floor(Math.random() * 30) + 50}kg`,
+                bmi: (Math.random() * 5 + 20).toFixed(1),
+                totalRecords: Math.floor(Math.random() * 10) + 3,
+                caseNumber: 'CASE-' + new Date().toISOString().slice(0, 10).replace(/-/g, '') + '-' + (100 + Math.floor(Math.random() * 900)),
+                sleepScore: sleepScore,
+                avgSleepHours: avgSleepHours,
+                deepSleepPercent: deepSleepPercent + '%',
+                sleepEfficiency: sleepEfficiency + '%',
+                diagnosisConclusion: `患者${userId}的睡眠质量${sleepScore > 80 ? '良好' : '一般'}，深睡比例为${deepSleepPercent}%，睡眠效率为${sleepEfficiency}%。`,
+                improvementSuggestions: [
+                    '建立规律的睡眠时间表',
+                    '睡前1小时避免使用电子设备',
+                    '增加白天有氧运动量',
+                    '改善睡眠环境温度',
+                    '尝试冥想或深呼吸练习',
+                    '限制咖啡因和酒精摄入'
+                ],
+                followUpPlan: '建议2周后复诊，期间继续监测睡眠数据。'
+            };
+        }
+
+        // 渲染仪表盘图表
+        function renderDashboardCharts(patientData) {
+            // 销毁之前的图表实例
+            if (charts.ppgChart) charts.ppgChart.destroy();
+            if (charts.heartRateChart) charts.heartRateChart.destroy();
+            if (charts.sleepStagesChart) charts.sleepStagesChart.destroy();
+
+            // PPG信号图表
+            const ppgCtx = document.getElementById('ppg-chart').getContext('2d');
+            charts.ppgChart = new Chart(ppgCtx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 100}, (_, i) => i),
+                    datasets: [
+                        {
+                            label: '蓝光信号',
+                            data: Array.from({length: 100}, () => Math.random() * 100),
+                            borderColor: 'rgba(54, 162, 235, 1)',
+                            backgroundColor: 'rgba(54, 162, 235, 0.1)',
+                            borderWidth: 1,
+                            pointRadius: 0
+                        },
+                        {
+                            label: '红光信号',
+                            data: Array.from({length: 100}, () => Math.random() * 80 + 20),
+                            borderColor: 'rgba(255, 99, 132, 1)',
+                            backgroundColor: 'rgba(255, 99, 132, 0.1)',
+                            borderWidth: 1,
+                            pointRadius: 0
+                        },
+                        {
+                            label: '绿光信号',
+                            data: Array.from({length: 100}, () => Math.random() * 120),
+                            borderColor: 'rgba(75, 192, 192, 1)',
+                            backgroundColor: 'rgba(75, 192, 192, 0.1)',
+                            borderWidth: 1,
+                            pointRadius: 0
+                        }
+                    ]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: true,
+                            title: {
+                                display: true,
+                                text: '信号强度'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: '时间 (秒)'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 心率变化曲线
+            const heartRateCtx = document.getElementById('heart-rate-chart').getContext('2d');
+            charts.heartRateChart = new Chart(heartRateCtx, {
+                type: 'line',
+                data: {
+                    labels: Array.from({length: 60}, (_, i) => i),
+                    datasets: [{
+                        label: '心率',
+                        data: Array.from({length: 60}, () => Math.floor(Math.random() * 20) + 60),
+                        borderColor: 'rgba(255, 99, 132, 1)',
+                        backgroundColor: 'rgba(255, 99, 132, 0.2)',
+                        tension: 0.4,
+                        pointRadius: 0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        y: {
+                            beginAtZero: false,
+                            title: {
+                                display: true,
+                                text: '心率 (bpm)'
+                            }
+                        },
+                        x: {
+                            title: {
+                                display: true,
+                                text: '时间 (分钟)'
+                            }
+                        }
+                    }
+                }
+            });
+
+            // 睡眠分期图表
+            const sleepStagesCtx = document.getElementById('sleep-stages-chart').getContext('2d');
+            charts.sleepStagesChart = new Chart(sleepStagesCtx, {
+                type: 'bar',
+                data: {
+                    labels: Array.from({length: 400}, (_, i) => i * 100),
+                    datasets: [{
+                        label: '睡眠阶段',
+                        data: generateSleepStageData(),
+                        backgroundColor: function(context) {
+                            const value = context.raw;
+                            const colors = [
+                                'rgba(231, 76, 60, 0.8)',   // 清醒 - 红色
+                                'rgba(241, 196, 15, 0.8)',  // N1 - 黄色
+                                'rgba(52, 152, 219, 0.8)',  // N2 - 蓝色
+                                'rgba(46, 204, 113, 0.8)',  // 深睡眠 - 绿色
+                                'rgba(155, 89, 182, 0.8)'   // REM - 紫色
+                            ];
+                            return colors[5 - value];
+                        },
+                        borderColor: 'rgba(0, 0, 0, 0.1)',
+                        borderWidth: 1,
+                        barPercentage: 1.0,
+                        categoryPercentage: 1.0
+                    }]
+                },
+                options: {
+                    responsive: true,
+                    maintainAspectRatio: false,
+                    scales: {
+                        x: {
+                            title: {
+                                display: true,
+                                text: '时间（秒）'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    return (value / 10000).toFixed(1) + '×10⁴';
+                                },
+                                maxTicksLimit: 10
+                            },
+                            grid: {
+                                display: true,
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            }
+                        },
+                        y: {
+                            title: {
+                                display: true,
+                                text: '睡眠阶段'
+                            },
+                            ticks: {
+                                callback: function(value) {
+                                    const sleepStages = ['清醒', 'N1', 'N2', '深睡眠', 'REM'];
+                                    return sleepStages[5 - value];
+                                }
+                            },
+                            grid: {
+                                display: true,
+                                color: 'rgba(0, 0, 0, 0.1)'
+                            },
+                            min: 0.5,
+                            max: 5.5
+                            }
+                    },
+                    plugins: {
+                        legend: {
+                            display: false
+                        },
+                        tooltip: {
+                            callbacks: {
+                                label: function(context) {
+                                    const value = context.raw;
+                                    const sleepStages = ['清醒', 'N1', 'N2', '深睡眠', 'REM'];
+                                    return `睡眠阶段: ${sleepStages[5 - value]}`;
+                                },
+                                afterLabel: function(context) {
+                                    return `时间: ${context.label}秒`;
+                                }
+                            }
+                        }
+                    },
+                    animation: {
+                        duration: 1000
+                    }
+                }
+            });
+        }
+
+        // 生成睡眠阶段数据
+        function generateSleepStageData() {
+            const timePoints = 400;
+            const sleepStages = ['REM', '深睡眠', 'N2', 'N1', '清醒'];
+            const sleepStageData = [];
+            let currentStage = 0;
+            let stageDuration = 0;
+            const maxStageDuration = 20;
+
+            for (let i = 0; i < timePoints; i++) {
+                if (stageDuration >= maxStageDuration || Math.random() < 0.05) {
+                    currentStage = Math.floor(Math.random() * sleepStages.length);
+                    stageDuration = 0;
+                }
+
+                const stageValue = sleepStages.length - currentStage;
+                sleepStageData.push(stageValue);
+                stageDuration++;
+            }
+
+            return sleepStageData;
+        }
+    </script>
+</body>
+</html>

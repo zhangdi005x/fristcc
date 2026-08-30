@@ -1,0 +1,1122 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>PPG信号监测系统 - 采集助手</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --medical-blue: #1a6bc4;
+            --medical-light-blue: #e8f4fc;
+            --medical-green: #28a745;
+            --medical-red: #dc3545;
+            --medical-gray: #6c757d;
+            --medical-orange: #fd7e14;
+            --medical-purple: #6f42c1;
+            --medical-light-purple: #f3e8ff;
+        }
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8f9fa;
+            color: #333;
+        }
+        .medical-header {
+            background: linear-gradient(135deg, var(--medical-blue) 0%, #0d47a1 100%);
+            color: white;
+            padding: 15px 0;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .nav-bar-custom {
+            background-color: white;
+            border-radius: 8px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+            margin-bottom: 20px;
+            padding: 0 15px;
+        }
+        .nav-bar-custom .nav-link {
+            color: var(--medical-gray);
+            padding: 12px 20px;
+            font-weight: 500;
+            border-radius: 4px;
+            margin: 5px 2px;
+            transition: all 0.3s ease;
+        }
+        .nav-bar-custom .nav-link:hover {
+            color: var(--medical-blue);
+            background-color: var(--medical-light-blue);
+        }
+        .nav-bar-custom .nav-link.active {
+            color: var(--medical-blue);
+            background-color: var(--medical-light-blue);
+            border-left: 3px solid var(--medical-blue);
+        }
+        .nav-bar-custom .nav-link i { margin-right: 8px; width: 20px; text-align: center; }
+
+        .form-section-title {
+            color: var(--medical-blue);
+            border-bottom: 2px solid var(--medical-light-blue);
+            padding-bottom: 10px;
+            margin-bottom: 20px;
+        }
+        .device-status {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .status-idle {
+            background-color: rgba(40, 167, 69, 0.1);
+            color: var(--medical-green);
+            border: 1px solid rgba(40, 167, 69, 0.3);
+        }
+        .status-offline {
+            background-color: rgba(108, 117, 125, 0.1);
+            color: var(--medical-gray);
+            border: 1px solid rgba(108, 117, 125, 0.3);
+        }
+        .btn-medical {
+            background-color: var(--medical-blue);
+            color: white;
+            border: none;
+        }
+        .btn-medical:hover { background-color: #155a9d; color: white; }
+        .btn-success-medical {
+            background-color: var(--medical-green);
+            color: white;
+            border: none;
+        }
+        .btn-success-medical:hover { background-color: #218838; color: white; }
+        .btn-danger-medical {
+            background-color: var(--medical-red);
+            color: white;
+            border: none;
+        }
+        .btn-danger-medical:hover { background-color: #c82333; color: white; }
+        .btn-purple-medical {
+            background-color: var(--medical-purple);
+            color: white;
+            border: none;
+        }
+        .btn-purple-medical:hover { background-color: #5a32a3; color: white; }
+
+        .serial-config-section {
+            background: linear-gradient(135deg, #f8f9fa 0%, #e9ecef 100%);
+            border: 2px dashed var(--medical-blue);
+            border-radius: 12px;
+            padding: 25px 20px 20px 20px;
+            margin-bottom: 25px;
+            position: relative;
+        }
+        .serial-config-section::before {
+            content: '星闪采集配置';
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background: var(--medical-blue);
+            color: white;
+            padding: 2px 15px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .ble-config-section {
+            background: linear-gradient(135deg, #faf8ff 0%, #f3e8ff 100%);
+            border: 2px dashed var(--medical-purple);
+            border-radius: 12px;
+            padding: 25px 20px 20px 20px;
+            margin-bottom: 25px;
+            position: relative;
+        }
+        .ble-config-section::before {
+            content: '蓝牙接收配置';
+            position: absolute;
+            top: -12px;
+            left: 20px;
+            background: var(--medical-purple);
+            color: white;
+            padding: 2px 15px;
+            border-radius: 12px;
+            font-size: 0.85rem;
+            font-weight: 600;
+        }
+
+        .port-list-panel, .ble-list-panel {
+            background: white;
+            border-radius: 12px;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+            overflow: hidden;
+            display: flex;
+            flex-direction: column;
+            max-height: 600px;
+        }
+        .port-list-header {
+            background: linear-gradient(135deg, var(--medical-blue) 0%, #0d47a1 100%);
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .ble-list-header {
+            background: linear-gradient(135deg, var(--medical-purple) 0%, #5a32a3 100%);
+            color: white;
+            padding: 15px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+        .port-list, .ble-list { flex: 1; overflow-y: auto; padding: 10px; }
+        .port-item, .ble-item {
+            background: #f8f9fa;
+            border: 2px solid transparent;
+            border-radius: 10px;
+            padding: 12px;
+            margin-bottom: 10px;
+            cursor: pointer;
+            transition: all 0.3s ease;
+        }
+        .port-item:hover, .ble-item:hover { background: #e9ecef; transform: translateX(4px); }
+        .port-item.active {
+            border-color: var(--medical-blue);
+            background: var(--medical-light-blue);
+            box-shadow: 0 2px 8px rgba(26, 107, 196, 0.15);
+        }
+        .ble-item.active {
+            border-color: var(--medical-purple);
+            background: var(--medical-light-purple);
+            box-shadow: 0 2px 8px rgba(111, 66, 193, 0.15);
+        }
+        .port-name-display, .ble-name-display {
+            font-weight: 600;
+            font-size: 0.95rem;
+            font-family: monospace;
+        }
+        .port-name-display { color: var(--medical-blue); }
+        .ble-name-display { color: var(--medical-purple); }
+        .port-quick-info, .ble-quick-info {
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+            font-size: 0.85rem;
+            color: #6c757d;
+            margin-top: 6px;
+        }
+        .pulse-dot {
+            width: 8px;
+            height: 8px;
+            border-radius: 50%;
+            display: inline-block;
+        }
+        .pulse-dot.idle {
+            background: var(--medical-green);
+            animation: pulse-green 2s infinite;
+        }
+        .pulse-dot.scanning {
+            background: var(--medical-orange);
+            animation: pulse-orange 1s infinite;
+        }
+        @keyframes pulse-green {
+            0% { box-shadow: 0 0 0 0 rgba(40, 167, 69, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(40, 167, 69, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(40, 167, 69, 0); }
+        }
+        @keyframes pulse-orange {
+            0% { box-shadow: 0 0 0 0 rgba(253, 126, 20, 0.4); }
+            70% { box-shadow: 0 0 0 10px rgba(253, 126, 20, 0); }
+            100% { box-shadow: 0 0 0 0 rgba(253, 126, 20, 0); }
+        }
+        .stats-cards {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(160px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+        .stat-card {
+            background: white;
+            border-radius: 10px;
+            padding: 15px;
+            text-align: center;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+        }
+        .stat-value { font-size: 1.6rem; font-weight: 700; color: var(--medical-blue); }
+        .stat-value.ble { color: var(--medical-purple); }
+        .stat-label { font-size: 0.85rem; color: #6c757d; margin-top: 5px; }
+
+        .debug-panel {
+            background-color: #f8f9fa;
+            border: 1px solid #dee2e6;
+            border-radius: 8px;
+            padding: 15px;
+            margin-top: 20px;
+            font-family: monospace;
+            font-size: 0.85rem;
+            max-height: 250px;
+            overflow-y: auto;
+        }
+        .debug-panel .log-entry { margin-bottom: 5px; padding: 2px 0; border-bottom: 1px solid #eee; }
+        .debug-panel .log-time { color: #6c757d; margin-right: 8px; }
+        .debug-panel .log-info { color: #0d6efd; }
+        .debug-panel .log-success { color: #198754; }
+        .debug-panel .log-error { color: #dc3545; }
+        .debug-panel .log-warning { color: #fd7e14; }
+        .debug-panel .log-ble { color: #6f42c1; }
+
+        .api-status-badge {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            padding: 4px 12px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: 500;
+        }
+        .api-status-connected {
+            background-color: rgba(40, 167, 69, 0.1);
+            color: var(--medical-green);
+            border: 1px solid rgba(40, 167, 69, 0.3);
+        }
+        .api-status-disconnected {
+            background-color: rgba(220, 53, 69, 0.1);
+            color: var(--medical-red);
+            border: 1px solid rgba(220, 53, 69, 0.3);
+        }
+        .refresh-btn {
+            background: var(--medical-light-blue);
+            color: var(--medical-blue);
+            border: none;
+            padding: 6px 16px;
+            border-radius: 6px;
+            font-size: 0.9rem;
+            transition: all 0.2s;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+        .refresh-btn:hover { background: var(--medical-blue); color: white; }
+    </style>
+</head>
+<body>
+    <header class="medical-header">
+        <div class="container">
+            <div class="d-flex justify-content-between align-items-center">
+                <div>
+                    <h1 class="h3 mb-0">PPG信号监测系统 - 采集助手</h1>
+                    <p class="mb-0">串口数据接收 · 蓝牙数据接收 · 实时解析 · CSV存储监控</p>
+                </div>
+                <div class="text-end">
+                    <div class="text-light opacity-75">当前时间: <span id="current-time">--</span></div>
+                    <div class="text-light opacity-75">版本: 4.0.0-SerialBLE</div>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <div class="container my-4">
+        <div class="nav-bar-custom d-flex flex-wrap" id="ppgNav">
+            <div class="nav-item">
+                <a href="ppg_serial" class="nav-link active">
+                    <i class="fas fa-terminal"></i><span>采集设置</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="readdata_cuano" class="nav-link">
+                    <i class="fas fa-database"></i><span>数据接收</span>
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="souye" class="nav-link">
+                    <i class="fas fa-tachometer-alt"></i><span>首页</span>
+                </a>
+            </div>
+        </div>
+
+        <!-- 全局状态 -->
+        <div class="card mb-4">
+            <div class="card-body">
+                <div class="d-flex justify-content-between align-items-center flex-wrap gap-2">
+                    <div>
+                        <h5 class="card-title mb-1">采集全局状态</h5>
+                        <p class="card-text text-muted mb-0">
+                            已打开串口：<span id="active-port-count">0</span> |
+                            已连接蓝牙：<span id="active-ble-count">0</span> |
+                            今日接收原始帧：<span id="total-raw-count">0</span> |
+                            解析成功：<span id="total-parsed-count">0</span> |
+                            CSV文件句柄：<span id="csv-handle-count">0</span>
+                        </p>
+                    </div>
+                    <div class="d-flex gap-2 align-items-center">
+                        <span class="api-status-badge api-status-disconnected" id="api-status">
+                            <i class="fas fa-plug"></i>API未连接
+                        </span>
+                        <span class="device-status status-offline" id="global-serial-status">
+                            <span class="pulse-dot" style="background: currentColor;"></span>未启动
+                        </span>
+                        <button class="refresh-btn" id="refresh-btn" onclick="manualRefresh()">
+                            <i class="fas fa-sync-alt"></i>刷新状态
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 统计卡片 -->
+        <div class="stats-cards">
+            <div class="stat-card">
+                <div class="stat-value" id="stat-available">-</div>
+                <div class="stat-label">可用串口数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-active">0</div>
+                <div class="stat-label">已打开串口</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value ble" id="stat-ble-found">0</div>
+                <div class="stat-label">发现蓝牙设备</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value ble" id="stat-ble-connected">0</div>
+                <div class="stat-label">已连接蓝牙</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-raw">0</div>
+                <div class="stat-label">原始帧数</div>
+            </div>
+            <div class="stat-card">
+                <div class="stat-value" id="stat-parsed">0</div>
+                <div class="stat-label">解析成功数</div>
+            </div>
+        </div>
+
+        <!-- 主工作区：左右分栏 -->
+        <div class="row g-4">
+            <!-- 左侧：串口 -->
+            <div class="col-lg-6 col-md-12">
+                <div class="card patient-form-card mb-4">
+                    <div class="card-body">
+                        <h3 class="form-section-title"><i class="fas fa-plug me-2"></i>星闪采集配置</h3>
+                        <div class="serial-config-section mb-0">
+                            <div class="row g-3 align-items-end">
+                                <div class="col-md-4 col-sm-6">
+                                    <label class="form-label"><i class="fas fa-usb text-primary me-2"></i>串口端口 <span class="text-danger">*</span></label>
+                                    <div class="input-group">
+                                        <select class="form-select" id="serial-port-select">
+                                            <option value="">请选择...</option>
+                                        </select>
+                                        <button class="btn btn-outline-secondary" type="button" onclick="refreshAvailablePorts()" title="刷新可用串口">
+                                            <i class="fas fa-sync-alt"></i>
+                                        </button>
+                                    </div>
+                                    <div class="form-text">选择 PPG 设备连接的 COM 口</div>
+                                </div>
+                                <div class="col-md-4 col-sm-6">
+                                    <label class="form-label"><i class="fas fa-tachometer-alt text-primary me-2"></i>波特率</label>
+                                    <input type="number" class="form-control" id="baudrate-input" value="115200" min="1200" max="921600" step="100">
+                                    <div class="form-text">默认 115200</div>
+                                </div>
+                                <div class="col-md-4 col-sm-6">
+                                    <label class="form-label"><i class="fas fa-sliders-h text-primary me-2"></i>数据位</label>
+                                    <select class="form-select" id="bytesize-select">
+                                        <option value="5">5</option>
+                                        <option value="6">6</option>
+                                        <option value="7">7</option>
+                                        <option value="8" selected>8</option>
+                                    </select>
+                                    <div class="form-text">默认 8</div>
+                                </div>
+                                <div class="col-md-4 col-sm-6">
+                                    <label class="form-label"><i class="fas fa-check-circle text-primary me-2"></i>校验位</label>
+                                    <select class="form-select" id="parity-select">
+                                        <option value="N" selected>None (N)</option>
+                                        <option value="E">Even (E)</option>
+                                        <option value="O">Odd (O)</option>
+                                    </select>
+                                    <div class="form-text">默认 None</div>
+                                </div>
+                                <div class="col-md-4 col-sm-6">
+                                    <label class="form-label"><i class="fas fa-stop-circle text-primary me-2"></i>停止位</label>
+                                    <select class="form-select" id="stopbits-select">
+                                        <option value="1" selected>1</option>
+                                        <option value="2">2</option>
+                                    </select>
+                                    <div class="form-text">默认 1</div>
+                                </div>
+                                <div class="col-md-4 col-sm-12">
+                                    <div class="d-flex gap-2 w-100">
+                                        <button class="btn btn-success-medical w-100" id="btn-start-serial" onclick="startSerial()">
+                                            <i class="fas fa-play me-1"></i>打开串口
+                                        </button>
+                                        <button class="btn btn-danger-medical w-100" id="btn-stop-serial" onclick="stopSerial()" disabled>
+                                            <i class="fas fa-stop me-1"></i>关闭串口
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 已打开串口列表 -->
+                <div class="port-list-panel">
+                    <div class="port-list-header">
+                        <h5 class="mb-0"><i class="fas fa-usb me-2"></i>已打开串口</h5>
+                        <span class="badge bg-light text-dark"><span id="port-count-badge">0</span></span>
+                    </div>
+                    <div class="port-list" id="port-list">
+                        <div class="text-center text-muted py-5">
+                            <i class="fas fa-plug mb-2" style="font-size:2rem;opacity:0.3;"></i>
+                            <div>暂无打开串口</div>
+                            <small>配置并启动串口后显示</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 串口诊断 -->
+                <div class="card mt-3">
+                    <div class="card-body">
+                        <h6 class="card-title text-primary"><i class="fas fa-stethoscope me-2"></i>串口诊断</h6>
+                        <div id="diagnose-info" class="small text-muted">
+                            <div>pyserial: 检测中...</div>
+                            <div>系统: 检测中...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 右侧：蓝牙 -->
+            <div class="col-lg-6 col-md-12">
+                <div class="card patient-form-card mb-4">
+                    <div class="card-body">
+                        <h3 class="form-section-title" style="color: var(--medical-purple); border-color: var(--medical-light-purple);">
+                            <i class="fab fa-bluetooth-b me-2"></i>蓝牙接收配置
+                        </h3>
+                        <div class="ble-config-section mb-0">
+                            <div class="row g-3 align-items-end">
+                                <div class="col-md-4 col-sm-6">
+                                    <label class="form-label"><i class="fab fa-bluetooth-b text-purple me-2" style="color: var(--medical-purple);"></i>蓝牙模式 <span class="text-danger">*</span></label>
+                                    <select class="form-select" id="ble-mode-select">
+                                        <option value="ble" selected>BLE (低功耗蓝牙)</option>
+                                        <option value="classic">经典蓝牙 (SPP)</option>
+                                    </select>
+                                    <div class="form-text">根据设备选择协议</div>
+                                </div>
+                                <div class="col-md-4 col-sm-6">
+                                    <label class="form-label"><i class="fas fa-filter text-purple me-2" style="color: var(--medical-purple);"></i>设备名称过滤</label>
+                                    <input type="text" class="form-control" id="ble-name-filter" placeholder="可选，如 PPG-">
+                                    <div class="form-text">留空则扫描所有设备</div>
+                                </div>
+                                <div class="col-md-4 col-sm-6">
+                                    <label class="form-label"><i class="fas fa-fingerprint text-purple me-2" style="color: var(--medical-purple);"></i>服务 UUID (可选)</label>
+                                    <input type="text" class="form-control" id="ble-uuid-filter" placeholder="如 0000ffe0-...">
+                                    <div class="form-text">BLE 服务过滤</div>
+                                </div>
+                                <div class="col-md-4 col-sm-6">
+                                    <label class="form-label"><i class="fas fa-exchange-alt text-purple me-2" style="color: var(--medical-purple);"></i>MTU / 包大小</label>
+                                    <input type="number" class="form-control" id="ble-mtu" value="512" min="20" max="517">
+                                    <div class="form-text">BLE 默认 512</div>
+                                </div>
+                                <div class="col-md-4 col-sm-6">
+                                    <label class="form-label"><i class="fas fa-bell text-purple me-2" style="color: var(--medical-purple);"></i>通知开关</label>
+                                    <select class="form-select" id="ble-notify-select">
+                                        <option value="notify" selected>Notify (推荐)</option>
+                                        <option value="indicate">Indicate</option>
+                                    </select>
+                                    <div class="form-text">数据接收方式</div>
+                                </div>
+                                <div class="col-md-4 col-sm-12">
+                                    <div class="d-flex gap-2 w-100">
+                                        <button class="btn btn-purple-medical w-100" id="btn-scan-ble" onclick="scanBLEDevices()">
+                                            <i class="fas fa-search me-1"></i>扫描设备
+                                        </button>
+                                        <button class="btn btn-success-medical w-100" id="btn-connect-ble" onclick="connectBLE()" disabled>
+                                            <i class="fas fa-link me-1"></i>连接
+                                        </button>
+                                        <button class="btn btn-danger-medical w-100" id="btn-disconnect-ble" onclick="disconnectBLE()" disabled>
+                                            <i class="fas fa-unlink me-1"></i>断开
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 蓝牙设备列表 -->
+                <div class="ble-list-panel">
+                    <div class="ble-list-header">
+                        <h5 class="mb-0"><i class="fab fa-bluetooth-b me-2"></i>蓝牙设备</h5>
+                        <div class="d-flex gap-2 align-items-center">
+                            <span class="badge bg-light text-dark"><span id="ble-count-badge">0</span></span>
+                            <span class="device-status status-offline" id="ble-scan-status" style="font-size: 0.75rem;">
+                                <span class="pulse-dot" style="background: currentColor;"></span>未扫描
+                            </span>
+                        </div>
+                    </div>
+                    <div class="ble-list" id="ble-list">
+                        <div class="text-center text-muted py-5">
+                            <i class="fab fa-bluetooth-b mb-2" style="font-size:2rem;opacity:0.3;"></i>
+                            <div>未发现蓝牙设备</div>
+                            <small>点击"扫描设备"开始搜索</small>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 蓝牙诊断 -->
+                <div class="card mt-3">
+                    <div class="card-body">
+                        <h6 class="card-title" style="color: var(--medical-purple);"><i class="fas fa-stethoscope me-2"></i>蓝牙诊断</h6>
+                        <div id="ble-diagnose-info" class="small text-muted">
+                            <div>适配器: 检测中...</div>
+                            <div>已配对: 检测中...</div>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- 调试日志 -->
+        <div class="debug-panel" id="debug-panel">
+            <strong><i class="fas fa-bug me-2"></i>调试日志：</strong>
+            <div id="debug-logs"></div>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ==================== API 端点配置 ====================
+        const API_BASE_URL = 'http://127.0.0.1:8000';
+        const API_SERIAL_START = API_BASE_URL + '/datappg_settingcuanko';
+        const API_SERIAL_STOP  = API_BASE_URL + '/datappg_stopwifiserver';
+        const API_SERVER_INFO  = API_BASE_URL + '/datappg_getserverinfo';
+        const API_DIAGNOSE     = API_BASE_URL + '/datappg_diagnose';
+        // 蓝牙 API（需后端对应实现）
+        const API_BLE_SCAN      = API_BASE_URL + '/datappg_blescan';
+        const API_BLE_CONNECT   = API_BASE_URL + '/datappg_bleconnect';
+        const API_BLE_DISCONNECT= API_BASE_URL + '/datappg_bledisconnect';
+        const API_BLE_INFO      = API_BASE_URL + '/datappg_bleinfo';
+
+        // ==================== 全局状态 ====================
+        let activePorts = [];
+        let currentPort = null;
+        let availablePorts = [];
+        let pollTimer = null;
+        let totalRawCount = 0;
+        let totalParsedCount = 0;
+        let portDeviceMap = {};
+
+        // ==================== 蓝牙全局状态 ====================
+        let bleDevices = [];          // 扫描到的设备列表
+        let selectedBleDevice = null; // 当前选中的蓝牙设备
+        let connectedBleDevices = []; // 已连接设备列表
+        let isBleScanning = false;
+
+        // ==================== 初始化 ====================
+        document.addEventListener('DOMContentLoaded', function() {
+            updateCurrentTime();
+            setInterval(updateCurrentTime, 1000);
+            addDebugLog('采集助手页面加载完成 (串口+蓝牙 v4.0.0)', 'info');
+            addDebugLog(`API 基地址: ${API_BASE_URL}`, 'info');
+
+            refreshAvailablePorts();
+            manualRefresh();
+        });
+
+        function updateCurrentTime() {
+            const now = new Date();
+            const pad = n => String(n).padStart(2, '0');
+            document.getElementById('current-time').textContent =
+                `${now.getFullYear()}-${pad(now.getMonth()+1)}-${pad(now.getDate())} ${pad(now.getHours())}:${pad(now.getMinutes())}:${pad(now.getSeconds())}`;
+        }
+
+        // ==================== 工具函数 ====================
+        function addDebugLog(message, type = 'info') {
+            const container = document.getElementById('debug-logs');
+            const time = new Date().toLocaleTimeString();
+            const entry = document.createElement('div');
+            entry.className = 'log-entry';
+            entry.innerHTML = `<span class="log-time">[${time}]</span><span class="log-${type}">${message}</span>`;
+            container.appendChild(entry);
+            container.scrollTop = container.scrollHeight;
+        }
+
+        function showNotification(message, type) {
+            const notification = document.createElement('div');
+            notification.className = `alert alert-${type === 'success' ? 'success' : (type === 'danger' ? 'danger' : (type === 'warning' ? 'warning' : 'info'))} alert-dismissible fade show position-fixed`;
+            notification.style.cssText = 'top: 20px; right: 20px; z-index: 1050; min-width: 300px;';
+            notification.innerHTML = `${message}<button type="button" class="btn-close" data-bs-dismiss="alert"></button>`;
+            document.body.appendChild(notification);
+            setTimeout(() => notification.remove(), 4000);
+        }
+
+        function escapeHtml(text) {
+            const div = document.createElement('div');
+            div.textContent = text;
+            return div.innerHTML;
+        }
+
+        function formatUptime(seconds) {
+            if (!seconds || seconds < 0) return '0s';
+            const h = Math.floor(seconds / 3600);
+            const m = Math.floor((seconds % 3600) / 60);
+            const s = seconds % 60;
+            if (h > 0) return `${h}h${m}m${s}s`;
+            if (m > 0) return `${m}m${s}s`;
+            return `${s}s`;
+        }
+
+        // ==================== 串口诊断与刷新 ====================
+        async function refreshAvailablePorts() {
+            addDebugLog('正在检测系统串口...', 'info');
+            try {
+                const response = await fetch(API_DIAGNOSE, {
+                    method: 'GET',
+                    headers: { 'Accept': 'application/json' }
+                });
+                if (!response.ok) throw new Error(`HTTP ${response.status}`);
+                const result = await response.json();
+
+                const diagEl = document.getElementById('diagnose-info');
+                const pyserialOk = result.pyserial_installed ? '✅ 已安装' : '❌ 未安装';
+                const portsList = (result.available_ports || []).map(p => p.device).join(', ') || '无';
+                diagEl.innerHTML = `
+                    <div><strong>pyserial:</strong> ${pyserialOk}</div>
+                    <div><strong>可用串口:</strong> ${portsList || '未检测到'}</div>
+                    <div><strong>诊断时间:</strong> ${result.diagnosis_time || '--'}</div>
+                `;
+
+                availablePorts = result.available_ports || [];
+                const select = document.getElementById('serial-port-select');
+                const oldVal = select.value;
+                select.innerHTML = '<option value="">请选择...</option>';
+                availablePorts.forEach(p => {
+                    const opt = document.createElement('option');
+                    opt.value = p.device;
+                    opt.textContent = `${p.device} (${p.description || '未知设备'})`;
+                    select.appendChild(opt);
+                });
+                if (oldVal && availablePorts.find(p => p.device === oldVal)) {
+                    select.value = oldVal;
+                }
+
+                document.getElementById('stat-available').textContent = availablePorts.length;
+                updateAPIStatus(true);
+                addDebugLog(`检测到 ${availablePorts.length} 个可用串口`, 'success');
+
+            } catch (error) {
+                updateAPIStatus(false);
+                addDebugLog(`串口检测失败: ${error.message}`, 'error');
+                document.getElementById('stat-available').textContent = '-';
+            }
+        }
+
+        // ==================== 串口启停控制 ====================
+        async function startSerial() {
+            const port = document.getElementById('serial-port-select').value;
+            const baudrate = parseInt(document.getElementById('baudrate-input').value) || 115200;
+            const bytesize = parseInt(document.getElementById('bytesize-select').value) || 8;
+            const parity = document.getElementById('parity-select').value || 'N';
+            const stopbits = parseInt(document.getElementById('stopbits-select').value) || 1;
+
+            if (!port) {
+                showNotification('请先选择串口端口', 'warning');
+                return;
+            }
+
+            addDebugLog(`正在打开串口 ${port} @ ${baudrate}...`, 'info');
+            document.getElementById('btn-start-serial').disabled = true;
+
+            try {
+                const response = await fetch(API_SERIAL_START, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ port: port, baudrate, bytesize, parity, stopbits })
+                });
+                const result = await response.json();
+
+                if (response.ok && result.status === 'success') {
+                    showNotification(result.message, 'success');
+                    addDebugLog(`串口 ${port} 已启动`, 'success');
+                    currentPort = port;
+                    beginPolling();
+                } else {
+                    throw new Error(result.error || '启动失败');
+                }
+            } catch (error) {
+                addDebugLog(`启动失败: ${error.message}`, 'error');
+                showNotification(`启动失败: ${error.message}`, 'danger');
+            } finally {
+                document.getElementById('btn-start-serial').disabled = false;
+            }
+        }
+
+        async function stopSerial() {
+            const port = currentPort || document.getElementById('serial-port-select').value;
+            if (!port) {
+                showNotification('当前没有选中的串口', 'warning');
+                return;
+            }
+            if (!confirm(`确定要关闭串口 ${port} 吗？`)) return;
+
+            addDebugLog(`正在关闭串口 ${port}...`, 'warning');
+            try {
+                const response = await fetch(API_SERIAL_STOP, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ port: port })
+                });
+                const result = await response.json();
+
+                if (response.ok) {
+                    showNotification(result.message || '串口已停止', 'success');
+                    addDebugLog(`串口 ${port} 已关闭`, 'success');
+                    if (currentPort === port) {
+                        currentPort = null;
+                        updateCurrentPortUI();
+                    }
+                } else {
+                    throw new Error(result.error || '停止失败');
+                }
+            } catch (error) {
+                addDebugLog(`停止失败: ${error.message}`, 'error');
+                showNotification(`停止失败: ${error.message}`, 'danger');
+            }
+        }
+
+        // ==================== 蓝牙扫描 ====================
+        async function scanBLEDevices() {
+            if (isBleScanning) {
+                showNotification('正在扫描中，请稍候...', 'warning');
+                return;
+            }
+
+            const mode = document.getElementById('ble-mode-select').value;
+            const nameFilter = document.getElementById('ble-name-filter').value.trim();
+            const uuidFilter = document.getElementById('ble-uuid-filter').value.trim();
+
+            isBleScanning = true;
+            document.getElementById('btn-scan-ble').disabled = true;
+            updateBleScanStatus(true);
+
+            addDebugLog(`开始扫描蓝牙设备 [模式: ${mode}]...`, 'ble');
+            try {
+                const response = await fetch(API_BLE_SCAN, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({
+                        mode: mode,
+                        name_prefix: nameFilter || null,
+                        service_uuid: uuidFilter || null,
+                        scan_duration: 10
+                    })
+                });
+                const result = await response.json();
+
+                if (response.ok && result.status === 'success') {
+                    bleDevices = result.devices || [];
+                    document.getElementById('stat-ble-found').textContent = bleDevices.length;
+                    document.getElementById('ble-count-badge').textContent = bleDevices.length;
+                    renderBLEList();
+                    addDebugLog(`扫描完成，发现 ${bleDevices.length} 个设备`, 'success');
+                    if (bleDevices.length === 0) {
+                        showNotification('未发现蓝牙设备，请确认设备已开启并处于广播状态', 'warning');
+                    }
+                } else {
+                    throw new Error(result.error || '扫描失败');
+                }
+            } catch (error) {
+                addDebugLog(`蓝牙扫描失败: ${error.message}`, 'error');
+                showNotification(`扫描失败: ${error.message}`, 'danger');
+            } finally {
+                isBleScanning = false;
+                document.getElementById('btn-scan-ble').disabled = false;
+                updateBleScanStatus(false);
+            }
+        }
+
+        function updateBleScanStatus(scanning) {
+            const el = document.getElementById('ble-scan-status');
+            if (scanning) {
+                el.className = 'device-status status-idle';
+                el.innerHTML = '<span class="pulse-dot scanning"></span>扫描中';
+            } else {
+                el.className = 'device-status status-offline';
+                el.innerHTML = '<span class="pulse-dot" style="background: currentColor;"></span>未扫描';
+            }
+        }
+
+        // ==================== 蓝牙连接 ====================
+        async function connectBLE() {
+            if (!selectedBleDevice) {
+                showNotification('请先从列表中选择一个蓝牙设备', 'warning');
+                return;
+            }
+
+            const mode = document.getElementById('ble-mode-select').value;
+            const mtu = parseInt(document.getElementById('ble-mtu').value) || 512;
+            const notifyType = document.getElementById('ble-notify-select').value;
+
+            addDebugLog(`正在连接蓝牙设备: ${selectedBleDevice.name || selectedBleDevice.address}...`, 'ble');
+            document.getElementById('btn-connect-ble').disabled = true;
+
+            try {
+                const response = await fetch(API_BLE_CONNECT, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({
+                        mode: mode,
+                        address: selectedBleDevice.address,
+                        name: selectedBleDevice.name || null,
+                        mtu: mtu,
+                        notify_type: notifyType
+                    })
+                });
+                const result = await response.json();
+
+                if (response.ok && result.status === 'success') {
+                    showNotification(result.message || '蓝牙连接成功', 'success');
+                    addDebugLog(`蓝牙已连接: ${result.device_name || selectedBleDevice.address}`, 'success');
+                    beginPolling();
+                } else {
+                    throw new Error(result.error || '连接失败');
+                }
+            } catch (error) {
+                addDebugLog(`蓝牙连接失败: ${error.message}`, 'error');
+                showNotification(`连接失败: ${error.message}`, 'danger');
+                document.getElementById('btn-connect-ble').disabled = false;
+            }
+        }
+
+        async function disconnectBLE() {
+            if (!selectedBleDevice) {
+                showNotification('未选中已连接的蓝牙设备', 'warning');
+                return;
+            }
+            if (!confirm(`确定要断开蓝牙设备 ${selectedBleDevice.name || selectedBleDevice.address} 吗？`)) return;
+
+            addDebugLog(`正在断开蓝牙...`, 'warning');
+            try {
+                const response = await fetch(API_BLE_DISCONNECT, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json', 'Accept': 'application/json' },
+                    body: JSON.stringify({ address: selectedBleDevice.address })
+                });
+                const result = await response.json();
+
+                if (response.ok) {
+                    showNotification(result.message || '蓝牙已断开', 'success');
+                    addDebugLog('蓝牙已断开', 'success');
+                } else {
+                    throw new Error(result.error || '断开失败');
+                }
+            } catch (error) {
+                addDebugLog(`断开失败: ${error.message}`, 'error');
+                showNotification(`断开失败: ${error.message}`, 'danger');
+            }
+        }
+
+        // ==================== 蓝牙列表渲染 ====================
+        function renderBLEList() {
+            const container = document.getElementById('ble-list');
+            if (bleDevices.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center text-muted py-5">
+                        <i class="fab fa-bluetooth-b mb-2" style="font-size:2rem;opacity:0.3;"></i>
+                        <div>未发现蓝牙设备</div>
+                        <small>点击"扫描设备"开始搜索</small>
+                    </div>`;
+                document.getElementById('btn-connect-ble').disabled = true;
+                return;
+            }
+
+            container.innerHTML = '';
+            bleDevices.forEach((dev, index) => {
+                const item = document.createElement('div');
+                const isSelected = selectedBleDevice && selectedBleDevice.address === dev.address;
+                item.className = `ble-item ${isSelected ? 'active' : ''}`;
+                item.onclick = () => selectBLEDevice(index);
+
+                const rssi = dev.rssi !== undefined ? `${dev.rssi} dBm` : '信号未知';
+                const rssiColor = dev.rssi > -60 ? 'text-success' : (dev.rssi > -80 ? 'text-warning' : 'text-danger');
+
+                item.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="ble-name-display">${escapeHtml(dev.name || '未知设备')}</span>
+                        <span class="badge bg-secondary" style="font-size:0.7rem;">${dev.address}</span>
+                    </div>
+                    <div class="ble-quick-info">
+                        <span><i class="fas fa-signal"></i> 信号: <span class="${rssiColor}">${rssi}</span></span>
+                        <span><i class="fas fa-cube"></i> 类型: ${dev.device_type || '未知'}</span>
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+
+            // 如果有设备，默认允许连接按钮（选中后才真正可用）
+            document.getElementById('btn-connect-ble').disabled = !selectedBleDevice;
+        }
+
+        function selectBLEDevice(index) {
+            selectedBleDevice = bleDevices[index];
+            renderBLEList();
+            document.getElementById('btn-connect-ble').disabled = false;
+            addDebugLog(`选中蓝牙设备: ${selectedBleDevice.name || selectedBleDevice.address}`, 'ble');
+        }
+
+        // ==================== 状态轮询 ====================
+        async function manualRefresh() {
+            await refreshServerInfo();
+            if ((activePorts.length > 0 || connectedBleDevices.length > 0) && !pollTimer) beginPolling();
+        }
+
+        async function refreshServerInfo() {
+            try {
+                // 同时获取串口与蓝牙状态
+                const [infoRes, bleInfoRes] = await Promise.allSettled([
+                    fetch(API_SERVER_INFO, { headers: { 'Accept': 'application/json' } }),
+                    fetch(API_BLE_INFO, { headers: { 'Accept': 'application/json' } })
+                ]);
+
+                // 串口状态处理
+                if (infoRes.status === 'fulfilled' && infoRes.value.ok) {
+                    const info = await infoRes.value.json();
+                    updateAPIStatus(true);
+
+                    activePorts = info.active_ports || [];
+                    document.getElementById('active-port-count').textContent = activePorts.length;
+                    document.getElementById('stat-active').textContent = activePorts.length;
+                    document.getElementById('port-count-badge').textContent = activePorts.length;
+                    document.getElementById('csv-handle-count').textContent = info.system?.open_csv_files || 0;
+
+                    const globalStatus = document.getElementById('global-serial-status');
+                    const hasAnyActive = activePorts.length > 0 || connectedBleDevices.length > 0;
+                    if (hasAnyActive) {
+                        globalStatus.className = 'device-status status-idle';
+                        globalStatus.innerHTML = '<span class="pulse-dot idle"></span>采集中';
+                        document.getElementById('btn-stop-serial').disabled = activePorts.length === 0;
+                    } else {
+                        globalStatus.className = 'device-status status-offline';
+                        globalStatus.innerHTML = '<span class="pulse-dot" style="background: currentColor;"></span>未启动';
+                        document.getElementById('btn-stop-serial').disabled = true;
+                    }
+
+                    renderPortList();
+
+                    if (currentPort && !activePorts.find(p => p.port === currentPort)) {
+                        currentPort = null;
+                        updateCurrentPortUI();
+                    }
+
+                    // 统计原始帧与解析数（如果后端返回）
+                    if (info.total_raw_count) {
+                        totalRawCount = info.total_raw_count;
+                        document.getElementById('total-raw-count').textContent = totalRawCount;
+                        document.getElementById('stat-raw').textContent = totalRawCount;
+                    }
+                    if (info.total_parsed_count) {
+                        totalParsedCount = info.total_parsed_count;
+                        document.getElementById('total-parsed-count').textContent = totalParsedCount;
+                        document.getElementById('stat-parsed').textContent = totalParsedCount;
+                    }
+                } else {
+                    throw new Error('状态接口异常');
+                }
+
+                // 蓝牙状态处理
+                if (bleInfoRes.status === 'fulfilled' && bleInfoRes.value.ok) {
+                    const bleInfo = await bleInfoRes.value.json();
+                    connectedBleDevices = bleInfo.connected_devices || [];
+                    document.getElementById('active-ble-count').textContent = connectedBleDevices.length;
+                    document.getElementById('stat-ble-connected').textContent = connectedBleDevices.length;
+
+                    // 更新蓝牙诊断
+                    const diagEl = document.getElementById('ble-diagnose-info');
+                    const adapterOk = bleInfo.adapter_available ? '✅ 可用' : '❌ 不可用';
+                    const pairedCount = bleInfo.paired_devices || 0;
+                    diagEl.innerHTML = `
+                        <div><strong>适配器:</strong> ${adapterOk}</div>
+                        <div><strong>已配对历史:</strong> ${pairedCount} 个</div>
+                        <div><strong>已连接:</strong> ${connectedBleDevices.length} 个</div>
+                    `;
+
+                    // 如果有已连接设备，断开按钮可用
+                    document.getElementById('btn-disconnect-ble').disabled = connectedBleDevices.length === 0;
+                }
+
+            } catch (error) {
+                updateAPIStatus(false);
+                addDebugLog(`状态刷新失败: ${error.message}`, 'error');
+            }
+        }
+
+        function beginPolling() {
+            if (pollTimer) return;
+            addDebugLog('开始轮询采集状态...', 'info');
+            pollTimer = setInterval(refreshServerInfo, 2000);
+        }
+
+        function updateAPIStatus(connected) {
+            const el = document.getElementById('api-status');
+            if (connected) {
+                el.className = 'api-status-badge api-status-connected';
+                el.innerHTML = '<i class="fas fa-plug"></i>API已连接';
+            } else {
+                el.className = 'api-status-badge api-status-disconnected';
+                el.innerHTML = '<i class="fas fa-plug"></i>API未连接';
+            }
+        }
+
+        // ==================== 串口列表渲染 ====================
+        function renderPortList() {
+            const container = document.getElementById('port-list');
+            if (activePorts.length === 0) {
+                container.innerHTML = `
+                    <div class="text-center text-muted py-5">
+                        <i class="fas fa-plug mb-2" style="font-size:2rem;opacity:0.3;"></i>
+                        <div>暂无打开串口</div>
+                        <small>配置并启动串口后显示</small>
+                    </div>`;
+                return;
+            }
+
+            container.innerHTML = '';
+            activePorts.forEach(port => {
+                const item = document.createElement('div');
+                item.className = `port-item ${currentPort === port.port ? 'active' : ''}`;
+                item.onclick = () => selectPort(port.port);
+
+                const uptime = formatUptime(port.uptime_seconds || 0);
+                const devId = portDeviceMap[port.port] ? ` | ${portDeviceMap[port.port].slice(0,16)}...` : '';
+
+                item.innerHTML = `
+                    <div class="d-flex justify-content-between align-items-center">
+                        <span class="port-name-display">${port.port}</span>
+                        <span class="badge bg-success" style="font-size:0.7rem;">运行中</span>
+                    </div>
+                    <div class="port-quick-info">
+                        <span><i class="fas fa-tachometer-alt"></i> ${port.baudrate} | ${port.bytesize}-${port.parity}-${port.stopbits}</span>
+                        <span><i class="fas fa-clock"></i> 运行: ${uptime}</span>
+                        ${devId ? `<span><i class="fas fa-microchip"></i> 设备: ${portDeviceMap[port.port].slice(0,20)}</span>` : ''}
+                    </div>
+                `;
+                container.appendChild(item);
+            });
+        }
+
+        function selectPort(portName) {
+            currentPort = portName;
+            renderPortList();
+            updateCurrentPortUI();
+            addDebugLog(`切换到串口: ${portName}`, 'info');
+        }
+
+        function updateCurrentPortUI() {
+            // 保留兼容
+        }
+    </script>
+</body>
+</html>

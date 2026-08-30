@@ -1,0 +1,812 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>生理信号采集系统 - 温泉健康监测平台</title>
+    <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 100 100%22><text y=%22.9em%22 font-size=%2290%22>♨️</text></svg>">
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        :root {
+            --primary-color: #1890ff;
+            --secondary-color: #096dd9;
+            --hotspring-blue: #4da6ff;
+            --hotspring-green: #33cc99;
+            --hotspring-teal: #20c997;
+            --warm-gradient: linear-gradient(135deg, #4da6ff, #33cc99);
+            --light-gradient: linear-gradient(135deg, #e6f7ff, #f0fff4);
+            --sidebar-width: 200px;
+            --shadow-sm: 0 4px 6px rgba(0, 0, 0, 0.07);
+            --shadow-md: 0 10px 20px rgba(0, 0, 0, 0.1);
+            --shadow-lg: 0 20px 40px rgba(0, 0, 0, 0.15);
+            --border-radius: 12px;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: #f8fafc;
+            color: #333;
+            line-height: 1.6;
+            display: flex;
+            min-height: 100vh;
+        }
+
+        /* 左侧功能栏 - 蓝色医疗风格 */
+        .sidebar {
+            width: var(--sidebar-width);
+            background: linear-gradient(to bottom, #1890ff, #096dd9);
+            padding: 20px 0;
+            position: fixed;
+            height: 100vh;
+            overflow-y: auto;
+            box-shadow: 2px 0 10px rgba(0, 0, 0, 0.1);
+            z-index: 1000;
+        }
+
+        .logo {
+            text-align: center;
+            padding: 15px 0;
+            font-size: 22px;
+            font-weight: bold;
+            color: white;
+            margin-bottom: 30px;
+            background-color: rgba(255, 255, 255, 0.1);
+            cursor: pointer;
+            display: block;
+            text-decoration: none;
+        }
+
+        .logo:hover {
+            color: white;
+            text-decoration: none;
+        }
+
+        .nav-menu {
+            padding: 0;
+        }
+
+        .nav-item {
+            margin-bottom: 0;
+        }
+
+        .nav-link {
+            display: flex;
+            align-items: center;
+            padding: 15px 20px;
+            color: rgba(255, 255, 255, 0.9);
+            text-decoration: none;
+            transition: all 0.3s;
+            font-weight: 500;
+            border-radius: 0;
+            gap: 10px;
+        }
+
+        .nav-link:hover {
+            background-color: rgba(255, 255, 255, 0.1);
+            color: #fff;
+            text-decoration: none;
+        }
+
+        .nav-link.active {
+            background-color: rgba(255, 255, 255, 0.2);
+            color: #fff;
+            border-right: 3px solid #fff;
+        }
+
+        .nav-link i {
+            font-size: 18px;
+            width: 24px;
+            text-align: center;
+        }
+
+        /* 温泉特色标签 */
+        .hotspring-badge {
+            background: rgba(255, 255, 255, 0.3);
+            color: white;
+            padding: 2px 8px;
+            border-radius: 10px;
+            font-size: 0.7rem;
+            margin-left: auto;
+        }
+
+        /* 右侧内容区域 */
+        .main-content {
+            flex: 1;
+            margin-left: var(--sidebar-width);
+            padding: 0;
+        }
+
+        /* 顶部导航栏 */
+        .top-navbar {
+            background: white;
+            padding: 15px 30px;
+            box-shadow: var(--shadow-sm);
+            position: sticky;
+            top: 0;
+            z-index: 999;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .user-info {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .user-avatar {
+            width: 40px;
+            height: 40px;
+            background: var(--warm-gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: bold;
+        }
+
+        .current-time {
+            background: #f8f9fa;
+            padding: 8px 15px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            color: #666;
+        }
+
+        /* 内容区域 */
+        .content-wrapper {
+            padding: 30px;
+            background: #f8fafc;
+            min-height: calc(100vh - 70px);
+        }
+
+        /* 英雄区域 - 温泉主题 */
+        .hero-section {
+            background: linear-gradient(rgba(0, 0, 0, 0.7), rgba(0, 0, 0, 0.7)),
+                        url('https://images.unsplash.com/photo-1544551763-46a013bb70d5?ixlib=rb-4.0.3&auto=format&fit=crop&w=1000&q=80');
+            background-size: cover;
+            background-position: center;
+            color: white;
+            padding: 80px 0;
+            border-radius: var(--border-radius);
+            margin-bottom: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .hero-section::before {
+            content: '♨️';
+            position: absolute;
+            top: 20px;
+            right: 20px;
+            font-size: 80px;
+            opacity: 0.1;
+        }
+
+        .hero-title {
+            font-size: 3.2rem;
+            font-weight: 800;
+            margin-bottom: 20px;
+            line-height: 1.2;
+        }
+
+        .hero-subtitle {
+            font-size: 1.3rem;
+            max-width: 600px;
+            opacity: 0.9;
+            margin-bottom: 30px;
+        }
+
+        .hero-stats {
+            display: flex;
+            gap: 30px;
+            margin-top: 40px;
+        }
+
+        .stat-item {
+            text-align: center;
+        }
+
+        .stat-number {
+            font-size: 2.5rem;
+            font-weight: 700;
+            color: var(--hotspring-green);
+        }
+
+        .stat-label {
+            font-size: 1rem;
+            opacity: 0.9;
+        }
+
+        /* 温泉特色功能 */
+        .hotspring-feature {
+            background: var(--light-gradient);
+            border-radius: var(--border-radius);
+            padding: 40px;
+            margin-bottom: 40px;
+            border-left: 5px solid var(--hotspring-teal);
+        }
+
+        .hotspring-title {
+            font-size: 2rem;
+            color: var(--secondary-color);
+            margin-bottom: 20px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .hotspring-title i {
+            color: var(--hotspring-teal);
+        }
+
+        .hotspring-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 25px;
+            margin-top: 30px;
+        }
+
+        .hotspring-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            border-top: 4px solid var(--hotspring-blue);
+        }
+
+        .hotspring-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .hotspring-icon {
+            font-size: 2.5rem;
+            color: var(--hotspring-blue);
+            margin-bottom: 15px;
+        }
+
+        .hotspring-card h4 {
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+        }
+
+        /* 温泉监测场景 */
+        .scenario-section {
+            margin-bottom: 40px;
+        }
+
+        .scenario-card {
+            background: white;
+            border-radius: var(--border-radius);
+            overflow: hidden;
+            box-shadow: var(--shadow-md);
+            display: flex;
+            flex-direction: column;
+        }
+
+        @media (min-width: 992px) {
+            .scenario-card {
+                flex-direction: row;
+            }
+        }
+
+        .scenario-image {
+            flex: 1;
+            min-height: 300px;
+            /* 降低渐变透明度，让图片更清晰 */
+            background: linear-gradient(rgba(77, 166, 255, 0.8), rgba(51, 204, 153, 0.8)),
+                url('/static/images/denglu.png');
+            background-size: cover;
+            background-position: center;
+        }
+
+        .scenario-content {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+        }
+
+        .scenario-badge {
+            display: inline-block;
+            background: var(--warm-gradient);
+            color: white;
+            padding: 8px 20px;
+            border-radius: 20px;
+            font-size: 0.9rem;
+            font-weight: 600;
+            margin-bottom: 20px;
+        }
+
+        .scenario-title {
+            font-size: 2rem;
+            color: var(--secondary-color);
+            margin-bottom: 20px;
+        }
+
+        .scenario-features {
+            list-style: none;
+            padding: 0;
+            margin: 20px 0;
+        }
+
+        .scenario-features li {
+            margin-bottom: 10px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .scenario-features li i {
+            color: var(--hotspring-green);
+        }
+
+        /* 系统功能卡片 */
+        .features-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 25px;
+            margin-top: 20px;
+        }
+
+        .feature-card {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 25px;
+            box-shadow: var(--shadow-sm);
+            transition: var(--transition);
+            text-align: center;
+        }
+
+        .feature-card:hover {
+            transform: translateY(-5px);
+            box-shadow: var(--shadow-md);
+        }
+
+        .feature-icon {
+            width: 70px;
+            height: 70px;
+            background: var(--warm-gradient);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            margin: 0 auto 20px;
+        }
+
+        .feature-icon i {
+            font-size: 1.8rem;
+            color: white;
+        }
+
+        .feature-name {
+            font-size: 1.2rem;
+            font-weight: 600;
+            color: var(--secondary-color);
+            margin-bottom: 10px;
+        }
+
+        /* 温泉健康提示 */
+        .wellness-tips {
+            background: white;
+            border-radius: var(--border-radius);
+            padding: 30px;
+            box-shadow: var(--shadow-sm);
+            margin-top: 40px;
+            border-top: 5px solid var(--hotspring-teal);
+        }
+
+        .wellness-header {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .wellness-header i {
+            font-size: 2rem;
+            color: var(--hotspring-teal);
+        }
+
+        .tips-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+        }
+
+        .tip-item {
+            display: flex;
+            align-items: flex-start;
+            gap: 10px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+        }
+
+        .tip-item i {
+            color: var(--hotspring-green);
+            margin-top: 3px;
+        }
+
+        /* 响应式设计 */
+        @media (max-width: 992px) {
+            .sidebar {
+                width: 70px;
+                padding: 20px 0;
+            }
+
+            .logo span {
+                display: none;
+            }
+
+            .nav-link span {
+                display: none;
+            }
+
+            .nav-link i {
+                margin-right: 0;
+                font-size: 20px;
+            }
+
+            .main-content {
+                margin-left: 70px;
+            }
+
+            .hero-title {
+                font-size: 2.5rem;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .hero-stats {
+                flex-direction: column;
+                gap: 20px;
+            }
+
+            .hero-title {
+                font-size: 2rem;
+            }
+
+            .content-wrapper {
+                padding: 20px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- 左侧功能栏 - 蓝色医疗风格 -->
+    <div class="sidebar">
+        <a href="souye" class="logo">生理信号采集系统</a>
+
+        <div class="nav-menu">
+            <div class="nav-item">
+                <a href="#" class="nav-link active">
+                   <i>📊</i> 首页
+                </a>
+            </div>
+            <div class="nav-item">
+                <a href="ppg_setting" class="nav-link">
+                    <i>💓</i>
+                    <span>PPG信号采集</span>
+                    <span class="hotspring-badge">温泉模式</span>
+                </a>
+            </div>
+
+             <div class="nav-item">
+                <a href="yh" class="nav-link">
+                     <i>👥</i>
+                    <span>用户历史查询</span>
+                </a>
+            </div>
+
+            <div class="nav-item">
+                <a href="model" class="nav-link">
+                    <i>🔮</i>
+                    <span>睡眠质量分析</span>
+                </a>
+            </div>
+
+            <div class="nav-item">
+                <a href="rppg" class="nav-link">
+                   <i>📷</i>
+                    <span>rPPG采集</span>
+                </a>
+            </div>
+        </div>
+
+    </div>
+
+    <!-- 右侧主内容 - 主题内容 -->
+    <div class="main-content">
+        <!-- 顶部导航 -->
+        <div class="top-navbar">
+            <h1 style="color: var(--secondary-color); font-weight: 700;">健康监测系统</h1>
+            <div class="user-info">
+                <div class="current-time" id="current-time">2025年9月15日 星期一 11:11:01</div>
+                <div class="user-avatar">用户</div>
+            </div>
+        </div>
+
+        <!-- 内容区域 -->
+        <div class="content-wrapper">
+            <!-- 英雄区域 -->
+            <section class="hero-section">
+                <div class="container">
+                    <h1 class="hero-title">温泉环境下的生理信号智能监测系统</h1>
+                    <p class="hero-subtitle">
+                        专为温泉养生场景设计的生理信号采集平台，结合温泉环境特点，实现舒适、精准的健康监测。
+                        利用先进的光电体积描记术(PPG)技术，在温泉放松状态下监测您的生理健康指标。
+                    </p>
+                    <div class="hero-stats">
+                        <div class="stat-item">
+                            <div class="stat-number" id="user-count">0</div>
+                            <div class="stat-label">服务用户</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="data-count">0</div>
+                            <div class="stat-label">温泉监测记录</div>
+                        </div>
+                        <div class="stat-item">
+                            <div class="stat-number" id="avg-sleep">0</div>
+                            <div class="stat-label">累计监测时长(分钟)</div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 温泉特色功能 -->
+            <section class="hotspring-feature">
+                <h2 class="hotspring-title">
+                    <i class="fas fa-hot-tub"></i> 温泉环境专属监测功能
+                </h2>
+                <p>针对温泉养生场景特别优化的生理信号监测方案，考虑水温、湿度等环境因素对生理信号的影响，提供更准确的健康数据分析。</p>
+
+                <div class="hotspring-grid">
+                    <div class="hotspring-card">
+                        <div class="hotspring-icon">🌡️</div>
+                        <h4>水温适应性监测</h4>
+                        <p>实时监测温泉环境下体温变化，分析水温对身体生理参数的影响，确保温泉浴的安全性。</p>
+                    </div>
+
+                    <div class="hotspring-card">
+                        <div class="hotspring-icon">💧</div>
+                        <h4>湿度补偿算法</h4>
+                        <p>特殊的湿度补偿算法，消除温泉环境高湿度对PPG信号的影响，提高数据准确性。</p>
+                    </div>
+
+                    <div class="hotspring-card">
+                        <div class="hotspring-icon">❤️</div>
+                        <h4>放松状态分析</h4>
+                        <p>分析温泉放松状态下心率变异性(HRV)，评估温泉养生效果和身心放松程度。</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 温泉监测场景 -->
+            <section class="scenario-section">
+                <div class="scenario-card">
+                    <div class="scenario-image"></div>
+                    <div class="scenario-content">
+                        <span class="scenario-badge">温泉特色场景</span>
+                        <h2 class="scenario-title">温泉养生环境下的生理监测</h2>
+                        <p>在温泉放松环境中，人体的生理状态会发生独特变化。我们的系统专门针对温泉环境特点进行了优化，确保在高温高湿条件下仍能获得准确的生理信号数据。</p>
+
+                        <ul class="scenario-features">
+                            <li><i class="fas fa-check-circle"></i> 防水设计，适用于温泉环境</li>
+                            <li><i class="fas fa-check-circle"></i> 高精度温度补偿算法</li>
+                            <li><i class="fas fa-check-circle"></i> 实时心率、血氧、呼吸监测</li>
+                            <li><i class="fas fa-check-circle"></i> 温泉养生效果评估报告</li>
+                            <li><i class="fas fa-check-circle"></i> 个性化温泉养生建议</li>
+                        </ul>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 系统核心功能 -->
+            <section style="margin-top: 40px;">
+                <h2 style="font-size: 2rem; color: var(--secondary-color); margin-bottom: 30px; border-left: 4px solid var(--hotspring-blue); padding-left: 15px;">
+                    系统核心功能
+                </h2>
+
+                <div class="features-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-heartbeat"></i>
+                        </div>
+                        <h3 class="feature-name">PPG信号采集</h3>
+                        <p style="color: #666; font-size: 0.95rem;">通过光电传感器实时采集PPG信号，精确监测心率、血氧饱和度等关键生理参数。</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-video"></i>
+                        </div>
+                        <h3 class="feature-name">rPPG信号采集</h3>
+                        <p style="color: #666; font-size: 0.95rem;">利用摄像头远程监测生理信号，实现非接触式健康监测，特别适用于温泉环境。</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-bed"></i>
+                        </div>
+                        <h3 class="feature-name">睡眠质量分析</h3>
+                        <p style="color: #666; font-size: 0.95rem;">基于生理信号数据，自动分析睡眠结构，评估睡眠质量，生成个性化睡眠报告。</p>
+                    </div>
+
+                    <div class="feature-card">
+                        <div class="feature-icon">
+                            <i class="fas fa-chart-line"></i>
+                        </div>
+                        <h3 class="feature-name">健康数据管理</h3>
+                        <p style="color: #666; font-size: 0.95rem;">完整记录用户健康数据，生成趋势分析报告，支持多维度数据可视化。</p>
+                    </div>
+                </div>
+            </section>
+
+            <!-- 温泉健康提示 -->
+            <section class="wellness-tips">
+                <div class="wellness-header">
+                    <i class="fas fa-hand-holding-heart"></i>
+                    <div>
+                        <h3 style="color: var(--secondary-color); margin: 0;">温泉养生健康提示</h3>
+                        <p style="color: #666; margin: 5px 0 0;">基于生理信号监测的个性化建议</p>
+                    </div>
+                </div>
+
+                <div class="tips-grid">
+                    <div class="tip-item">
+                        <i class="fas fa-clock"></i>
+                        <div>
+                            <strong>适宜时长</strong>
+                            <p style="margin: 5px 0 0; font-size: 0.9rem;">建议每次温泉浸泡不超过20分钟，根据心率变化适时休息</p>
+                        </div>
+                    </div>
+
+                    <div class="tip-item">
+                        <i class="fas fa-temperature-high"></i>
+                        <div>
+                            <strong>水温控制</strong>
+                            <p style="margin: 5px 0 0; font-size: 0.9rem;">最佳水温38-42°C，避免水温过高导致心率过快</p>
+                        </div>
+                    </div>
+
+                    <div class="tip-item">
+                        <i class="fas fa-heart"></i>
+                        <div>
+                            <strong>心率监测</strong>
+                            <p style="margin: 5px 0 0; font-size: 0.9rem;">温泉中正常心率范围为60-100次/分，超过110次应暂停浸泡</p>
+                        </div>
+                    </div>
+
+                    <div class="tip-item">
+                        <i class="fas fa-user-md"></i>
+                        <div>
+                            <strong>健康评估</strong>
+                            <p style="margin: 5px 0 0; font-size: 0.9rem;">系统将根据您的生理数据提供个性化养生建议</p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // ===================== 全局配置 =====================
+        // 接口基础URL，可根据后端环境自由修改
+        const API_BASE_URL = 'http://127.0.0.1:8000/';
+        // 首页统计数据接口地址
+        const HOME_STATS_API = `${API_BASE_URL}/souye_cha`;
+
+        // ===================== 工具函数 =====================
+        /**
+         * 更新页面当前时间
+         */
+        function updateCurrentTime() {
+            const now = new Date();
+            const options = {
+                year: 'numeric',
+                month: 'long',
+                day: 'numeric',
+                weekday: 'long',
+                hour: '2-digit',
+                minute: '2-digit',
+                second: '2-digit'
+            };
+            document.getElementById('current-time').textContent = now.toLocaleDateString('zh-CN', options);
+        }
+
+        /**
+         * 请求首页统计数据并渲染到页面
+         */
+        async function fetchHomeStats() {
+    try {
+        // 发送POST请求，适配后端
+        const response = await fetch(HOME_STATS_API, {
+            method: 'POST', // 修改为POST
+            headers: {
+                'Content-Type': 'application/json',
+                // Django 项目需要携带CSRF令牌，否则会报403禁止访问
+                'X-CSRFToken': getCSRFToken()
+            },
+            // 无参数则传空对象，有参数可在这里添加
+            body: JSON.stringify({})
+        });
+
+        if (!response.ok) {
+            throw new Error(`接口请求失败，状态码：${response.status}`);
+        }
+
+        const result = await response.json();
+        if (result.success) {
+            const data = result.data;
+            document.getElementById('user-count').textContent = data.service_users;
+            document.getElementById('data-count').textContent = data.test_records;
+            document.getElementById('avg-sleep').textContent = data.total_minutes;
+            console.log('首页统计数据加载成功:', data);
+        } else {
+            throw new Error(result.message || '数据查询失败');
+        }
+    } catch (error) {
+        console.error('获取首页统计数据失败:', error);
+    }
+}
+
+// 辅助函数：获取Django的CSRF令牌（解决POST请求403问题）
+function getCSRFToken() {
+    const cookies = document.cookie.split('; ');
+    for (const cookie of cookies) {
+        const [name, value] = cookie.split('=');
+        if (name === 'csrftoken') {
+            return value;
+        }
+    }
+    return '';
+}
+
+        // ===================== 页面初始化 =====================
+        document.addEventListener('DOMContentLoaded', function() {
+            // 1. 初始化时间显示与定时刷新
+            updateCurrentTime();
+            setInterval(updateCurrentTime, 1000);
+
+            // 2. 加载首页统计数据
+            fetchHomeStats();
+            // 每5分钟自动刷新统计数据
+            setInterval(fetchHomeStats, 5 * 60 * 1000);
+
+            // 3. 导航栏激活状态逻辑
+            const navLinks = document.querySelectorAll('.nav-link');
+            const currentPage = window.location.pathname.split('/').pop() || 'index.html';
+
+            navLinks.forEach(link => {
+                const linkHref = link.getAttribute('href');
+                // 初始化激活状态
+                if (linkHref === currentPage || (currentPage === '' && linkHref === '#')) {
+                    link.classList.add('active');
+                }
+
+                // 绑定点击事件
+                link.addEventListener('click', function(e) {
+                    navLinks.forEach(l => l.classList.remove('active'));
+                    this.classList.add('active');
+                });
+            });
+        });
+    </script>
+</body>
+</html>

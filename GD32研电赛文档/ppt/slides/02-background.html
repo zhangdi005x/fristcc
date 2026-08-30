@@ -1,0 +1,101 @@
+<!DOCTYPE html>
+<html>
+<head>
+<style>
+html { background: #f5f8fb; }
+body {
+  width: 720pt; height: 405pt; margin: 0; padding: 0;
+  font-family: Arial, sans-serif;
+  display: flex;
+  background: #f5f8fb;
+}
+.sidebar {
+  width: 180pt;
+  background: #1a3a5c;
+  padding: 30pt 20pt;
+  display: flex;
+  flex-direction: column;
+}
+.section-label p {
+  color: #d4a84b;
+  font-size: 11pt;
+  font-weight: bold;
+  margin: 0 0 8pt 0;
+}
+.section-title p {
+  color: #ffffff;
+  font-size: 20pt;
+  font-weight: bold;
+  margin: 0;
+  line-height: 1.3;
+}
+.main {
+  flex: 1;
+  padding: 25pt 30pt;
+}
+.challenge {
+  display: flex;
+  align-items: flex-start;
+  margin-bottom: 14pt;
+  background: #ffffff;
+  padding: 12pt 16pt;
+  border-radius: 8pt;
+  border-left: 4pt solid #2d5f8a;
+}
+.number p {
+  color: #d4a84b;
+  font-size: 24pt;
+  font-weight: bold;
+  margin: 0 12pt 0 0;
+  min-width: 36pt;
+}
+.content h3 {
+  color: #1a3a5c;
+  font-size: 12pt;
+  margin: 0 0 4pt 0;
+}
+.content p {
+  color: #5a6b7d;
+  font-size: 9pt;
+  margin: 0;
+  line-height: 1.4;
+}
+</style>
+</head>
+<body>
+<div class="sidebar">
+  <div class="section-label"><p>CHAPTER 01</p></div>
+  <div class="section-title"><p>项目背景与设计挑战</p></div>
+</div>
+<div class="main">
+  <div class="challenge">
+    <div class="number"><p>01</p></div>
+    <div class="content">
+      <h3>多速率采样异步伪影</h3>
+      <p>ECG 500Hz (SPI) 与 PPG 100Hz (I2C) 缺乏统一时钟源，时序不对齐导致相位失真</p>
+    </div>
+  </div>
+  <div class="challenge">
+    <div class="number"><p>02</p></div>
+    <div class="content">
+      <h3>多模态微信号特征复杂</h3>
+      <p>运动伪影、基线漂移、工频干扰污染PPG信号；单模态信息维度有限，模型易过拟合</p>
+    </div>
+  </div>
+  <div class="challenge">
+    <div class="number"><p>03</p></div>
+    <div class="content">
+      <h3>特征提取与计算效率平衡</h3>
+      <p>跨模态相位同步指标稳定性与边缘设备算力、功耗、延迟需求的工程矛盾</p>
+    </div>
+  </div>
+  <div class="challenge">
+    <div class="number"><p>04</p></div>
+    <div class="content">
+      <h3>传统有创监测局限性</h3>
+      <p>创伤性、感染风险、无法连续动态追踪、患者依从性差</p>
+    </div>
+  </div>
+</div>
+</body>
+</html>
